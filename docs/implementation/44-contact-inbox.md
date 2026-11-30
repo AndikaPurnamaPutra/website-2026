@@ -15,8 +15,25 @@ User memilih Sanity sebagai tempat menyimpan isi form Contact.
 
 - Dataset `production` bersifat publik, jadi ID dokumen pesan diawali `inbox.`. Sanity tidak menampilkan dokumen yang ID-nya mengandung titik tanpa token.
 - File lampiran punya URL asset yang sulit ditebak, tetapi tetap bisa dibuka oleh orang yang tahu URL-nya.
-- Spam ditahan oleh field jebakan `website` yang disembunyikan. Pengisian dari bot diabaikan secara diam-diam.
+- Pesan sudah dicek tidak terbaca dari luar. Dengan token, jumlah pesan terhitung 1. Tanpa token, hasilnya 0.
+- Penahan spam:
+  - **Field jebakan:** field `website` disembunyikan, jadi hanya bot yang mengisinya.
+  - **Terlalu cepat:** form yang dikirim kurang dari 3 detik setelah halaman dibuka (field `started`) dianggap bot.
+  - Untuk dua kasus di atas, bot tetap menerima jawaban "berhasil", tapi pesannya tidak disimpan.
+  - **Batas per pengirim:** maksimal 5 pesan per jam. Pengirim dikenali dari hash alamat IP, bukan dari alamat IP-nya. Pesan keenam ditolak dengan keterangan "coba lagi nanti".
+  - **Lonjakan pesan:** kalau dalam satu jam sudah masuk 20 pesan, email tidak dikirim lagi. Pesannya tetap tersimpan di Studio.
 - Cloudflare Turnstile belum dipasang; yang ada masih gambar placeholder.
+
+## Email (Resend)
+
+Setelah pesan tersimpan, studio menerima email berisi isi form dan link ke file lampiran. Tombol Reply di email langsung tertuju ke pengirim form. Kalau email gagal terkirim, pesannya tetap tersimpan di Studio.
+
+Variabel di Vercel:
+- `RESEND_API_KEY` (wajib)
+- `CONTACT_TO`, default owwstudio@gmail.com
+- `CONTACT_FROM`, default `onboarding@resend.dev`
+
+Selama situs belum punya domain sendiri, Resend hanya bisa mengirim email ke alamat pemilik akun Resend. Setelah domain diverifikasi di Resend, isi `CONTACT_FROM` dengan alamat dari domain tersebut.
 
 ## Batas
 
@@ -26,4 +43,5 @@ Batas ukuran lampiran turun dari 100 MB menjadi **4 MB**, karena Vercel Function
 
 1. Di sanity.io/manage → project → API → Tokens, buat token dengan izin **Editor**.
 2. Di Vercel → Settings → Environment Variables, tambahkan `SANITY_WRITE_TOKEN` untuk Production dan Preview, lalu redeploy.
-3. Deploy Studio (`cd studio && npx sanity deploy`) supaya menu Pesan masuk muncul.
+3. Daftar di resend.com dengan owwstudio@gmail.com, buat API key, lalu tambahkan `RESEND_API_KEY` di Vercel.
+4. Deploy Studio (`cd studio && npx sanity deploy`) supaya menu Pesan masuk muncul.

@@ -22,6 +22,8 @@ export const message = defineType({
     field("deadline", "Deadline"),
     field("message", "Pesan", "text"),
     field("attachment", "Lampiran", "file"),
+    // A hash of the sender's IP address, for the limit of messages per hour.
+    field("sender", "Pengirim (kode)", "string", { hidden: true }),
   ],
   preview: {
     select: { name: "name", company: "company", sentAt: "sentAt" },

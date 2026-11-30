@@ -306,15 +306,20 @@ export function initContactForm() {
     submit.disabled = true;
     submitLabel.textContent = submit.dataset.label = "Sending...";
     let ok = false;
+    let status = 0;
     try {
       const response = await fetch("/api/contact", { method: "POST", body: new FormData(form) });
-      ok = response.ok;
+      ({ ok, status } = response);
     } catch {}
     sending = false;
     submit.disabled = false;
     if (!ok) {
       submitLabel.textContent = submit.dataset.label = "Submit";
-      showError("Sorry, your message could not be sent. Please try again, or email us at owwstudio@gmail.com.");
+      showError(
+        status === 429
+          ? "You have sent several messages already. Please try again later, or email us at owwstudio@gmail.com."
+          : "Sorry, your message could not be sent. Please try again, or email us at owwstudio@gmail.com.",
+      );
       return;
     }
     setSent(true);
@@ -324,6 +329,7 @@ export function initContactForm() {
   on(again, "click", () => {
     setSent(false);
     form.reset();
+    markStart();
     tried = false;
     REQUIRED.forEach(([name]) => field(name).classList.remove("is-invalid"));
     showError("");
@@ -336,6 +342,9 @@ export function initContactForm() {
   });
 
   setValue("");
+  // When the form was opened (api/contact.js: a person takes a few seconds).
+  const markStart = () => (form.elements.started.value = Date.now());
+  markStart();
 
   return () => {
     events.abort();
