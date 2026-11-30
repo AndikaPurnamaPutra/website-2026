@@ -28,6 +28,11 @@ User memilih Sanity sebagai tempat menyimpan isi form Contact.
 
 Setelah pesan tersimpan, studio menerima email berisi isi form dan link ke file lampiran. Tombol Reply di email langsung tertuju ke pengirim form. Kalau email gagal terkirim, pesannya tetap tersimpan di Studio.
 
+Template email: [emailContent](../../api/contact.js), hitam putih seperti situs.
+- Paling atas ada banner ([src/assets/email/banner.png](../../src/assets/email/banner.png)). Banner dikirim di dalam email sebagai JPEG 30 KB (`cid:banner`, [api/_email-banner.js](../../api/_email-banner.js)), jadi tetap tampil walaupun belum ada domain. Kalau banner diganti, buat ulang file itu dengan perintah yang tertulis di dalamnya.
+- Isi email: judul dan waktu (WIB), tabel isi form, kotak pesan, tombol "Reply to …", tombol lampiran, lalu catatan Studio.
+- Email juga punya versi teks biasa.
+
 Variabel di Vercel:
 - `RESEND_API_KEY` (wajib)
 - `CONTACT_TO`, default owwstudio@gmail.com

@@ -6,6 +6,8 @@
 // never shows documents with a dot in their id without a token, only the
 // Studio (logged in) sees them. The email (Resend) is a notice only: when it
 // fails, the message is still saved.
+import { BANNER } from "./_email-banner.js";
+
 const PROJECT = "ao8vrenr";
 const DATASET = "production";
 const API = `https://${PROJECT}.api.sanity.io/v2025-02-19`;
@@ -96,25 +98,82 @@ export async function POST(request) {
   return reply(200, { ok: true });
 }
 
-// The email to the studio; Reply goes to the sender.
-async function notify(message, fileUrl) {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) return;
+// The email to the studio (docs/implementation/44-contact-inbox.md): the
+// site's black and white, tables and inline styles (what email apps read).
+// Reply goes to the sender.
+export function emailContent(message, fileUrl) {
+  const date = new Date(message.sentAt).toLocaleString("en-GB", { timeZone: "Asia/Jakarta", dateStyle: "long", timeStyle: "short" });
   const rows = [
-    ["Name", message.name],
     ["Company", message.company],
+    ["Name", message.name],
     ["Email", message.email],
     ["Project Scope", message.scope.join(", ")],
     ["Budget (USD)", message.budget],
     ["Project Type", message.type],
-    ["Turnaround", message.turnaround],
-    ["Deadline", message.deadline],
-    ["Message", message.message],
+    ["Turnaround", message.turnaround === "Others" && message.deadline ? message.deadline : message.turnaround],
   ].filter(([, value]) => value);
-  const html = `<table cellpadding="6" style="font-family:sans-serif;font-size:14px">${rows
-    .map(([label, value]) => `<tr><td style="color:#777;vertical-align:top">${label}</td><td style="white-space:pre-wrap">${escape(value)}</td></tr>`)
-    .join("")}${fileUrl ? `<tr><td style="color:#777">Attachment</td><td><a href="${escape(fileUrl)}">Open file</a></td></tr>` : ""}</table>
-<p style="font-family:sans-serif;font-size:13px;color:#777">Also saved in the Studio: https://oww.sanity.studio (Pesan masuk).</p>`;
+  const font = "font-family:Helvetica,Arial,sans-serif;";
+  const button = (href, label, dark) =>
+    `<a href="${escape(href)}" style="${font}display:inline-block;padding:12px 22px;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;${
+      dark ? "background:#111111;color:#ffffff;border:1px solid #111111;" : "background:#ffffff;color:#111111;border:1px solid #d6d6d6;"
+    }">${label}</a>`;
+  const replyHref = `mailto:${message.email}?subject=${encodeURIComponent(`Re: your project with One Week Wonders`)}`;
+
+  const html = `<!doctype html><html><body style="margin:0;padding:0;background:#f2f2f2;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f2;"><tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;">
+  <tr><td style="background:#111111;line-height:0;font-size:0;"><img src="cid:banner" width="600" alt="One Week Wonders. Proven by 400+ clients, expertise you can trust." style="display:block;width:100%;max-width:600px;height:auto;border:0;"></td></tr>
+  <tr><td style="background:#111111;padding:28px 32px;">
+    <p style="${font}margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#a0a0a0;">One Week Wonders · Website</p>
+    <h1 style="${font}margin:8px 0 0;font-size:26px;line-height:1.2;font-weight:600;color:#ffffff;">New project inquiry</h1>
+    <p style="${font}margin:8px 0 0;font-size:14px;color:#a0a0a0;">${escape(date)} WIB</p>
+  </td></tr>
+  <tr><td style="padding:28px 32px 8px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows
+      .map(
+        ([label, value]) =>
+          `<tr><td style="${font}padding:10px 0;border-bottom:1px solid #ececec;width:38%;font-size:13px;color:#777777;vertical-align:top;">${label}</td><td style="${font}padding:10px 0;border-bottom:1px solid #ececec;font-size:15px;color:#111111;vertical-align:top;">${
+            label === "Email" ? `<a href="mailto:${escape(value)}" style="color:#111111;">${escape(value)}</a>` : escape(value)
+          }</td></tr>`,
+      )
+      .join("")}</table>
+  </td></tr>${
+    message.message
+      ? `
+  <tr><td style="padding:20px 32px 0;">
+    <p style="${font}margin:0 0 8px;font-size:13px;color:#777777;">About the project</p>
+    <div style="${font}padding:16px 18px;background:#f6f6f6;border-radius:12px;font-size:15px;line-height:1.55;color:#111111;white-space:pre-wrap;">${escape(message.message)}</div>
+  </td></tr>`
+      : ""
+  }
+  <tr><td style="padding:28px 32px 32px;">
+    ${button(replyHref, `Reply to ${escape(message.name)}`, true)}${fileUrl ? `&nbsp;&nbsp;${button(fileUrl, "Open attachment", false)}` : ""}
+  </td></tr>
+  <tr><td style="padding:18px 32px;border-top:1px solid #ececec;">
+    <p style="${font}margin:0;font-size:12px;line-height:1.5;color:#999999;">Sent from the Contact form. Also saved in the Studio: <a href="https://oww.sanity.studio" style="color:#777777;">oww.sanity.studio</a> → Pesan masuk.</p>
+  </td></tr>
+</table>
+</td></tr></table>
+</body></html>`;
+
+  const textVersion = [
+    "New project inquiry",
+    `${date} WIB`,
+    "",
+    ...rows.map(([label, value]) => `${label}: ${value}`),
+    ...(message.message ? ["", "About the project:", message.message] : []),
+    ...(fileUrl ? ["", `Attachment: ${fileUrl}`] : []),
+    "",
+    "Also saved in the Studio: https://oww.sanity.studio (Pesan masuk)",
+  ].join("\n");
+
+  return { subject: `New project inquiry: ${message.company} (${message.name})`.slice(0, 150), html, text: textVersion };
+}
+
+async function notify(message, fileUrl) {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return;
+  const { subject, html, text: plain } = emailContent(message, fileUrl);
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
@@ -122,8 +181,10 @@ async function notify(message, fileUrl) {
       from: process.env.CONTACT_FROM || "OWW Website <onboarding@resend.dev>",
       to: [process.env.CONTACT_TO || "owwstudio@gmail.com"],
       reply_to: message.email,
-      subject: `New project inquiry: ${message.name} (${message.company})`.slice(0, 150),
+      subject,
       html,
+      text: plain,
+      attachments: [{ filename: "banner.jpg", content: BANNER, content_type: "image/jpeg", content_id: "banner" }],
     }),
   });
   if (!response.ok) throw new Error(`resend ${response.status}`);
