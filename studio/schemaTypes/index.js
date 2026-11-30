@@ -8,7 +8,8 @@ import { testimonial } from "./testimonial.js";
 import { trustedSection } from "./trustedSection.js";
 import { format } from "./format.js";
 import { workPage } from "./workPage.js";
+import { message } from "./message.js";
 
-export const schemaTypes = [service, servicesSection, project, category, ourWorkSection, client, testimonial, trustedSection, format, workPage];
+export const schemaTypes = [service, servicesSection, project, category, ourWorkSection, client, testimonial, trustedSection, format, workPage, message];
 // One document each (sanity.config.js).
 export const singletonTypes = ["servicesSection", "ourWorkSection", "trustedSection", "workPage"];

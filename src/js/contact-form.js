@@ -1,14 +1,15 @@
 import gsap from "gsap";
 
 // Contact form states (Figma 1611:1042 – 1611:7579, docs/implementation/17-contact.md).
-// Nothing is sent yet (user decision): the upload progress and the sending
-// are played here, so every state of the design can be seen and checked.
+// Submit posts the form to api/contact.js, which saves it in Sanity
+// (docs/implementation/44-contact-inbox.md). The upload progress is played:
+// the file goes with the form.
 const TURNAROUND = {
   Inquiries: ["1 Week", "2-4 weeks", ">4 weeks", "Others"],
   Partnership: ["1-3 requests / week", "5-10 requests / week", "> 10 requests / week", "I would like an estimate"],
 };
 const OTHERS = "Others"; // opens the deadline field
-const MAX_BYTES = 100 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024; // what api/contact.js can take
 const ACCEPTED = /\.(pdf|docx?|pptx?)$/i;
 const UPLOAD_SECONDS = 1.6;
 
@@ -195,7 +196,7 @@ export function initContactForm() {
     const accepted = ACCEPTED.test(file.name) || /^(image|video|audio)\//.test(file.type);
     if (!accepted || file.size > MAX_BYTES) {
       clearFile();
-      showError("Please upload a PDF, DOC, PPTX or media file of up to 100mb.");
+      showError("Please upload a PDF, DOC, PPTX or media file of up to 4mb.");
       return;
     }
     const size = formatSize(file.size);
@@ -294,11 +295,28 @@ export function initContactForm() {
     again.hidden = !sent;
   };
 
-  on(form, "submit", (event) => {
+  let sending = false;
+  on(form, "submit", async (event) => {
     event.preventDefault();
+    if (sending) return;
     tried = true;
     closePanel(false);
     if (!check()) return;
+    sending = true;
+    submit.disabled = true;
+    submitLabel.textContent = submit.dataset.label = "Sending...";
+    let ok = false;
+    try {
+      const response = await fetch("/api/contact", { method: "POST", body: new FormData(form) });
+      ok = response.ok;
+    } catch {}
+    sending = false;
+    submit.disabled = false;
+    if (!ok) {
+      submitLabel.textContent = submit.dataset.label = "Submit";
+      showError("Sorry, your message could not be sent. Please try again, or email us at owwstudio@gmail.com.");
+      return;
+    }
     setSent(true);
     again.focus();
   });

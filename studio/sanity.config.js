@@ -33,13 +33,17 @@ export default defineConfig({
             orderableDocumentListDeskItem({ type: "format", title: "Formats", S, context }),
             orderableDocumentListDeskItem({ type: "client", title: "Clients", S, context }),
             orderableDocumentListDeskItem({ type: "testimonial", title: "Testimonials", S, context }),
+            S.divider(),
+            // Sent from the Contact form (api/contact.js), newest first.
+            S.documentTypeListItem("message").title("Pesan masuk").child(S.documentTypeList("message").title("Pesan masuk").defaultOrdering([{ field: "sentAt", direction: "desc" }])),
           ]),
     }),
   ],
   schema: {
     types: schemaTypes,
     // No "new section" button: each section exists once.
-    templates: (templates) => templates.filter(({ schemaType }) => !singletonTypes.includes(schemaType)),
+    // Messages come only from the website.
+    templates: (templates) => templates.filter(({ schemaType }) => !singletonTypes.includes(schemaType) && schemaType !== "message"),
   },
   document: {
     // A section cannot be deleted or duplicated.

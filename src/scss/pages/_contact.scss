@@ -767,6 +767,15 @@ $office-arrow-out: cubic-bezier(0.55, 0, 1, 0.45);
   }
 }
 
+// Spam trap (api/contact.js): out of sight, out of the tab order.
+.contact-form__trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
 .contact-form__divider {
   border-top: 0.5px solid $color-line;
 }

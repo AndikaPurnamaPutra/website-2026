@@ -64,13 +64,15 @@ import { scopes, budgets, types, gallery, mapsUrl } from "../data/contact.js";
           </div>
           <div class="contact-form__field"><span class="contact-form__label">Document Attachment</span>
             <label class="contact-form__dropzone" data-dropzone>
-              <input class="contact-form__file" type="file" name="attachment" accept=".pdf,.doc,.docx,.ppt,.pptx,image/*,video/*,audio/*"><img src="assets/icons/upload.svg" width="32" height="32" alt=""><span class="contact-form__dropzone-text"><span class="contact-form__dropzone-title">Drag and drop here or click to upload</span><span class="contact-form__dropzone-hint">PDF, DOC, PPTX or Media (max. 100mb)</span></span>
+              <input class="contact-form__file" type="file" name="attachment" accept=".pdf,.doc,.docx,.ppt,.pptx,image/*,video/*,audio/*"><img src="assets/icons/upload.svg" width="32" height="32" alt=""><span class="contact-form__dropzone-text"><span class="contact-form__dropzone-title">Drag and drop here or click to upload</span><span class="contact-form__dropzone-hint">PDF, DOC, PPTX or Media (max. 4mb)</span></span>
             </label>
             <div class="contact-form__upload" data-upload hidden><span class="contact-form__file-icon"><img src="assets/icons/file.svg" width="32" height="40" alt=""><span class="contact-form__file-type" data-file-type></span></span><span class="contact-form__file-info"><span class="contact-form__file-name" data-file-name></span><span class="contact-form__file-size" data-file-size></span><span class="contact-form__progress" data-progress><span class="contact-form__progress-track"><span class="contact-form__progress-fill" data-progress-fill></span></span><span class="contact-form__progress-value" data-progress-value>0%</span></span></span>
               <button class="contact-form__file-remove" type="button" data-file-remove aria-label="Remove file" hidden><img src="assets/icons/close.svg" width="20" height="20" alt=""></button>
             </div>
           </div>
         </div>
+        {/* Left empty by people; bots fill it (api/contact.js). */}
+        <input class="contact-form__trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="contact-form__divider"></div>
         {/* Placeholder until Cloudflare Turnstile is set up (user decision). */}
         <img class="contact-form__turnstile" src="assets/images/contact/turnstile-placeholder.webp" width="297" height="63" alt="">
