@@ -14,9 +14,8 @@ gsap.registerPlugin(SplitText);
 //   the site): each letter turns from the grey to a lighter grey and on to
 //   black, over a soft edge of SOFT letters (_statement.scss);
 // - the pictures in the text (Figma Story 2425:132, 4 Dec 2026) come in as
-//   the ink reaches the letter before each, each on its own clock (the
-//   avatars pop up one after another; the photos drop in and fan out to
-//   their turns);
+//   the ink reaches the letter before each, each on its own clock: a gap
+//   opens in the text for each, then it comes in (createGap);
 // - the clocks card and the "Schedule a call" button rise as they come up
 //   the screen, before the hold (once); the paper plane flies along the
 //   dotted arc from us to you, over and over, while the card is in view.
@@ -245,44 +244,132 @@ function createFlight(card) {
   };
 }
 
-// The avatars: one after another, each popping up from its centre with a
-// small overshoot.
-function createAvatars(group) {
-  const avatars = group.querySelectorAll("img");
-  const timeline = gsap.timeline({ paused: true });
-  timeline.fromTo(
-    avatars,
-    { scale: 0, autoAlpha: 0 },
-    { scale: 1, autoAlpha: 1, duration: 0.6, ease: "back.out(1.6)", stagger: 0.12, transformOrigin: "50% 50%" },
-  );
+// The pictures in the text open a gap for themselves (user's pick, 4 Dec
+// 2026; popping and dropping in did not suit): the words close up where a
+// picture goes, and as the ink reaches it the gap widens, pushing the words
+// apart (the lines are centred), then the picture comes in from within it;
+// back the other way when scrolled back up. Measured each time it opens, so
+// it fits the layout of the moment (the lines on laptops, the paragraph on
+// tablets and phones); in the end the styles are the stylesheet's again.
+const OPEN = 0.85; // s the gap takes to open
+const SHUT = 0.5; // s it takes to close
+const EASE = "power4.inOut"; // slow to start and to settle, as a breath
+const IN_AT = 0.4; // share of the opening after which the picture comes in
+
+function createGap(group, contents) {
+  const parent = group.parentElement;
+  // Closed: no width, and the words either side one word space apart (in
+  // the laptop's line, a flex box, its gap taken back down to one).
+  const closed = () => {
+    const style = getComputedStyle(parent);
+    const space = 0.25 * parseFloat(style.fontSize);
+    return style.display.includes("flex")
+      ? { width: 0, marginLeft: 0, marginRight: space - parseFloat(style.columnGap || 0) * 2 }
+      : { width: 0, marginLeft: 0, marginRight: space };
+  };
+  // Open: as the stylesheet has it, read with the gap's own styles off.
+  const open = () => {
+    const now = { width: group.style.width, marginLeft: group.style.marginLeft, marginRight: group.style.marginRight };
+    group.style.width = group.style.marginLeft = group.style.marginRight = "";
+    const style = getComputedStyle(group);
+    const sizes = { width: group.offsetWidth, marginLeft: style.marginLeft, marginRight: style.marginRight };
+    Object.assign(group.style, now);
+    return sizes;
+  };
+  let move;
+  const stop = () => {
+    move?.kill();
+    gsap.killTweensOf(contents.targets);
+  };
   return {
-    play: () => timeline.play(),
-    reverse: () => timeline.reverse(),
-    progress: (value) => timeline.pause().progress(value),
+    play: () => {
+      stop();
+      move = gsap
+        .timeline()
+        .to(group, { ...open(), duration: OPEN, ease: EASE, onComplete: () => gsap.set(group, { clearProps: "width,marginLeft,marginRight" }) })
+        .add(contents.show(), OPEN * IN_AT);
+    },
+    reverse: () => {
+      stop();
+      move = gsap
+        .timeline()
+        .add(contents.hide(), 0)
+        .to(group, { ...closed(), duration: SHUT, ease: EASE }, 0.12);
+    },
+    // At once: open (1) or closed (0).
+    progress: (value) => {
+      stop();
+      if (value) {
+        gsap.set(group, { clearProps: "width,marginLeft,marginRight" });
+        contents.shown();
+      } else {
+        gsap.set(group, closed());
+        contents.hidden();
+      }
+    },
     revert: () => {
-      timeline.kill();
-      gsap.set(avatars, { clearProps: "all" });
+      stop();
+      gsap.set(group, { clearProps: "width,marginLeft,marginRight" });
+      gsap.set(contents.targets, { clearProps: "all" });
     },
   };
 }
 
-// The photos: they drop in together, straight, then fan out to their turns
-// (back -4°, front 6.05°, on their boxes; the pictures inside turn from 4°
-// and -6.05°, so they start straight, to 0).
+// Out of focus to sharp as they come in, as the page transitions blur; the
+// filter is taken off once sharp, so it costs nothing while they sit there.
+const BLUR = "blur(6px)";
+const SHARP = "blur(0px)";
+const unblur = (targets) => () => gsap.set(targets, { clearProps: "filter" });
+
+// The avatars: one after another, sliding in from the left over the one
+// before (the way they overlap), growing and coming into focus, with a
+// touch of overshoot as they land.
+function createAvatars(group) {
+  const avatars = [...group.querySelectorAll("img")];
+  const out = { autoAlpha: 0, xPercent: -40, scale: 0.6, filter: BLUR };
+  return createGap(group, {
+    targets: avatars,
+    show: () =>
+      gsap.fromTo(avatars, out, {
+        autoAlpha: 1,
+        xPercent: 0,
+        scale: 1,
+        filter: SHARP,
+        duration: 0.65,
+        ease: "back.out(1.6)",
+        stagger: 0.08,
+        onComplete: unblur(avatars),
+      }),
+    hide: () => gsap.to(avatars, { autoAlpha: 0, scale: 0.7, filter: BLUR, duration: 0.25, ease: "power2.in", stagger: { each: 0.04, from: "end" } }),
+    shown: () => gsap.set(avatars, { autoAlpha: 1, xPercent: 0, scale: 1, clearProps: "filter" }),
+    hidden: () => gsap.set(avatars, out),
+  });
+}
+
+// The photos: they rise from below the line, straight and out of focus,
+// and turn to their places as they come sharp (back -4°, front 6.05°, on
+// their boxes; the pictures inside turn from 4° and -6.05°, so they start
+// straight, to 0), the front one a beat after the back.
 function createPhotos(group) {
-  const [back, front] = group.querySelectorAll(".statement__photo img");
-  const timeline = gsap.timeline({ paused: true });
-  timeline
-    .fromTo([back, front], { y: -30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, ease: "power3.out", stagger: 0.08 }, 0)
-    .fromTo(back, { rotation: 4 }, { rotation: 0, duration: 0.8, ease: "back.out(1.6)" }, 0.3)
-    .fromTo(front, { rotation: -6.05 }, { rotation: 0, duration: 0.8, ease: "back.out(1.6)" }, 0.3);
-  return {
-    play: () => timeline.play(),
-    reverse: () => timeline.reverse(),
-    progress: (value) => timeline.pause().progress(value),
-    revert: () => {
-      timeline.kill();
-      gsap.set([back, front], { clearProps: "all" });
-    },
-  };
+  const photos = [...group.querySelectorAll(".statement__photo img")];
+  const turns = [4, -6.05];
+  const out = { autoAlpha: 0, yPercent: 35, scale: 0.85, rotation: (i) => turns[i], filter: BLUR };
+  return createGap(group, {
+    targets: photos,
+    show: () =>
+      gsap.fromTo(photos, out, {
+        autoAlpha: 1,
+        yPercent: 0,
+        scale: 1,
+        rotation: 0,
+        filter: SHARP,
+        duration: 0.8,
+        ease: "power3.out",
+        stagger: 0.1,
+        onComplete: unblur(photos),
+      }),
+    hide: () => gsap.to(photos, { autoAlpha: 0, yPercent: 20, scale: 0.9, filter: BLUR, duration: 0.25, ease: "power2.in" }),
+    shown: () => gsap.set(photos, { autoAlpha: 1, yPercent: 0, scale: 1, rotation: 0, clearProps: "filter" }),
+    hidden: () => gsap.set(photos, out),
+  });
 }

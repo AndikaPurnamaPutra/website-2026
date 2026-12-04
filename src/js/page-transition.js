@@ -41,6 +41,12 @@ const shown = () => {
 
 export function initPageTransitions({ setUp, tearDown }) {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // The browser must not restore the scroll position on back and forward:
+  // it did so on the page being left, before its fade (user, 4 Dec 2026:
+  // back from Contact jumped it down to its footer, its coin showing), and
+  // the place is set here behind the fade. "manual" through ScrollTrigger,
+  // which put back the value it found ("auto") on every refresh.
+  if ("scrollRestoration" in history) ScrollTrigger.clearScrollMemory("manual");
   // Scroll position of each page left, for back and forward.
   const positions = new Map();
 
@@ -63,7 +69,7 @@ export function initPageTransitions({ setUp, tearDown }) {
           // The 3D coin is drawn on its own layer over the page (src/js/
           // coin-scene.js), so it goes with it (it stayed until the page was
           // gone; user). Its canvas: the layer's opacity is set each frame.
-          await gsap.to([...leaving(current.container), ...document.querySelectorAll(".coin-stage canvas")], {
+          await gsap.to([...moving(current.container), ...document.querySelectorAll(".coin-stage canvas")], {
             opacity: 0,
             y: reduceMotion ? 0 : -SHIFT_OUT,
             filter: reduceMotion ? "none" : `blur(${BLUR}px)`,
@@ -92,6 +98,9 @@ export function initPageTransitions({ setUp, tearDown }) {
           setUp();
           ScrollTrigger.refresh();
           if (top) scrollTo(top);
+          // The pins at that place now (a pinned section fixed on the screen),
+          // before the parts that move in are picked.
+          ScrollTrigger.update();
           // Shown once the heavy first frames of the new page are over (its
           // set-up, the pictures in view decoded): animated while they ran,
           // the fade in stuttered (user).
@@ -103,8 +112,10 @@ export function initPageTransitions({ setUp, tearDown }) {
           // footer showed empty when scrolled to (user, homepage).
           gsap.set(".site-footer__inner", { clearProps: "opacity,transform,filter" });
           // Only what is on screen moves (the whole page moved, a layer the
-          // page's full height was drawn: long frames as it began).
-          const parts = inView(next.container);
+          // page's full height was drawn: long frames as it began); a pinned
+          // section by itself, as it leaves (moved through the part around it,
+          // it lost its place on the screen: back to the Story, it jumped).
+          const parts = moving(next.container);
           gsap.set(parts, { opacity: 0 });
           gsap.set(next.container, { clearProps: "opacity" });
           // The hero text rises with it (src/js/hero-intro.js).
@@ -143,10 +154,11 @@ function inView(container) {
   });
 }
 
-// What goes as the page leaves: the parts on screen, but a section pinned to
-// the screen (Services, Motto) by its pinned element itself: moved or blurred
-// through a part around it, it lost its place on the screen and jumped away.
-function leaving(container) {
+// What goes as the page leaves, and comes as it shows: the parts on screen,
+// but a section pinned to the screen (Story, Services, Motto) by its pinned
+// element itself: moved or blurred through a part around it, it lost its
+// place on the screen and jumped away.
+function moving(container) {
   return inView(container).flatMap((part) => {
     const pinned = [...part.querySelectorAll(".pin-spacer > *")].filter(
       (el) => getComputedStyle(el).position === "fixed",

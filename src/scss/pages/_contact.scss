@@ -116,9 +116,20 @@ $shadow-card: 0 0 fs(20) rgba(0, 0, 0, 0.05);
   gap: fs(16);
 }
 
-// The radius tokens follow the site's scale; here they stay at Figma's 4px.
+// As the other "Schedule a call" buttons (menu bar, homepage Story; Figma
+// 2425:559, 4 Dec 2026): 180 × 52, rounded 8, its text medium (user: at the
+// old 165 × 42 it looked small and long beside them).
 .contact__cta .button {
-  border-radius: fluid(4);
+  display: grid;
+  place-items: center;
+  min-width: fs(180);
+  height: fs(52);
+  padding: 0 fs(20);
+  font-weight: 500;
+  line-height: normal;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  border-radius: fs(8);
 }
 
 .contact__cta-caption {

@@ -64,6 +64,9 @@
 // src/js/page-theme.js), easing with the page as those colours are
 // registered and eased on body. The background fades in; the colours need
 // not, as on the white page the inverted bar already looks dark on white.
+// It goes at once (back at the top, or as a page transition starts): the
+// bar is inverted again straight away, and its white background fading
+// out, inverted over the white page, flashed black (user, 4 Dec 2026).
 // Not with the phone menu open.
 .site-header::before {
   content: "";
@@ -72,7 +75,6 @@
   z-index: -1;
   background: var(--theme-bg);
   opacity: 0;
-  transition: opacity 0.3s ease;
 }
 
 // .is-dark too: it only says what lies behind the bar, now covered.
@@ -83,6 +85,7 @@
 
   &::before {
     opacity: 1;
+    transition: opacity 0.3s ease;
   }
 
   .site-header__logo img,

@@ -8,7 +8,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 // A link to the page (a new navigation) still starts at the top.
 export function initScrollMemory() {
   if (!("scrollRestoration" in history)) return () => {};
-  history.scrollRestoration = "manual";
+  // Through ScrollTrigger, which put back the value it found ("auto") on
+  // every refresh (src/js/page-transition.js).
+  ScrollTrigger.clearScrollMemory("manual");
 
   const key = `scroll:${location.pathname}`;
   const save = () => {
