@@ -315,18 +315,32 @@ function createGap(group, contents) {
   };
 }
 
-// Out of focus to sharp as they come in, as the page transitions blur; the
+// Out of focus to sharp as they come in, as the page transitions blur, on
+// top of any filter of their own (the back photo's darkening, which would
+// otherwise be lost while it comes in and snap back after); the inline
 // filter is taken off once sharp, so it costs nothing while they sit there.
-const BLUR = "blur(6px)";
-const SHARP = "blur(0px)";
-const unblur = (targets) => () => gsap.set(targets, { clearProps: "filter" });
+function focus(targets) {
+  const own = targets.map((el) => {
+    const filter = getComputedStyle(el).filter;
+    return filter === "none" ? "" : ` ${filter}`;
+  });
+  return {
+    blur: (i) => `blur(6px)${own[i]}`,
+    sharp: (i) => `blur(0px)${own[i]}`,
+    done: () => gsap.set(targets, { clearProps: "filter" }),
+  };
+  // (Hiding starts from the sharp filter written out in full: from the
+  // stylesheet's alone, "brightness(0.8)", GSAP would match its numbers to
+  // the blur's and pass the photo through black.)
+}
 
 // The avatars: one after another, sliding in from the left over the one
 // before (the way they overlap), growing and coming into focus, with a
 // touch of overshoot as they land.
 function createAvatars(group) {
   const avatars = [...group.querySelectorAll("img")];
-  const out = { autoAlpha: 0, xPercent: -40, scale: 0.6, filter: BLUR };
+  const lens = focus(avatars);
+  const out = { autoAlpha: 0, xPercent: -40, scale: 0.6, filter: lens.blur };
   return createGap(group, {
     targets: avatars,
     show: () =>
@@ -334,26 +348,32 @@ function createAvatars(group) {
         autoAlpha: 1,
         xPercent: 0,
         scale: 1,
-        filter: SHARP,
+        filter: lens.sharp,
         duration: 0.65,
         ease: "back.out(1.6)",
         stagger: 0.08,
-        onComplete: unblur(avatars),
+        onComplete: lens.done,
       }),
-    hide: () => gsap.to(avatars, { autoAlpha: 0, scale: 0.7, filter: BLUR, duration: 0.25, ease: "power2.in", stagger: { each: 0.04, from: "end" } }),
+    hide: () =>
+      gsap.fromTo(
+        avatars,
+        { filter: lens.sharp },
+        { autoAlpha: 0, scale: 0.7, filter: lens.blur, duration: 0.25, ease: "power2.in", stagger: { each: 0.04, from: "end" }, immediateRender: false },
+      ),
     shown: () => gsap.set(avatars, { autoAlpha: 1, xPercent: 0, scale: 1, clearProps: "filter" }),
     hidden: () => gsap.set(avatars, out),
   });
 }
 
-// The photos: they rise from below the line, straight and out of focus,
-// and turn to their places as they come sharp (back -4°, front 6.05°, on
-// their boxes; the pictures inside turn from 4° and -6.05°, so they start
-// straight, to 0), the front one a beat after the back.
+// The photos: they rise from below the line together, straight and out of
+// focus, and turn to their places as they come sharp (back -4°, front
+// 6.05°, on their boxes; the pictures inside turn from 4° and -6.05°, so
+// they start straight, to 0).
 function createPhotos(group) {
   const photos = [...group.querySelectorAll(".statement__photo img")];
   const turns = [4, -6.05];
-  const out = { autoAlpha: 0, yPercent: 35, scale: 0.85, rotation: (i) => turns[i], filter: BLUR };
+  const lens = focus(photos);
+  const out = { autoAlpha: 0, yPercent: 35, scale: 0.85, rotation: (i) => turns[i], filter: lens.blur };
   return createGap(group, {
     targets: photos,
     show: () =>
@@ -362,13 +382,18 @@ function createPhotos(group) {
         yPercent: 0,
         scale: 1,
         rotation: 0,
-        filter: SHARP,
+        filter: lens.sharp,
         duration: 0.8,
         ease: "power3.out",
-        stagger: 0.1,
-        onComplete: unblur(photos),
+        stagger: 0.05,
+        onComplete: lens.done,
       }),
-    hide: () => gsap.to(photos, { autoAlpha: 0, yPercent: 20, scale: 0.9, filter: BLUR, duration: 0.25, ease: "power2.in" }),
+    hide: () =>
+      gsap.fromTo(
+        photos,
+        { filter: lens.sharp },
+        { autoAlpha: 0, yPercent: 20, scale: 0.9, filter: lens.blur, duration: 0.25, ease: "power2.in", immediateRender: false },
+      ),
     shown: () => gsap.set(photos, { autoAlpha: 1, yPercent: 0, scale: 1, rotation: 0, clearProps: "filter" }),
     hidden: () => gsap.set(photos, out),
   });
