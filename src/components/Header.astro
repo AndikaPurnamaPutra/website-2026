@@ -1,6 +1,7 @@
 ---
 // The navbar, with the Work mega menu (Figma "Dropdown - Expand" 1596:442;
 // src/js/work-menu.js), and the phone menu (src/js/mobile-menu.js).
+import ButtonText from "./ButtonText.astro";
 import { navLinks, workSets } from "../data/navigation.js";
 import { workPage } from "../data/cms.js";
 import { KINDS } from "../data/work-kinds.js";
@@ -47,13 +48,14 @@ import { socialLinks } from "../data/site-links.js";
         ))}
       </ul>
     </nav>
+    <a class="site-header__cta button" href="/contact"><ButtonText text="Schedule a call" /></a>
     <button class="site-header__menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle><span class="site-header__menu-label"><span>Menu</span><span aria-hidden="true">Close</span></span></button>
   </div>
 </header>
 <div class="mobile-menu" id="mobile-menu" data-mobile-menu hidden>
   <nav class="mobile-menu__inner" aria-label="Menu">
     <ul class="mobile-menu__links">
-      {[["Work", "/work"], ...navLinks].map(([name, href]) => (
+      {[["Work", "/work"], ...navLinks, ["Contact", "/contact"]].map(([name, href]) => (
         <li><a class="mobile-menu__link" href={href}><span>{name}</span></a></li>
       ))}
     </ul>

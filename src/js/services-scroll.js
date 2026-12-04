@@ -19,10 +19,10 @@ import { buildStack } from "./scroll-stack.js";
 // services-media/zoom).
 
 // Card geometry in Figma pixels (1440px frame).
-const FIRST_TOP = 98; // active card top in frame 1
-const LATER_TOP = 88; // active card top from frame 2 on
+const FIRST_TOP = 91; // active card top in frame 1 (Figma 2425:165; was 98)
+const LATER_TOP = 81; // active card top from frame 2 on (10 above, as before: 98 → 88)
 const PREVIOUS_GAP = 12; // card that moved up ends 12px above the active card (Figma: 76 → 88)
-const RADIUS = 4; // --radius-sm (Figma 4px, layout scale)
+const RADIUS = 8; // --radius-md (Figma 8px, layout scale)
 const RISE = 200; // % of its height the text rises from (as the hero text)
 const DESCENT = 25; // % of its height its window reaches below it, for descenders
 const CARD_RISE = 40; // Figma px the cards rise from as the section arrives
@@ -43,9 +43,12 @@ export const EXIT = 0.4; // of the screen height
 // Deck cards are scaled from their top edge and placed so their visible strip
 // (the clipped title area) always ends `peek` px below the active card, as in
 // Figma (16px and 32px), whatever the cards' heights. Text-sized: type scale.
+// The strip (clip, unscaled) reaches past the title (24 padding + 28) by
+// 28, so the part that peeks below the cards in front holds no letters, as
+// in Figma 2425:165 (with 67.5 / 72.6 the title's bottom showed in it).
 const DECK = [
-  { scale: 317 / 345, peek: 16, clip: 67.5 },
-  { scale: 285 / 345, peek: 32, clip: 72.6 },
+  { scale: 317 / 345, peek: 16, clip: 80 },
+  { scale: 285 / 345, peek: 32, clip: 80 },
 ];
 
 
@@ -133,8 +136,8 @@ function setup(section) {
 
   // Position of card `i` while card `active` is in front. Values are px offsets
   // from the card's CSS anchor (top: FIRST_TOP).
-  // Corners: the clip carries the card's radius (--radius-sm, 4px in Figma)
-  // divided by the card's scale, so on screen every corner stays 4px: scaled
+  // Corners: the clip carries the card's radius (--radius-md, 8px in Figma)
+  // divided by the card's scale, so on screen every corner stays 8px: scaled
   // deck cards and their clipped strips no longer show other corners (the
   // card's own, scaled-down radius is always within the clip).
   // The clip is tweened as two numbers (bottom inset, corner) and written out
@@ -391,17 +394,15 @@ function setup(section) {
         );
       const parts = cards.map((card) => ({
         title: card.querySelector(".services__card-title"),
-        divider: card.querySelector(".services__card-divider"),
         tags: [...card.querySelectorAll(".services__tag")],
         text: card.querySelector(".services__card-text"),
       }));
-      // A card's line drawn from the left, then its tags, then its text.
-      const reveal = ({ divider, tags, text }) =>
+      // A card's text, then its tags (in the card's order, Figma 2425:165).
+      const reveal = ({ tags, text }) =>
         gsap
           .timeline({ paused: true })
-          .fromTo(divider, { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "power3.out", transformOrigin: "0% 50%" }, 0)
-          .add(rise(tags, { stagger: 0.05 }), 0.05)
-          .add(rise(text), 0.15);
+          .add(rise(text), 0)
+          .add(rise(tags, { stagger: 0.05 }), 0.1);
       const reveals = parts.map(reveal);
 
       // As the section arrives (its top at 60% of the screen; the page turned

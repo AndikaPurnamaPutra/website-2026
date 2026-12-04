@@ -1,30 +1,60 @@
 ---
-// Content from the CMS (src/data/cms.js).
-import WorkCarousel from "../WorkCarousel.astro";
-import ButtonText from "../ButtonText.astro";
-import { ourWorkSection } from "../../data/cms.js";
+// Selected Work (Figma 2443:287, 4 Dec 2026; was Our Work 1523:3316 with
+// two carousels): five project cards that stick one over the other as the
+// page scrolls (_our-work.scss), the one covered stepping back, and the
+// count in the head following the card on top (src/js/our-work-intro.js).
+// The head stays at the top of the screen over the pile, so the count is
+// seen; the menu bar slides away meanwhile (user, 4 Dec 2026), on from
+// Services (it does not come back between them) until the section has gone
+// past it (data-header-hide="through", src/js/header.js).
+// Content: src/data/selected-work.js.
+import { selectedWork } from "../../data/selected-work.js";
 
-const { eyebrow, heading, categories, recentTitle, recent, selectedTitle, selected, moreWorkHref } = ourWorkSection;
+const { eyebrow, heading, moreWorkHref, projects } = selectedWork;
+const total = String(projects.length).padStart(2, "0");
+const number = (i) => String(i + 1).padStart(2, "0");
+const arrow = `<svg class="our-work__arrow" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M2.81 9h12.38M10.13 3.94 15.19 9l-5.06 5.06" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 ---
-<section class="our-work">
-  <div class="container our-work__header">
-    <div class="our-work__heading">
-      <p class="our-work__eyebrow text-16 text-muted">{eyebrow}</p>
-      <h2 class="text-heading-42">{heading[0]}<br>{heading[1]}</h2>
+<section class="our-work" data-our-work data-header-hide="through">
+  <div class="our-work__inner">
+    <div class="our-work__stage" style={`--cards: ${projects.length}`}>
+      <div class="our-work__header">
+        <div class="our-work__heading">
+          <p class="our-work__eyebrow text-muted">{eyebrow}</p>
+          <h2 class="our-work__title">{heading[0]}<br>{heading[1]}</h2>
+        </div>
+        <p class="our-work__count" aria-hidden="true"><span data-our-work-count>01</span><span class="our-work__total">/{total}</span></p>
+      </div>
+      <ol class="our-work__cards">
+        {projects.map((project, i) => (
+          <li class:list={["our-work__card", { "our-work__card--dark": project.dark }]} style={`--card: ${i}`}>
+            <a class="our-work__link" href={`/work?q=${encodeURIComponent(project.title)}`}>
+              <div class="our-work__info">
+                <p class="our-work__number"><span>{number(i)}</span><span class="our-work__total">/{total}</span></p>
+                <div class="our-work__body">
+                  <h3 class="our-work__name">{project.title}</h3>
+                  <div class="our-work__details">
+                    <p class="our-work__subtitle">{project.subtitle}</p>
+                    <div class="our-work__about">
+                      <p class="our-work__text">{project.text}</p>
+                      <ul class="our-work__tags">
+                        {project.tags.map((tag) => <li class="our-work__tag">{tag}</li>)}
+                      </ul>
+                    </div>
+                    <span class="our-work__more">View case study<Fragment set:html={arrow} /></span>
+                  </div>
+                </div>
+              </div>
+              <div class="our-work__media">
+                <img class="our-work__image" src={`assets/images/${project.image}.webp`} srcset={`assets/images/${project.image}-800.webp 800w, assets/images/${project.image}-1400.webp 1400w, assets/images/${project.image}.webp 1808w`} sizes="(max-width: 1023.98px) 92vw, 63vw" width="904" height="628" alt={project.alt} loading="lazy" decoding="async">
+              </div>
+            </a>
+          </li>
+        ))}
+      </ol>
     </div>
-    <ul class="our-work__categories">
-      {categories.map((category) => <li><a class="our-work__category text-16" href={`/work?q=${encodeURIComponent(category)}`}>{category}</a></li>)}
-    </ul>
+    {/* As ButtonText (the text and its light and dark copies for the hover's
+      sweep), each with the arrow. */}
+    <a class="our-work__button button" href={moreWorkHref}>More Work<Fragment set:html={arrow} /><span class="button__light" aria-hidden="true">More Work<Fragment set:html={arrow} /></span><span class="button__ink" aria-hidden="true">More Work<Fragment set:html={arrow} /></span></a>
   </div>
-  <div class="container">
-    <hr class="divider">
-  </div>
-  <div class="our-work__carousels">
-    <WorkCarousel title={recentTitle} items={recent} />
-    {selected.length > 0 && <WorkCarousel title={selectedTitle} items={selected} />}
-  </div>
-  <div class="container">
-    <hr class="divider">
-  </div>
-  <div class="container"><a class="button text-18" href={moreWorkHref}><ButtonText text="More Work" /></a></div>
 </section>

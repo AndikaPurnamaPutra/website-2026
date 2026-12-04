@@ -1,11 +1,13 @@
 import { socialLinks, contactLinks } from "./site-links.js";
 
-// "Career" replaced by "Contact" (user decision).
+// Menu bar 2425:119 (4 Dec 2026): "Career" is back (no page yet) and
+// Contact is the "Schedule a call" button on the right
+// (src/components/Header.astro).
 export const navLinks = [
   ["About", "/about"],
   ["Team", "#"],
   ["Services", "#"],
-  ["Contact", "/contact"],
+  ["Career", "#"],
 ];
 
 // Work mega menu (Figma "Dropdown - Expand" 1596:442; src/js/work-menu.js).

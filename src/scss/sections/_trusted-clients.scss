@@ -1,9 +1,9 @@
-// Figma: Testimonials 1574:973
+// Figma: Trusted Clients 2443:516 (4 Dec 2026; was Testimonials 1574:973).
 @use "../abstracts/functions" as *;
 @use "../abstracts/breakpoints" as *;
 
 .trusted {
-  padding-block: fluid(180);
+  padding-block: fluid(150);
   background: var(--color-surface-muted);
 }
 
@@ -11,44 +11,59 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-80);
-  max-width: var(--container-clients);
-  margin-inline: auto;
+  gap: var(--space-60);
+  padding-inline: fluid(40);
 }
 
 .trusted__header {
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
-  width: fs(699);
+  gap: fs(16);
+  width: fs(1050);
+  max-width: 100%;
   text-align: center;
 }
 
 .trusted__eyebrow {
-  line-height: 1;
+  font-size: fs-text(18);
+  line-height: 1.7;
+  letter-spacing: -0.02em;
+}
+
+// The CMS heading in one piece, its lines balanced (Figma: two at 1050).
+.trusted__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: fs-text(56);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 
 .trusted__clients {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-40);
   width: 100%;
 }
 
-// 4–20 logos from the CMS, --cols to a row (4 on desktop, 3 on tablets, 2
-// on phones); a last row that is not full is centered.
+// 4–20 logos from the CMS, --cols to a row (6 on desktop, 3 on tablets, 2
+// on phones), each in a cell drawn with a thin line (Figma: 226.67 × 120,
+// #e4e4e4); the cells' lines overlap into one (-1px). A last row that is
+// not full is centered.
 .trusted__logos {
-  --cols: 4;
+  --cols: 6;
 
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-20);
+  padding: 1px 0 0 1px;
 }
 
 .trusted__logo {
-  flex: 0 0 calc((100% - (var(--cols) - 1) * var(--space-20)) / var(--cols));
-  height: fluid(124);
+  --logo-scale: 0.88; // Figma's logos are 30 high, the CMS sizes 34
+
+  flex: 0 0 calc(100% / var(--cols));
+  height: fluid(120);
+  margin: -1px 0 0 -1px;
+  border: 1px solid #e4e4e4;
 }
 
 // Hover state from Figma 1574:2077: white cell (radius 4px), logo scaled
@@ -70,7 +85,6 @@
     position: absolute;
     inset: 0;
     background: var(--color-white);
-    border-radius: var(--radius-sm);
     opacity: 0;
     transform: scale(0.96);
     transition:
@@ -85,7 +99,11 @@
     width: calc(var(--w) * var(--px) * var(--logo-scale, 1));
     height: calc(var(--h) * var(--px) * var(--logo-scale, 1));
     max-width: none;
-    transition: transform 0.5s var(--ease);
+    // Grey (Figma #5b5b5b): the dark logos let through; full on hover.
+    opacity: 0.7;
+    transition:
+      transform 0.5s var(--ease),
+      opacity 0.5s var(--ease);
   }
 }
 
@@ -118,6 +136,7 @@
 
   // Group of logo + 20px + 13px text is centered: the logo moves up 16.5px.
   img {
+    opacity: 1;
     transform: translateY(#{fluid(-16.5)}) scale(var(--scale));
   }
 
@@ -147,66 +166,36 @@
   }
 }
 
-.trusted__more {
-  line-height: 1;
-  text-align: center;
-}
-
-.trusted__inner .divider {
-  align-self: stretch;
-}
-
-// Full-width row; edge fades from Figma (48px left, 55px right, 300px tall).
+// Full-width row, cut by the screen's edges (Figma: no fades).
 .trusted__marquee {
   position: relative;
-  margin-top: var(--space-80);
+  margin-top: var(--space-60);
   overflow: hidden;
-
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    top: fluid(-11);
-    z-index: 1;
-    height: fluid(300);
-    pointer-events: none;
-  }
-
-  &::before {
-    left: 0;
-    width: fluid(48);
-    background: linear-gradient(to right, var(--color-surface-muted), rgba(246, 246, 246, 0));
-  }
-
-  &::after {
-    right: 0;
-    width: fluid(55);
-    background: linear-gradient(to left, var(--color-surface-muted), rgba(246, 246, 246, 0));
-  }
 }
 
-// The cards centered on the page, as Figma's five (2128px): --count cards of
+// The cards centered on the page, as Figma's five (2096px): --count cards of
 // 400 and the gaps between them (3–8 from the CMS). A row narrower than the
 // page starts at its left edge instead (min 0), so the moving row has no gap
 // on the left (src/js/marquee.js adds copies for the right).
 .trusted__track {
   display: flex;
-  gap: var(--space-32);
+  gap: var(--space-24);
   width: max-content;
-  margin-left: min(0px, calc(50% - (var(--count, 5) * 400 + (var(--count, 5) - 1) * 32) / 2 * var(--px)));
+  margin-left: min(0px, calc(50% - (var(--count, 5) * 400 + (var(--count, 5) - 1) * 24) / 2 * var(--px)));
 }
 
+// Figma: 400 × 250, white, no line, 28 within; the logo, 32 below it the
+// quote, the author at the bottom.
 .testimonial-card {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: fs(32);
   flex: 0 0 fluid(400);
-  height: fluid(260);
-  padding: var(--space-32);
+  height: fluid(250);
+  padding: fluid(28);
   color: var(--color-ink);
   background: var(--color-white);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: fluid(8);
 }
 
 // Figma "Noise" effect (black 20% grain), only on the BOWT card.
@@ -222,15 +211,13 @@
   max-width: none;
 }
 
-// Fills the space between logo and author, text vertically centered (Figma).
-// Block + align-content (not flex) keeps the inline link in the text flow.
+// Fills the space between logo and author, from the top (Figma).
 .testimonial-card__quote {
   flex: 1 0 0;
-  align-content: center;
   font-family: var(--font-body);
   font-size: fs-text(14);
-  line-height: 1.4;
-  letter-spacing: -0.02em;
+  line-height: 1.5;
+  letter-spacing: -0.03em;
 }
 
 .testimonial-card__link {
@@ -239,13 +226,13 @@
 
 .testimonial-card__author {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-8);
 }
 
 .testimonial-card__avatar {
-  width: fluid(34);
-  height: fluid(34);
+  width: fluid(36);
+  height: fluid(36);
   object-fit: cover; // a photo from the CMS that is not square
   border-radius: 50%;
 }
@@ -261,11 +248,12 @@
 }
 
 .testimonial-card__name {
+  font-family: var(--font-display);
   font-weight: 500;
 }
 
 .testimonial-card__role {
-  opacity: 0.5;
+  color: #5b5b5b;
 }
 
 // Tablet and phones (plan 32, step 3e; no Figma): the headline across the
@@ -277,13 +265,12 @@
   }
 
   .trusted__inner {
-    gap: fluid(60);
+    gap: fluid(48);
     padding-inline: var(--page-gutter);
   }
 
-  .trusted__header {
-    width: 100%;
-    max-width: fs(699);
+  .trusted__title {
+    font-size: fs-text(40);
   }
 
   .trusted__logos {
@@ -291,13 +278,13 @@
   }
 
   .trusted__logo {
-    --logo-scale: 0.85;
+    --logo-scale: 0.75;
 
     height: fluid(100);
   }
 
   .trusted__marquee {
-    margin-top: fluid(60);
+    margin-top: fluid(48);
   }
 }
 
@@ -310,7 +297,7 @@
     gap: fluid(48);
   }
 
-  .trusted__header .text-heading-42 {
+  .trusted__title {
     font-size: fs-text(32);
   }
 
@@ -328,15 +315,15 @@
     margin-top: fluid(48);
   }
 
-  // Cards of 300 centred, as on the desktop (five: 1628 with the gaps).
+  // Cards of 300 centred, as on the desktop (five: 1596 with the gaps).
   .trusted__track {
-    margin-left: min(0px, calc(50% - (var(--count, 5) * 300 + (var(--count, 5) - 1) * 32) / 2 * var(--px)));
+    margin-left: min(0px, calc(50% - (var(--count, 5) * 300 + (var(--count, 5) - 1) * 24) / 2 * var(--px)));
   }
 
   .testimonial-card {
     flex-basis: fluid(300);
     height: auto;
-    min-height: fluid(260);
+    min-height: fluid(250);
     padding: fluid(24);
   }
 }

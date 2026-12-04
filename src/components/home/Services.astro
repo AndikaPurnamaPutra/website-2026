@@ -1,5 +1,6 @@
 ---
-// Without JS this renders Figma's first frame (1523:3292).
+// Without JS this renders Figma's first frame (2425:165, 4 Dec 2026; was
+// 1523:3292).
 // src/js/services-scroll.js pins the section and steps through the services.
 // Videos: muted, looping, the poster their first frame; src/js/inview-videos.js
 // plays them only while on screen. One link over the pictures (each wrapped,
@@ -7,21 +8,26 @@
 // service in view. Placeholder pages until the service pages exist.
 // Content from the CMS (src/data/cms.js); a picture's focus point from the
 // Studio becomes its object-position.
+// The menu bar slides away once the section covers half the screen (user,
+// 4 Dec 2026: it still showed over "What we do" as it came up), and stays
+// away through Selected Work (src/js/header.js).
 import { servicesSection } from "../../data/cms.js";
 
 const { eyebrow, note, services } = servicesSection;
 ---
-<section class="services" data-services data-header-theme="dark" data-header-hide>
+<section class="services" data-services data-header-theme="dark" data-header-hide="through" data-header-hide-start="top 50%">
   <div class="services__inner">
     <h2 class="services__label text-16 text-muted">{eyebrow}</h2>
     <div class="services__cards">
       {services.map((service) => (
         <article class="services__card">
-          <h3 class="services__card-title text-heading-28">{service.title}</h3><span class="services__card-divider"></span>
+          <div class="services__card-head">
+            <h3 class="services__card-title text-heading-28">{service.title}</h3>
+            <p class="services__card-text text-14 text-muted">{service.text}</p>
+          </div>
           <ul class="services__tags">
             {service.tags.map((tag) => <li class="services__tag">{tag}</li>)}
           </ul>
-          <p class="services__card-text text-14 text-muted">{service.text}</p>
         </article>
       ))}
     </div>
@@ -35,6 +41,10 @@ const { eyebrow, note, services } = servicesSection;
         <img class="services__image" src={`assets/images/${service.image}.webp`} srcset={`assets/images/${service.image}-800.webp 800w, assets/images/${service.image}-1400.webp 1400w, assets/images/${service.image}.webp 2000w`} sizes="(max-width: 1023.98px) 92vw, 71vw" alt={service.alt} style={service.focus && `object-position: ${service.focus}`} loading="lazy" decoding="async">
       ))}<a class="services__link" href={services[0].href} aria-label={`View ${services[0].title}`} data-services-link={JSON.stringify(services.map((service) => [service.href, service.title]))}></a>
     </div>
-    <p class="services__note text-14 text-muted">{note}</p>
+    <div class="services__outro">
+      {/* No quote calculator yet: the contact page for now. */}
+      <a class="services__quote" href="/contact">Calculate Quote</a>
+      <p class="services__note text-muted">{note}</p>
+    </div>
   </div>
 </section>

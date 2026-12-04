@@ -1,4 +1,5 @@
-// Figma: Section-2 1523:3259
+// Figma: Story 2425:132 (4 Dec 2026; was Section-2 1523:3259). Sizes in
+// type px (fs), as the lines are set text with pictures in them.
 @use "../abstracts/functions" as *;
 @use "../abstracts/breakpoints" as *;
 
@@ -6,27 +7,32 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-40);
-  max-width: var(--container-narrow);
+  gap: fs(40);
   margin-inline: auto;
-  // Figma: 220 above too; closer to the showreel, so the text comes in as it
-  // leaves rather than after an empty screen (user).
-  padding-block: fluid(120) fluid(220);
+  // Figma: 150 above and below; 120 above, closer to the showreel, so the
+  // text comes in as it leaves rather than after an empty screen (user).
+  padding-block: fluid(120) fluid(150);
 }
 
 .statement__content {
   display: flex;
   flex-direction: column;
-  gap: var(--space-32);
+  align-items: center;
+  gap: fs(32);
   width: 100%;
 }
 
 .statement__eyebrow {
+  font-size: fs-text(18);
   line-height: 1.7;
   text-align: center;
 }
 
 .statement__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: fs(20);
   font-family: var(--font-display);
   font-weight: 400;
   font-size: fs-text(42);
@@ -34,14 +40,22 @@
   letter-spacing: -0.04em;
 }
 
-// Each line is 77px tall (67px text + 10px), centered, with the small
-// horizontal offsets measured in Figma.
+// Figma's lines: centred, the pictures between the words.
 .statement__line {
   display: flex;
   justify-content: center;
-  align-items: flex-start;
-  height: fs(77);
+  align-items: center;
   white-space: nowrap;
+}
+
+.statement__line--1 {
+  gap: fs(16);
+  // Figma's line box is 22px wider than its content, on the right.
+  transform: translateX(#{fs(-11)});
+}
+
+.statement__line--2 {
+  gap: fs(20);
 }
 
 // Ink flows through it letter by letter while the section is held: each
@@ -53,130 +67,289 @@
   color: color-mix(in srgb, var(--theme-fg) calc(var(--ink, 0.2) * 100%), transparent);
 }
 
-.statement__line--1 {
-  gap: fs(20);
-  transform: translateX(#{fs(-10)});
-}
-
-.statement__line--2 {
-  transform: translateX(#{fs(-4.5)});
-}
-
-.statement__line--3 {
-  transform: translateX(#{fs(2.5)});
-
-  > :first-child {
-    margin-right: fs(49);
-  }
-
-  > :last-child {
-    margin-left: fs(44);
-  }
-}
-
-.statement__line--4 {
-  transform: translateX(#{fs(-5)});
-}
-
-.statement__icon {
-  flex-shrink: 0;
-  width: fs(66);
-  height: fs(52);
-  margin-top: fs(7.5);
-  // The two parts orbit a little past the box while they split.
-  overflow: visible;
-}
-
-// Folder "in a pocket": three layers rebuilt from Figma (Folder Illustration
-// 1523:3275). Both crops show the same image at the same offset.
-.statement__folder {
+.statement__media {
   position: relative;
   flex-shrink: 0;
-  width: fs(120);
-  height: fs(78);
-  margin-top: fs(-6);
 }
 
-.statement__folder-pocket {
-  position: absolute;
-  top: fs(56);
-  left: 0;
-  width: fs(120);
-  height: fs(22);
-  overflow: hidden;
-  background: var(--color-border-strong);
-  border-radius: var(--radius-sm);
-}
-
-.statement__folder-shadow {
-  position: absolute;
-  top: fs(-2);
-  left: fs(3);
-  width: fs(115);
-  height: fs(44);
-  max-width: none;
-}
-
-.statement__folder-crop {
-  position: absolute;
-  left: fs(11);
-  width: fs(98);
-  overflow: hidden;
+// Three avatars (62, ringed in white in the pictures), 18 over each other.
+.statement__avatars {
+  display: flex;
+  filter: drop-shadow(0 #{fs(4)} #{fs(6)} rgba(0, 0, 0, 0.05));
 
   img {
-    position: absolute;
-    top: fs(-6);
-    left: fs(-11.17);
-    width: fs(120.35);
-    height: fs(120);
+    width: fs(62);
+    height: fs(62);
     max-width: none;
+
+    & + img {
+      margin-left: fs(-18);
+    }
   }
 }
 
-.statement__folder-crop--inside {
-  top: fs(-56);
-  height: fs(108);
+// Two photos, 130 × 65, the back one turned -4°, darkened, the front one
+// turned 6.05° with a shadow (Figma Frame 9, 134 × 74).
+.statement__photos {
+  width: fs(134.22);
+  height: fs(73.91);
 }
 
-.statement__folder-crop--top {
-  top: 0;
-  height: fs(70);
+// Each photo turned in its own box; the intro animates the picture inside
+// (src/js/statement-ink.js).
+.statement__photo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: fs(130);
+  height: fs(65);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    border-radius: fs(8);
+  }
 }
 
-// Its button turns over with the page theme too (dark on light, light on
-// dark), without passing through the page's grey, where it melted into it,
-// or swapping in sight (user): it fades out, swaps unseen and fades back in,
-// within the page's switch. One animation per theme, so each switch replays.
-.statement .cta {
+.statement__photo--back {
+  transform: translate(-50%, -50%) rotate(-4deg);
+
+  // Its 20% black veil, drawn into the picture's colours.
+  img {
+    filter: brightness(0.8);
+  }
+}
+
+.statement__photo--front {
+  // (Figma's box for it is offset from the frame's by under 0.01 once
+  // centred: none.)
+  transform: translate(-50%, -50%) rotate(6.05deg);
+
+  img {
+    box-shadow: 0 fs(4) fs(10) rgba(0, 0, 0, 0.12);
+  }
+}
+
+// The clocks (Figma Frame 20, 666 × 210): us on the left, you on the
+// right, a dotted arc under them with a paper plane on it, the time we
+// start in the middle. Laid out as in Figma.
+.statement__clocks {
+  position: relative;
+  flex-shrink: 0;
+  width: fs(666);
+  height: fs(210);
+  // #f3f3f3 on the light theme; with the page on the dark one.
+  background: color-mix(in srgb, var(--theme-bg), var(--theme-fg) 5%);
+  border-radius: fs(16);
+}
+
+.statement__arc {
+  position: absolute;
+  top: fs(104);
+  left: 50%;
+  width: fs(410);
+  height: fs(83);
+  max-width: none;
+  transform: translateX(-50%);
+  transition: filter var(--theme-switch);
+}
+
+// A dark dotted line: light on the dark theme.
+body.is-dark .statement__arc {
+  filter: invert(1);
+}
+
+.statement__city {
+  position: absolute;
+  top: fs(10);
+  width: fs(171);
+  height: fs(186);
+  overflow: clip;
+  border-radius: fs(8);
+  box-shadow: 0 fs(4) fs(12) rgba(0, 0, 0, 0.05);
+}
+
+.statement__city--us {
+  left: fs(12);
+  color: var(--color-ink);
+  background: linear-gradient(#dcedfc, var(--color-white) 40.5%);
+}
+
+.statement__city--you {
+  right: fs(12);
+  color: var(--color-white);
+  background: linear-gradient(#060619, #324260 40.5%);
+}
+
+// A soft ring, half out of the card's top right corner.
+.statement__glow {
+  position: absolute;
+  top: fs(-57 - 10.3);
+  left: fs(105 - 10.3);
+  width: fs(152.6);
+  height: fs(152.6);
+  max-width: none;
+  pointer-events: none;
+}
+
+.statement__city-name {
+  position: absolute;
+  top: fs(16.5);
+  left: fs(16);
+  font-size: fs(10);
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.statement__city-sep {
+  padding-inline: fs(5);
+}
+
+.statement__city-time {
+  position: absolute;
+  top: fs(108);
+  left: fs(16);
+  display: flex;
+  flex-direction: column;
+  gap: fs(6);
+}
+
+.statement__clock {
+  font-family: var(--font-display);
+  font-size: fs(42);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.statement__status {
+  display: flex;
+  align-items: center;
+  gap: fs(4);
+  font-size: fs(10);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+// Green while we work (src/js/statement-clocks.js hides it after hours).
+.statement__status-dot {
+  width: fs(8);
+  height: fs(8);
+  background: radial-gradient(circle, #2fbf5a fs(2), rgba(47, 191, 90, 0.2) fs(2.5));
+  border-radius: 50%;
+
+  [data-away] > & {
+    display: none;
+  }
+}
+
+.statement__clocks-title {
+  position: absolute;
+  top: fs(20);
+  left: 50%;
+  font-family: var(--font-display);
+  font-size: fs(14);
+  line-height: 1.6;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.statement__plane {
+  position: absolute;
+  top: fs(93 + 4.07);
+  left: fs(261 + 4.07);
+  width: fs(20);
+  height: fs(20);
+  max-width: none;
+  transform: rotate(39.22deg);
+}
+
+.statement__standby {
+  position: absolute;
+  top: fs(137);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: fs(4);
+  width: fs(127);
+  margin-left: fs(3.5);
+  transform: translateX(-50%);
+}
+
+.statement__standby-pill {
+  width: 100%;
+  padding: fs(8) fs(10);
+  font-size: fs(12);
+  line-height: 1.6;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--color-ink);
+  background: var(--color-white);
+  border-radius: var(--radius-pill);
+  filter: drop-shadow(0 #{fs(4)} #{fs(6)} rgba(0, 0, 0, 0.04));
+
+  span {
+    color: #496af8;
+  }
+}
+
+.statement__standby-note {
+  font-size: fs(10);
+  line-height: 1.4;
+  opacity: 0.5;
+}
+
+// "Schedule a call" (Figma 2425:559): 180 × 52, as the menu bar's button,
+// with the "More Work" button's sweep on hover (.button, _cta-button.scss;
+// user, 4 Dec 2026).
+.statement__cta.button {
+  --button-fill: var(--color-ink);
+  --button-on-fill: var(--color-white);
+
+  display: grid;
+  place-items: center;
+  width: fs(180);
+  height: fs(52);
+  padding: 0 fs(20);
+  font-weight: 500;
+  font-size: fs-text(18);
+  line-height: normal;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  border-radius: fs(8);
+}
+
+// The button turns over with the page theme (dark on light, light on dark)
+// without passing through the page's grey, where it melted into it, or
+// swapping in sight (user): it fades out, swaps unseen (its colours held
+// back to 40% of the switch) and fades back in. One animation per theme, so
+// each switch replays.
+$swap-at: calc(var(--theme-switch-time) * 0.4);
+$sweep: 0.5s cubic-bezier(0.33, 1, 0.68, 1);
+
+.statement__cta.button {
   animation: statement-cta-swap-light var(--theme-switch-time) ease;
+  transition: box-shadow 0s $swap-at;
+
+  &::before {
+    transition: clip-path $sweep, background-color 0s $swap-at;
+  }
+
+  .button__light,
+  .button__ink {
+    transition: clip-path $sweep, color 0s $swap-at;
+  }
 }
 
-body.is-dark .statement .cta {
+body.is-dark .statement__cta.button {
+  --button-fill: var(--color-white);
+  --button-on-fill: var(--color-ink);
+
   animation-name: statement-cta-swap-dark;
-}
-
-.statement .cta__label {
-  transition:
-    color 0s calc(var(--theme-switch-time) * 0.4),
-    background-color 0s calc(var(--theme-switch-time) * 0.4);
-}
-
-body.is-dark .statement {
-  .cta__label {
-    color: var(--color-ink);
-    background: var(--color-white);
-  }
-
-  .cta__button:hover,
-  .cta__button:focus-visible {
-    border-color: var(--color-white);
-  }
-
-  // The arrow is a dark picture: made white, like the menu bar's icons
-  // (it was not seen on dark; user).
-  .cta__icon img {
-    filter: brightness(0) invert(1);
-  }
 }
 
 @keyframes statement-cta-swap-light {
@@ -192,27 +365,31 @@ body.is-dark .statement {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .statement .cta {
+  .statement__cta.button {
     animation: none;
-  }
-
-  .statement .cta__label {
     transition: none;
+
+    &::before,
+    .button__light,
+    .button__ink {
+      transition: none;
+    }
   }
 }
 
-// Tablet and phones (plan 32, step 3b; no Figma): the sentence flows as a
-// paragraph, centred, instead of Figma's four fixed lines (1208px wide), the
-// icon and the folder in the flow of the text. The ink, the icon, the folder
-// and the button work as before (src/js/statement-ink.js splits the text per
-// line and measures no line layout).
+// Tablet and phones (no Figma): the sentence flows as a paragraph, centred,
+// instead of Figma's three fixed lines, the pictures in the flow of the
+// text, centred on their line without making it taller (their boxes pulled
+// in to one line's height), scaled whole by --media-s.
 @include below-laptop {
   .statement__inner {
-    max-width: none;
-    padding: fluid(100) var(--page-gutter) fluid(160);
+    padding: fluid(100) var(--page-gutter) fluid(140);
   }
 
   .statement__text {
+    --media-s: 0.8;
+
+    display: block;
     font-size: fs-text(32);
     line-height: 1.5;
     text-align: center;
@@ -220,75 +397,87 @@ body.is-dark .statement {
 
   .statement__line {
     display: inline;
-    height: auto;
     white-space: normal;
     transform: none;
   }
 
-  .statement__line--3 {
-    > :first-child {
-      margin-right: 0;
-    }
-
-    > :last-child {
-      margin-left: 0;
-    }
-  }
-
-  // In the flow of the text without making their lines taller (user: the
-  // lines with them stood further apart, and the folder left a wider gap):
-  // centred on the line, their boxes pulled in to one line's height
-  // (negative margins top and bottom), so every line is as far from the
-  // next; the folder (its parts in fs(), Figma's 120 × 78) scaled whole,
-  // and pulled in on the right by what the scaling took off, so it takes
-  // no more room than it shows. Sizes: --icon-w, --icon-h, --folder-s.
-  .statement__text {
-    --icon-w: #{fs(53)};
-    --icon-h: #{fs(42)};
-    --folder-s: 0.8;
-  }
-
-  // Inline again (the reset makes svg a block).
-  .statement__icon {
-    display: inline-block;
-    width: var(--icon-w);
-    height: var(--icon-h);
-    margin: calc((1lh - var(--icon-h)) / 2) fs(10);
-    // Its pulled-in box is the line's own height, set at the line's top:
-    // centred on the line exactly (middle centres it on the letters' middle,
-    // a few px off, and the line grew by those).
+  .statement__media {
+    display: inline-flex;
+    margin: calc((1lh - var(--media-h)) / 2) calc(#{fs(10)} - (1 - var(--media-s)) * var(--media-w) / 2);
     vertical-align: top;
+    transform: scale(var(--media-s));
   }
 
-  .statement__folder {
-    display: inline-block;
-    width: fs(120);
-    height: fs(78);
-    margin: calc((1lh - #{fs(78)}) / 2) calc(#{fs(10)} - (1 - var(--folder-s)) * #{fs(120)}) calc((1lh - #{fs(78)}) / 2) fs(10);
-    vertical-align: top;
-    transform: scale(var(--folder-s));
-    transform-origin: left center;
+  .statement__avatars {
+    --media-w: #{fs(150)};
+    --media-h: #{fs(62)};
+  }
+
+  .statement__photos {
+    --media-w: #{fs(134.22)};
+    --media-h: #{fs(73.91)};
   }
 }
 
+// Phones: smaller text; the clocks card, too wide at 666, stacks its parts:
+// the title, the two cities side by side, the start time below them (no
+// arc or plane).
 @include mobile {
   .statement__inner {
     padding-block: fluid(80) fluid(120);
   }
 
-  // The icon and the folder smaller with the text (the folder as it
-  // showed before, half of Figma's).
   .statement__text {
-    --icon-w: #{fs(40)};
-    --icon-h: #{fs(32)};
-    --folder-s: 0.5;
+    --media-s: 0.6;
 
     font-size: fs-text(24);
   }
+
+  .statement__clocks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: fs(10);
+    width: 100%;
+    height: auto;
+    padding: fs(16) fs(10) fs(14);
+  }
+
+  .statement__arc,
+  .statement__plane {
+    display: none;
+  }
+
+  .statement__clocks-title,
+  .statement__standby {
+    position: static;
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin: 0;
+    transform: none;
+  }
+
+  .statement__clocks-title {
+    grid-row: 1;
+  }
+
+  .statement__city {
+    position: relative;
+    inset: auto;
+    grid-row: 2;
+    width: auto;
+  }
+
+  .statement__city--you {
+    grid-column: 2;
+  }
+
+  .statement__standby {
+    grid-row: 3;
+  }
 }
 
-// Short screens (height < 500; plan 32, step 7): held in the middle of the
-// screen, the eyebrow, the sentence and the button fit below the header.
+// Short screens (height < 500): held in the middle of the screen, so the
+// eyebrow, the text, the card and the button are made to fit.
 @include short {
   .statement__inner {
     gap: fs(16);
@@ -299,31 +488,22 @@ body.is-dark .statement {
   }
 
   .statement__text {
+    --media-s: 0.6;
+
     font-size: fs-text(24);
     line-height: 1.4;
+    gap: 0;
   }
 
-  .statement__text {
-    --icon-w: #{fs(40)};
-    --icon-h: #{fs(32)};
-    --folder-s: 0.5;
-  }
-
-  // From the laptop width up the lines are Figma's fixed ones: the icon and
-  // the folder at 0.7× there.
+  // From the laptop width up the lines are Figma's fixed ones: the pictures
+  // at 0.6× there, the clocks at 0.7×.
   @media (min-width: $laptop) {
-    .statement__icon {
-      width: fs(46);
-      height: fs(36);
-      margin-top: 0;
+    .statement__media {
+      zoom: 0.6;
     }
 
-    .statement__folder {
-      width: fs(84);
-      height: fs(55);
-      margin-top: 0;
-      transform: scale(0.7);
-      transform-origin: left center;
+    .statement__clocks {
+      zoom: 0.7;
     }
   }
 }

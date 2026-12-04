@@ -71,14 +71,23 @@ export function initHeader() {
   if (workItem) watch.observe(workItem, { attributes: true, attributeFilter: ["class"] });
   const themeWatch = new MutationObserver(check);
   themeWatch.observe(document.body, { attributes: true, attributeFilter: ["class"] });
-  const onScroll = check;
+  // Once the page has moved, the bar gets a white background (user, 4 Dec
+  // 2026; src/scss/components/_header.scss).
+  const scrolled = () => header.classList.toggle("is-scrolled", window.scrollY > 0);
+  scrolled();
+  const onScroll = () => {
+    scrolled();
+    check();
+  };
   window.addEventListener("scroll", onScroll, { passive: true });
+  // data-header-hide-start: an earlier start than the bar's middle, as a
+  // ScrollTrigger start (Services: "top 50%").
   const over = (selector, className, end = middleEnd) => {
     return [...document.querySelectorAll(selector)].map((section) => {
       const area = section.parentElement?.classList.contains("pin-spacer") ? section.parentElement : section;
       return ScrollTrigger.create({
         trigger: area,
-        start: middle,
+        start: (className === "is-hidden" && section.dataset.headerHideStart) || middle,
         end,
         onToggle: (self) => mark(className, section, self.isActive),
       });
@@ -87,7 +96,15 @@ export function initHeader() {
   // Hidden until the section lets go of the screen (its bottom at the
   // screen's bottom): Motto runs on behind the footer to the end of the page,
   // and the header would not have come back there.
-  const triggers = [...over("[data-header-theme='dark']", "is-dark"), ...over("[data-header-hide]", "is-hidden", "bottom bottom")];
+  // data-header-hide="through": until the section has gone past the bar
+  // (Services, then Selected Work right after it, its head and pile on the
+  // screen to the end: user, 4 Dec 2026, the bar came back over Services'
+  // last picture, and would have shown between the two).
+  const triggers = [
+    ...over("[data-header-theme='dark']", "is-dark"),
+    ...over("[data-header-hide]:not([data-header-hide='through'])", "is-hidden", "bottom bottom"),
+    ...over("[data-header-hide='through']", "is-hidden"),
+  ];
 
   // Also hidden over the footer (user decision, 10 Nov 2026: its logo right
   // above the footer's own read as doubled, and the footer has the whole
@@ -119,6 +136,6 @@ export function initHeader() {
     clearTimeout(settle);
     window.removeEventListener("scroll", onScroll);
     triggers.forEach((trigger) => trigger.kill());
-    header.classList.remove("is-dark", "is-hidden");
+    header.classList.remove("is-dark", "is-hidden", "is-scrolled");
   };
 }

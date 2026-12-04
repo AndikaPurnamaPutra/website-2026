@@ -13,14 +13,17 @@ gsap.registerPlugin(SplitText);
 //   as on drone.riotters.com (user: word by word it was rough; measured on
 //   the site): each letter turns from the grey to a lighter grey and on to
 //   black, over a soft edge of SOFT letters (_statement.scss);
-// - the blue icon and the folder come to life as the ink reaches the letter
-//   before each, each on its own clock (icon: ring drawn, dot pops up, the two split
-//   apart; folder: pocket opens, folder rises out with a small bounce);
-// - as the ink reaches the last word, the "Schedule a call" button rises as the hero
-//   text, then the section moves on.
+// - the pictures in the text (Figma Story 2425:132, 4 Dec 2026) come in as
+//   the ink reaches the letter before each, each on its own clock (the
+//   avatars pop up one after another; the photos drop in and fan out to
+//   their turns);
+// - the clocks card and the "Schedule a call" button rise as they come up
+//   the screen, before the hold (once); the paper plane flies along the
+//   dotted arc from us to you, over and over, while the card is in view.
 // All of it goes back when scrolled back up, but the eyebrow's rise, which
 // plays once (as About and Contact; user). Without JS or with reduced
-// motion the text stays black, and the icon, folder and button as in Figma.
+// motion the text stays black, and the pictures, card and button as in
+// Figma.
 const RISE = 200; // % of its height the eyebrow and the button rise from
 // % of its height their window reaches below them, so descenders (g, p, y)
 // are not cut (user report).
@@ -45,7 +48,7 @@ export function initStatementInk() {
   // between them); split into words (kept whole on a line) and letters.
   const wrapped = [];
   const pieces = [...text.querySelectorAll(".statement__line")].flatMap((line) => {
-    const parts = [...line.querySelectorAll(":scope > span:not(.statement__folder)")];
+    const parts = [...line.querySelectorAll(":scope > span:not(.statement__media)")];
     if (parts.length) return parts;
     const inner = document.createElement("span");
     inner.append(...line.childNodes);
@@ -73,16 +76,10 @@ export function initStatementInk() {
   const inkOf = (flow, i) => gsap.utils.clamp(0, 1, (flow * span - i) / SOFT);
   const shade = (ink) => (ink < 0.5 ? GREY + (LIGHT - GREY) * ink * 2 : LIGHT + (1 - LIGHT) * (ink - 0.5) * 2);
   const shown = chars.map(() => -1);
-  // The button rises as the ink reaches the last word (user: once the ink was
-  // through, it came a little late), so it comes with the end of the
-  // sentence.
-  const lastWord = splits.at(-1).words.at(-1);
-  const buttonAt = (chars.indexOf(lastWord.querySelector(".statement__char")) / span) * WORDS;
 
   // Rising into a window of their own: a clip whose bottom edge comes up as
   // much as the element does, so it stays at the element's own place and no
-  // wrapper is needed (the button is shared with Motto). 1s, power3.out, as
-  // the hero text.
+  // wrapper is needed. 1s, power3.out, as the hero text.
   const riseOf = (el, vars) =>
     el &&
     gsap.fromTo(
@@ -103,25 +100,43 @@ export function initStatementInk() {
       // Opened or reloaded further down: in place at once.
       onRefresh: (self) => self.progress > 0 && eyebrowRise.progress(1),
     });
-  // The button and, right after it, its caption (always shown now; it sat
-  // there before the button came, without moving; user).
-  const button = statement.querySelector(".cta__button");
-  const caption = statement.querySelector(".cta__caption");
-  const buttonRise = riseOf([button, caption].filter(Boolean), { stagger: 0.08 });
+  // The clocks card and the button, as the card comes up the screen, before
+  // the hold, and they stay (once): waiting for the ink to reach the last
+  // word left the lower half of the screen empty for most of the hold (user,
+  // 4 Dec 2026). The card rises and fades in whole (its parts coming in one
+  // by one looked busy; user), the button right after it.
+  const card = statement.querySelector(".statement__clocks");
+  const button = statement.querySelector(".statement__cta");
+  const buttonRise =
+    card &&
+    button &&
+    gsap
+      .timeline({ paused: true, onComplete: () => gsap.set(card, { clearProps: "transform" }) })
+      .fromTo(card, { y: 80, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.2, ease: "power3.out" }, 0)
+      .add(riseOf(button, { paused: false }), 0.25);
+  const cardTrigger =
+    buttonRise &&
+    ScrollTrigger.create({
+      trigger: card,
+      // Well on the screen, so it is seen as it plays.
+      start: "top 80%",
+      once: true,
+      onEnter: () => buttonRise.play(),
+      onRefresh: (self) => self.progress > 0 && buttonRise.progress(1),
+    });
+  const flight = card && createFlight(card);
 
-  // The icon and the folder, each cued by the last letter before it.
+  // The avatars and the photos, each cued by the last letter before it.
   const cued = [
-    [text.querySelector(".statement__icon"), createIcon],
-    [text.querySelector(".statement__folder"), createFolder],
+    [text.querySelector(".statement__avatars"), createAvatars],
+    [text.querySelector(".statement__photos"), createPhotos],
   ].flatMap(([el, create]) => {
     const piece = el && create(el);
     if (!piece) return [];
     const before = splits[pieces.indexOf(el.previousElementSibling)];
     return [{ piece, after: before ? chars.indexOf(before.chars.at(-1)) : -1, on: false }];
   });
-  let buttonOn = false;
-
-  // Where the hold is: the ink, the icon and folder cued, the button.
+  // Where the hold is: the ink and the pictures cued.
   // `instant` places them at once (a refresh, or a reload further down).
   const place = (progress, instant) => {
     const flow = Math.min(1, progress / WORDS);
@@ -138,17 +153,12 @@ export function initStatementInk() {
       else if (on !== item.on) on ? item.piece.play() : item.piece.reverse();
       item.on = on;
     });
-    const on = progress >= buttonAt;
-    if (buttonRise) {
-      if (instant) buttonRise.progress(on ? 1 : 0).pause();
-      else if (on !== buttonOn) on ? buttonRise.play() : buttonRise.reverse();
-    }
-    buttonOn = on;
   };
 
-  // Held from the text centred on the screen.
+  // Held from the section's content (text, card, button) centred on the
+  // screen.
   const hold = ScrollTrigger.create({
-    trigger: text,
+    trigger: statement.querySelector(".statement__inner"),
     start: "center center",
     end: () => `+=${LENGTH * window.innerHeight}`,
     pin: statement,
@@ -159,8 +169,10 @@ export function initStatementInk() {
   return () => {
     hold.kill();
     eyebrowTrigger?.kill();
+    cardTrigger?.kill();
     [eyebrowRise, buttonRise].forEach((rise) => rise?.kill());
-    gsap.set([eyebrow, button, caption].filter(Boolean), { clearProps: "transform,clipPath" });
+    flight?.revert();
+    gsap.set([eyebrow, button, card].filter(Boolean), { clearProps: "transform,clipPath,opacity,visibility" });
     cued.forEach(({ piece }) => piece.revert());
     text.classList.remove("is-lighting");
     splits.forEach((split) => split.revert());
@@ -169,92 +181,108 @@ export function initStatementInk() {
   };
 }
 
-// The icon's timeline (Figma 1523:3270): ring centred at (21, 31), dot at
-// (45, 21); together they start in the middle of the box, (33, 26).
+// The paper plane flying from us to you (user, 4 Dec 2026): along the
+// dotted arc, left to right, from where it comes out from behind our card
+// to where it reaches yours, turned along the arc, fading in as it leaves
+// and out as it arrives; then a pause and again. Only while the card is on
+// the screen (an IntersectionObserver, which sees the card where it really
+// is: a ScrollTrigger here, set up before the section's pin, missed the
+// pin's length and stopped the plane halfway through the hold; user), and
+// not where the arc is not shown (phones). Without JS or with reduced
+// motion it rests where Figma has it.
+//
+// The arc (arc.svg, 410 × 83, placed at 128, 104 on the 666-wide card) is
+// the top of an ellipse: centre (204.75, 82.25), radii 204.5 × 82. The
+// plane's box (28.14, its icon turned 39.22°) is centred at (275.07,
+// 107.07) on the card; the icon points up-right (-45°), so it is turned 45°
+// past the arc's direction.
+const ARC = { left: 128, top: 104, cx: 204.75, cy: 82.25, rx: 204.5, ry: 82 };
+const PLANE = { x: 275.07, y: 107.07 };
+// Angles (rad) along the ellipse from the left: out from behind our card
+// (its edge at 0.75) to just short of yours (2.39); seconds.
+const FLIGHT = { from: 0.72, to: 2.4, duration: 3.2, fade: 0.45, pause: 0.8 };
 
-function createIcon(svg) {
-  if (!svg) return null;
-  const ring = svg.querySelector(".statement__icon-ring");
-  const ringPath = ring.querySelector("path");
-  const dot = svg.querySelector(".statement__icon-dot");
-  const star = svg.querySelector(".statement__icon-star");
-  const length = ringPath.getTotalLength();
-  ringPath.style.strokeDasharray = length;
+function createFlight(card) {
+  const plane = card.querySelector(".statement__plane");
+  const arc = card.querySelector(".statement__arc");
+  if (!plane || !arc) return null;
 
-  // Offset of each part from the middle once apart (its Figma place).
-  const parts = [
-    { el: ring, x: -12, y: 5, extra: () => "" },
-    // The dot also grows from its own centre (45, 21).
-    { el: dot, x: 12, y: -5, extra: () => ` translate(45 21) scale(${state.pop}) translate(-45 -21)` },
-  ];
-  const state = { draw: 0, pop: 0, apart: 0 };
-  const apply = () => {
-    ringPath.style.strokeDashoffset = length * (1 - state.draw);
-    // Apart in a straight line, no turning (user decision).
-    parts.forEach((part) => {
-      const x = part.x * state.apart;
-      const y = part.y * state.apart;
-      // SVG transforms set directly: GSAP's svgOrigin shifts x/y to keep
-      // the element in place, which added up over the frames.
-      part.el.setAttribute("transform", `translate(${x - part.x} ${y - part.y})${part.extra()}`);
-    });
-    star.setAttribute("transform", `rotate(${-90 * (1 - state.pop)} 44.6 22.5)`);
+  const state = { t: FLIGHT.from };
+  const place = () => {
+    if (!plane.offsetParent) return;
+    const scale = card.offsetWidth / 666;
+    const x = ARC.left + ARC.cx - ARC.rx * Math.cos(state.t);
+    const y = ARC.top + ARC.cy - ARC.ry * Math.sin(state.t);
+    const angle = (Math.atan2(-ARC.ry * Math.cos(state.t), ARC.rx * Math.sin(state.t)) * 180) / Math.PI;
+    gsap.set(plane, { x: (x - PLANE.x) * scale, y: (y - PLANE.y) * scale, rotation: angle + 45 });
   };
-  apply();
+  const loop = gsap
+    .timeline({ paused: true, repeat: -1, repeatDelay: FLIGHT.pause, onRepeat: place })
+    .fromTo(state, { t: FLIGHT.from }, { t: FLIGHT.to, duration: FLIGHT.duration, ease: "power1.inOut", onUpdate: place, immediateRender: false }, 0)
+    .fromTo(plane, { autoAlpha: 0 }, { autoAlpha: 1, duration: FLIGHT.fade, ease: "none", immediateRender: false }, 0)
+    .to(plane, { autoAlpha: 0, duration: FLIGHT.fade, ease: "none" }, FLIGHT.duration - FLIGHT.fade);
 
-  const timeline = gsap.timeline({ paused: true, onUpdate: apply });
-  timeline
-    // About 1.9s in all (2.7s felt a little long; user).
-    .to(state, { draw: 1, duration: 0.8, ease: "power2.inOut" }, 0)
-    .to(state, { pop: 1, duration: 0.5, ease: "back.out(1.4)" }, 0.6)
-    .to(state, { apart: 1, duration: 0.8, ease: "power3.inOut" }, 1.1);
+  // At its start, hidden, until it first flies (not where Figma rests it,
+  // which it would jump from).
+  if (arc.offsetParent) {
+    gsap.set(plane, { autoAlpha: 0 });
+    place();
+  }
+
+  // Plays while any of the card is on the screen and the arc is shown.
+  const watch = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting && arc.offsetParent) loop.play();
+    else loop.pause();
+  });
+  watch.observe(card);
 
   return {
-    play: () => timeline.play(),
-    reverse: () => timeline.reverse(),
-    progress: (value) => {
-      timeline.pause().progress(value);
-      apply();
-    },
     revert: () => {
-      timeline.kill();
-      [ring, dot, star].forEach((el) => el.removeAttribute("transform"));
-      ringPath.style.strokeDasharray = "";
-      ringPath.style.strokeDashoffset = "";
+      watch.disconnect();
+      loop.kill();
+      gsap.set(plane, { clearProps: "transform,opacity,visibility" });
     },
   };
 }
 
-// The folder's timeline (Figma 1523:3275, "in a pocket": the pocket holds
-// the lower part of the folder, the top crop shows the rest above it).
-function createFolder(folder) {
-  const pocket = folder.querySelector(".statement__folder-pocket");
-  const top = folder.querySelector(".statement__folder-crop--top");
-  const images = folder.querySelectorAll(".statement__folder-crop img");
-
-  // While it rises, the top crop is cut at the pocket's opening (56 of its
-  // 70px), so the folder comes out of the pocket rather than over it.
+// The avatars: one after another, each popping up from its centre with a
+// small overshoot.
+function createAvatars(group) {
+  const avatars = group.querySelectorAll("img");
   const timeline = gsap.timeline({ paused: true });
-  timeline
-    .fromTo(
-      pocket,
-      { scaleX: 0.3, autoAlpha: 0 },
-      { scaleX: 1, autoAlpha: 1, duration: 0.5, ease: "power3.out", transformOrigin: "50% 50%" },
-      0,
-    )
-    // 55% of the 120px image: its top (6px above the crop) starts below the
-    // pocket's opening, so nothing shows before it rises.
-    // Paced like the icon: about 1.3s in all (1.75s felt a little long; user).
-    .fromTo(images, { yPercent: 55 }, { yPercent: 0, duration: 1, ease: "back.out(1.2)" }, 0.3)
-    .fromTo(top, { clipPath: "inset(0% 0% 20% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1, ease: "power2.out" }, 0.3);
-
+  timeline.fromTo(
+    avatars,
+    { scale: 0, autoAlpha: 0 },
+    { scale: 1, autoAlpha: 1, duration: 0.6, ease: "back.out(1.6)", stagger: 0.12, transformOrigin: "50% 50%" },
+  );
   return {
     play: () => timeline.play(),
     reverse: () => timeline.reverse(),
     progress: (value) => timeline.pause().progress(value),
     revert: () => {
       timeline.kill();
-      gsap.set([pocket, top, ...images], { clearProps: "all" });
+      gsap.set(avatars, { clearProps: "all" });
+    },
+  };
+}
+
+// The photos: they drop in together, straight, then fan out to their turns
+// (back -4°, front 6.05°, on their boxes; the pictures inside turn from 4°
+// and -6.05°, so they start straight, to 0).
+function createPhotos(group) {
+  const [back, front] = group.querySelectorAll(".statement__photo img");
+  const timeline = gsap.timeline({ paused: true });
+  timeline
+    .fromTo([back, front], { y: -30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, ease: "power3.out", stagger: 0.08 }, 0)
+    .fromTo(back, { rotation: 4 }, { rotation: 0, duration: 0.8, ease: "back.out(1.6)" }, 0.3)
+    .fromTo(front, { rotation: -6.05 }, { rotation: 0, duration: 0.8, ease: "back.out(1.6)" }, 0.3);
+  return {
+    play: () => timeline.play(),
+    reverse: () => timeline.reverse(),
+    progress: (value) => timeline.pause().progress(value),
+    revert: () => {
+      timeline.kill();
+      gsap.set([back, front], { clearProps: "all" });
     },
   };
 }

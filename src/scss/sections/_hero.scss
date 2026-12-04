@@ -1,4 +1,4 @@
-// Figma: Hero 1523:3215
+// Figma: Hero 2425:535 (redesign, 4 Dec 2026; was 1523:3215)
 @use "../abstracts/functions" as *;
 @use "../abstracts/breakpoints" as *;
 
@@ -9,20 +9,20 @@
   overflow-x: clip;
 }
 
-// The sticky header (104px) sits above in the flow, so 40px here keeps the
-// content at y = 144 as in Figma.
+// The sticky header (104px) sits above in the flow; Figma puts the hero at
+// y = 100 with 52 inside it, so 48 here keeps the content at y = 152.
 .hero__inner {
   position: relative;
-  padding-top: var(--page-gutter);
+  padding-top: fluid(48);
   padding-bottom: var(--page-gutter);
 }
 
 // Figma stretches the 1024x576 image into a 448x420 box (no object-fit).
-// Horizontally its center sits 182px right of the content center.
+// Horizontally its center sits 153px right of the content center.
 .hero__coin {
   position: absolute;
-  top: fluid(261); // page y 365 minus the 104px header
-  left: calc(50% + #{fluid(182 - 224)});
+  top: fluid(359); // page y 463 (hero y 100 + 363) minus the 104px header
+  left: calc(50% + #{fluid(153 - 224)});
   width: fluid(448);
   height: fluid(420);
   max-width: none;
@@ -31,18 +31,25 @@
 }
 
 // Content and showreel are positioned so they stack above the coin.
+// Two rows, 222 apart (the coin sits between them): the headline with the
+// description on its right, then the date and time with the social links.
 .hero__content {
   position: relative;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  gap: fluid(222);
 }
 
-.hero__intro {
+.hero__top,
+.hero__bottom {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-80);
-  // Text box in type px, so the headline keeps Figma's 3 lines.
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: fluid(40);
+}
+
+// Text box in type px, so the headline keeps Figma's 3 lines.
+.hero__title {
   flex: 0 1 fs(789.75);
   min-width: 0;
 }
@@ -138,14 +145,8 @@
   }
 }
 
-.hero__info {
-  display: flex;
-  flex-direction: column;
-  gap: fs(45);
-  flex: 0 0 fs(321);
-}
-
 .hero__description {
+  flex: 0 0 fs(321);
   line-height: 1.6;
 }
 
@@ -162,8 +163,7 @@
 .hero__timezone {
   display: flex;
   align-items: center;
-  // 8px (user decision; Figma 5px).
-  gap: fs(8);
+  gap: fs(12);
 }
 
 .hero__timezone-label {
@@ -178,7 +178,7 @@
   height: fs(24);
   padding-inline: fs(10);
   border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   font-family: var(--font-display);
   font-weight: 500;
   font-size: fs-text(14);
@@ -209,7 +209,7 @@
 // carries the corners.
 .hero__showreel {
   position: relative;
-  margin-top: var(--space-80);
+  margin-top: fluid(52);
   aspect-ratio: 1360 / 781;
 }
 
@@ -248,26 +248,29 @@
 // Laptop (1024–1279): the coin a little further left, off the date.
 @include laptop {
   .hero__coin {
-    left: calc(50% + #{fluid(182 - 224 - 40)});
+    left: calc(50% + #{fluid(153 - 224 - 40)});
   }
 }
 
-// Tablet and phones (plan 32, step 3a; no Figma). The intro column is
-// dissolved (display: contents) so the headline, the social links and the
-// info become cells of one grid: the headline across the top, the rest
-// placed below it. By source order, so it holds while the intro animation
-// wraps the social links in a mask (src/js/hero-intro.js).
+// Tablet and phones (plan 32, step 3a; no Figma for the 2425:535 layout).
+// The two rows are dissolved (display: contents) so the headline, the
+// description, the date and time and the social links become cells of one
+// grid: the headline across the top, the rest below it. By source order, so
+// it holds while the intro animation wraps parts in masks
+// (src/js/hero-intro.js).
 @include below-laptop {
   .hero__inner {
     padding-top: fluid(40);
   }
 
-  .hero__intro {
+  .hero__top,
+  .hero__bottom {
     display: contents;
   }
 
   .hero__content {
     display: grid;
+    gap: 0;
     row-gap: fluid(48);
   }
 
@@ -275,35 +278,47 @@
     grid-column: 1 / -1;
   }
 
-  .hero__info {
-    flex: none;
-  }
-
   .hero__coin {
     top: auto;
   }
 }
 
-// Tablet: the headline in Figma's 3 lines at 64px; below it the social
-// links on the left, the info on the right (its desktop width) and the coin
-// between them, its lower part behind the showreel as on the desktop.
-@include tablet {
+// Tablet (and phones turned sideways): the desktop's order kept, with the
+// headline (64px, Figma's 3 lines) on a row of its own: the description on
+// the right below it, then the date and time on the left and the social
+// links on the right. The coin between them, its lower part behind the
+// showreel as on the desktop.
+@mixin hero-rows {
   .hero__content {
     grid-template-columns: auto 1fr;
     align-items: end;
   }
 
+  .hero__description {
+    grid-column: 2;
+    justify-self: end;
+    width: fs(321);
+  }
+
+  .hero__datetime {
+    grid-column: 1;
+  }
+
+  .hero__social {
+    grid-column: 2;
+    justify-self: end;
+  }
+}
+
+@include tablet {
+  @include hero-rows;
+
   .hero__title {
     font-size: fs-text(64);
   }
 
-  .hero__info {
-    width: fs(321);
-    justify-self: end;
-  }
-
   .hero__coin {
-    left: fluid(162);
+    left: fluid(262);
     // Its lower 120 behind the showreel (442 tall at this width).
     bottom: fluid(354);
     width: fluid(300);
@@ -311,11 +326,11 @@
   }
 }
 
-// Phones: one column in the order the parts rise in (headline, description,
-// date and time, social links); the headline at 48px wraps Figma's line
-// blocks to 5 lines. The coin, smaller, on the right in the gap before the
-// showreel, half of it behind it. The showreel is 4:5: the video is portrait
-// (1280 × 1920), so it shows more of it and grows less to fill the screen.
+// Phones: one column in source order (headline, description, date and
+// time, social links); the headline at 48px wraps Figma's line blocks to 5
+// lines. The coin, smaller, on the right in the gap before the showreel.
+// The showreel is 4:5: the video is portrait (1280 × 1920), so it shows
+// more of it and grows less to fill the screen.
 @include mobile {
   .hero__content {
     grid-template-columns: 1fr;
@@ -323,13 +338,7 @@
   }
 
   .hero__title {
-    order: -2;
     font-size: fs-text(48);
-  }
-
-  .hero__info {
-    order: -1;
-    gap: fs(24);
   }
 
   // The description flows as one paragraph: its Figma lines, kept as blocks,
@@ -344,13 +353,10 @@
     content: " ";
   }
 
-  // Smaller and higher (user decision, 9 Nov 2026): on an iPhone 13 Safari
-  // leaves 699px of screen, the first screen ends just below the social
-  // links, and the coin sat below that, then sank behind the showreel as
-  // soon as the page moved, so it was never seen. Now it sits on the right,
-  // its lower edge level with the social links' (the showreel, 437.5 tall
-  // with the 20 gutter below it, is 64 below them), whole on the first
-  // screen; the showreel comes closer (64).
+  // Smaller and higher (user decision, 9 Nov 2026), so it is seen on the
+  // first screen: on the right, its lower edge level with the social links'
+  // (the showreel, 437.5 tall with the 20 gutter below it, is 64 below
+  // them); the showreel comes closer (64).
   .hero__coin {
     right: var(--page-gutter);
     bottom: fluid(437.5 + 20 + 64);
@@ -366,13 +372,12 @@
 }
 
 // Short screens (phones turned sideways, height < 500; plan 32, step 7):
-// the headline, the info, the social links and the coin share the first
-// screen. The headline smaller and higher, the info tighter; small phones
-// sideways take the tablet's row (social links left, info right, the coin
-// between) and its wide showreel instead of the phone's column and 4:5
-// showreel. The coin, smaller, sits on the social links' line (the
-// showreel, 1360:781 across the content, and its 80 above, with the gutter
-// below it).
+// the headline, the description, the date and time, the social links and
+// the coin share the first screen, in the tablet's rows (small phones too,
+// and its wide showreel instead of the phone's 4:5). The headline smaller
+// and higher, the rows tighter. The coin, smaller, sits on the last row,
+// left of the social links (the showreel, 1360:781 across the content, and
+// its 52 above, with the gutter below it).
 @include short {
   // Right below the 64px bar (main reserves 104 frame px for it, 128px on a
   // small phone sideways).
@@ -392,12 +397,10 @@
     row-gap: fs(12);
   }
 
-  // Wider, so the description flows in two lines instead of Figma's three
+  // Wider, so the description flows in two lines instead of Figma's four
   // (an iPhone 13 sideways leaves 326px of screen).
-  .hero__info {
-    gap: fs(12);
+  .hero__description {
     width: fs(420);
-    justify-self: end;
   }
 
   .hero__description .hero__line,
@@ -410,12 +413,12 @@
   }
 
   .hero__showreel {
-    margin-top: var(--space-80);
+    margin-top: fluid(52);
     aspect-ratio: 1360 / 781;
   }
 
   .hero__coin {
-    bottom: calc((100vw - 2 * var(--page-gutter)) * 781 / 1360 + var(--space-80) + var(--page-gutter));
+    bottom: calc((100vw - 2 * var(--page-gutter)) * 781 / 1360 + #{fluid(52)} + var(--page-gutter));
   }
 }
 
@@ -430,20 +433,16 @@
 
 @include mobile {
   @include short {
+    @include hero-rows;
+
     .hero__content {
-      grid-template-columns: auto 1fr;
-      align-items: end;
+      row-gap: fs(12);
     }
 
-    .hero__title,
-    .hero__info {
-      order: 0;
-    }
-
-    // Right of the two social tiles (2 × 50 + 11).
+    // Left of the two social tiles (2 × 50 + 11).
     .hero__coin {
-      right: auto;
-      left: calc(var(--page-gutter) + #{fs(111 + 24)});
+      right: calc(var(--page-gutter) + #{fs(111 + 24)});
+      left: auto;
       width: fluid(120);
       height: fluid(113);
     }

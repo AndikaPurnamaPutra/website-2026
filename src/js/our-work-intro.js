@@ -4,114 +4,124 @@ import { SplitText } from "gsap/SplitText";
 
 gsap.registerPlugin(SplitText);
 
-// Our Work coming in (docs/implementation/23-our-work-intro.md; user): the
-// page is light again after the dark Services, "the room lights come back
-// on". In the site's words: text rises into view as the hero text
-// (src/js/hero-intro.js) and lines are drawn from the left as on the Services
-// cards. The project cards come in one after another from the left: each
-// picture opens from the bottom within its frame while the picture itself
-// settles up into place (as the Services images), then its title rises a
-// little (user: the full curtain was right, made a touch calmer). Each part plays on its own clock as it comes up the screen, once
-// (as About and Contact; user). Not with
-// reduced motion: all is in place.
-// Option 2 (branch our-work/v2): no drift of the rows with the scroll (it is
-// on our-work/v1); the rows stay in place.
+// Selected Work (Figma 2443:287, 4 Dec 2026). The cards stick one over the
+// other in CSS (src/scss/sections/_our-work.scss); this script:
+// - gives the CSS where the head ends when it sticks (--bar), so the pile
+//   sticks below it;
+// - steps back each card as the ones after it come up over it, a little
+//   smaller and darker for each (as the scroll stacks on phones,
+//   src/js/scroll-stack.js), worked out from where the cards are on every
+//   scroll: a stuck card's own place stands still, so a ScrollTrigger on it
+//   would be measured wrong;
+// - sets the count in the head (01/05) to the card on top;
+// - brings in the head as Our Work's did: text rising into view, once.
+// Not with reduced motion: no stepping back or rise (the cards still stack).
+const STEP_BACK = 0.04; // scale lost for each card come over
+const SHADE = 0.25; // darkest a covered card gets
 const RISE = 200; // % of its height text rises from
-const DESCENT = 25; // % of its height its window reaches below it (g, p, y)
-const CARD_GAP = 0.08; // s between the cards, left to right
-const CARD_IN = 1.1; // s a card picture takes to open (1.6 felt too slow)
-const CARD_SETTLE = 8; // % the picture rises from within its frame as it opens
-const TITLE_RISE = 100; // % of its height a card title rises from (shorter than the headline's)
-const START = "top 85%";
+const DESCENT = 25; // % of its height its window reaches below it
 
 export function initOurWorkIntro() {
-  const section = document.querySelector(".our-work");
-  if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
+  const section = document.querySelector("[data-our-work]");
+  if (!section) return () => {};
+  const stage = section.querySelector(".our-work__stage");
+  const head = section.querySelector(".our-work__header");
+  const cards = [...section.querySelectorAll(".our-work__card")];
+  const count = section.querySelector("[data-our-work-count]");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Up from below in a window of its own: a clip whose bottom edge comes up
-  // as much as the element does, so no wrapper is needed.
-  const rise = (els, vars, from = RISE) =>
-    gsap.fromTo(
-      els,
-      { yPercent: from, clipPath: `inset(-20% -20% ${from - DESCENT}% -20%)` },
-      { yPercent: 0, clipPath: `inset(-20% -20% ${-DESCENT}% -20%)`, duration: 1, ease: "power3.out", ...vars },
-    );
-  const draw = (line) =>
-    gsap.fromTo(line, { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: "power3.inOut", transformOrigin: "0% 50%" });
+  // The head's bottom when it sticks (0 where it does not: tablets, phones,
+  // short screens).
+  const setBar = () => {
+    const style = getComputedStyle(head);
+    const bar = style.position === "sticky" ? parseFloat(style.top) + head.offsetHeight : 0;
+    stage.style.setProperty("--bar", `${bar}px`);
+  };
+  setBar();
+  const resize = new ResizeObserver(setBar);
+  resize.observe(head);
 
-  // The headline's lines, each rising on its own (no mask: it would cut the
-  // descenders; the rise has its own window).
-  const heading = section.querySelector(".our-work__heading h2");
-  const split = heading && SplitText.create(heading, { type: "lines", linesClass: "our-work__line" });
+  // How far each card has come up to its sticking place: 0 below the
+  // screen, 1 stuck.
+  let shown = -1;
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const screen = window.innerHeight;
+    const arrived = cards.map((card) => {
+      if (getComputedStyle(card).position !== "sticky") return 0;
+      const stick = parseFloat(getComputedStyle(card).top) || 0;
+      const top = card.getBoundingClientRect().top;
+      return gsap.utils.clamp(0, 1, (screen - top) / Math.max(1, screen - stick));
+    });
+    let onTop = 0;
+    cards.forEach((card, i) => {
+      if (arrived[i] >= 0.5) onTop = i;
+      if (reduced) return;
+      const over = arrived.slice(i + 1).reduce((sum, value) => sum + value, 0);
+      card.style.transform = over > 0 ? `scale(${1 - STEP_BACK * over})` : "";
+      card.style.setProperty("--shade", over > 0 ? Math.min(1, over) * SHADE : 0);
+    });
+    if (onTop !== shown && count) {
+      shown = onTop;
+      count.textContent = String(onTop + 1).padStart(2, "0");
+    }
+  };
+  const onScroll = () => {
+    if (!frame) frame = requestAnimationFrame(update);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  // Where the head sticks changes with the layout (breakpoints).
+  window.addEventListener("resize", setBar);
+  update();
 
-  const parts = [];
-  const play = (trigger, timeline) => {
-    timeline.pause();
-    parts.push({
+  // The head rising into view, once (as Our Work's head did).
+  let intro;
+  let split;
+  if (!reduced) {
+    const title = section.querySelector(".our-work__title");
+    split = title && SplitText.create(title, { type: "lines", linesClass: "our-work__line" });
+    const rise = (els, vars) =>
+      gsap.fromTo(
+        els,
+        { yPercent: RISE, clipPath: `inset(-20% -20% ${RISE - DESCENT}% -20%)` },
+        { yPercent: 0, clipPath: `inset(-20% -20% ${-DESCENT}% -20%)`, duration: 1, ease: "power3.out", ...vars },
+      );
+    const timeline = gsap
+      .timeline({ paused: true })
+      .add(rise(section.querySelector(".our-work__eyebrow")), 0)
+      .add(rise(split?.lines ?? [], { stagger: 0.12 }), 0.1)
+      .add(rise(section.querySelector(".our-work__count")), 0.2);
+    intro = {
       timeline,
       trigger: ScrollTrigger.create({
-        trigger,
-        start: START,
-        // Once (as About and Contact; user): it stays when scrolled back up.
+        trigger: section.querySelector(".our-work__header"),
+        start: "top 85%",
         once: true,
         onEnter: () => timeline.play(),
         // Opened or reloaded further down: in place at once.
         onRefresh: (self) => self.progress > 0 && timeline.progress(1),
       }),
-    });
-  };
-
-  // The head: eyebrow, the headline's lines, then the categories.
-  const header = section.querySelector(".our-work__header");
-  play(
-    header,
-    gsap
-      .timeline()
-      .add(rise(section.querySelector(".our-work__eyebrow")), 0)
-      .add(rise(split?.lines ?? [], { stagger: 0.12 }), 0.1)
-      .add(rise(section.querySelectorAll(".our-work__category"), { stagger: 0.05 }), 0.25),
-  );
-
-  // The lines between the parts.
-  section.querySelectorAll(".divider").forEach((line) => play(line, gsap.timeline().add(draw(line))));
-
-  // Each carousel: its title and arrows.
-  // Each carousel: its title and arrows, then its cards (translate, so the
-  // scroll snap is left alone).
-  section.querySelectorAll("[data-work-carousel]").forEach((carousel) => {
-    const head = carousel.querySelectorAll(".work-carousel__title, .work-carousel__arrow");
-    play(
-      carousel,
-      gsap
-        .timeline()
-        .add(rise(head, { stagger: 0.06 }), 0)
-        .fromTo(
-          carousel.querySelectorAll(".work-card__media"),
-          { clipPath: "inset(100% 0% 0% 0%)" },
-          { clipPath: "inset(0% 0% 0% 0%)", duration: CARD_IN, ease: "power2.inOut", stagger: CARD_GAP },
-          0.15,
-        )
-        // translate, apart from the picture's hover scale (transform).
-        .fromTo(
-          carousel.querySelectorAll(".work-card__image"),
-          { translate: `0 ${CARD_SETTLE}%` },
-          { translate: "0 0%", duration: CARD_IN, ease: "power2.inOut", stagger: CARD_GAP },
-          0.15,
-        )
-        .add(rise(carousel.querySelectorAll(".work-card__title"), { stagger: CARD_GAP }, TITLE_RISE), 0.6),
-    );
-  });
-
-  // The "More Work" button stays as it is, no animation (user).
+    };
+  }
 
   return () => {
-    parts.forEach(({ timeline, trigger }) => {
-      trigger.kill();
-      timeline.progress(1).kill();
+    window.removeEventListener("scroll", onScroll);
+    window.removeEventListener("resize", onScroll);
+    window.removeEventListener("resize", setBar);
+    cancelAnimationFrame(frame);
+    resize.disconnect();
+    stage.style.removeProperty("--bar");
+    cards.forEach((card) => {
+      card.style.removeProperty("transform");
+      card.style.removeProperty("--shade");
     });
-    gsap.set(section.querySelectorAll(".our-work__eyebrow, .our-work__category, .divider, .work-carousel__title, .work-carousel__arrow, .work-card__media, .work-card__title, .work-card__image"), {
-      clearProps: "transform,clipPath,translate",
-    });
+    if (intro) {
+      intro.trigger.kill();
+      intro.timeline.progress(1).kill();
+      gsap.set(section.querySelectorAll(".our-work__eyebrow, .our-work__count, .our-work__line"), { clearProps: "transform,clipPath" });
+    }
     split?.revert();
   };
 }

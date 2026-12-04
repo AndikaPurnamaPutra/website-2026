@@ -1,4 +1,7 @@
 ---
+// Figma 2443:516 (4 Dec 2026; was Testimonials 1574:973): the logos in a
+// grid of thin lines, six to a row, the testimonials right under them (no
+// "and hundred more…" or line: the CMS "more" text is not shown).
 // Without JS the testimonial row sits centered like Figma; JS duplicates it
 // into a marquee (src/js/marquee.js), always at its own pace: the page
 // scroll no longer pushes it (user). Content from the CMS (src/data/cms.js):
@@ -6,13 +9,13 @@
 // (--count centers the row without JS).
 import { trustedSection } from "../../data/cms.js";
 
-const { eyebrow, heading, more, clients, testimonials } = trustedSection;
+const { eyebrow, heading, clients, testimonials } = trustedSection;
 ---
 <section class="trusted">
   <div class="trusted__inner">
     <div class="trusted__header">
-      <p class="trusted__eyebrow text-16 text-muted">{eyebrow}</p>
-      <h2 class="text-heading-42">{heading}</h2>
+      <p class="trusted__eyebrow text-muted">{eyebrow}</p>
+      <h2 class="trusted__title">{heading}</h2>
     </div>
     <div class="trusted__clients">
       <ul class="trusted__logos">
@@ -20,9 +23,7 @@ const { eyebrow, heading, more, clients, testimonials } = trustedSection;
           <li class="trusted__logo" style={`--w: ${client.w}; --h: ${client.h};`}><a class="trusted__logo-link" href={client.href}><img src={`assets/images/${client.logo}.svg`} alt={client.name} loading="lazy"><span class="trusted__logo-more">See More</span></a></li>
         ))}
       </ul>
-      <p class="trusted__more text-16 text-muted">{more}</p>
     </div>
-    <hr class="divider">
   </div>
   <div class="trusted__marquee" data-marquee="" data-marquee-speed="55">
     <ul class="trusted__track" data-marquee-track style={`--count: ${testimonials.length};`}>

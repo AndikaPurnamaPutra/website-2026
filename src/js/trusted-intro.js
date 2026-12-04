@@ -68,8 +68,7 @@ export function initTrustedIntro() {
     section.querySelector(".trusted__logos"),
     gsap
       .timeline()
-      .add(fade(logos, { stagger: LOGO_GAP }), 0)
-      .add(rise(section.querySelector(".trusted__more")), logos.length * LOGO_GAP),
+      .add(fade(logos, { stagger: LOGO_GAP }), 0),
   );
 
   const line = section.querySelector(".divider");

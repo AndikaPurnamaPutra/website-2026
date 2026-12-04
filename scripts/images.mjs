@@ -34,7 +34,7 @@ const imageWidths = (name) =>
   IMAGE_WIDTHS[name] ??
   (/^(cms\/)?services\/[^/]+(?<!-poster)\.(jpe?g|png)$/i.test(name)
     ? [800, 1400]
-    : /^about\/gallery-\d+\.(jpe?g|png)$/i.test(name)
+    : /^(about\/gallery-\d+|selected\/[^/]+)\.(jpe?g|png)$/i.test(name)
       ? [800, 1400]
       : /^(cms\/(work-page\/collage-\d+|work\/[^/]+)|work\/[^/]+|menu\/[^/]+)\.(jpe?g|png)$/i.test(name)
         ? [800]

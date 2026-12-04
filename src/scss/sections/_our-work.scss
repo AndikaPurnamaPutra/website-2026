@@ -1,83 +1,376 @@
-// Figma: Our Work 1523:3316
+// Figma: Selected Work 2443:287 (4 Dec 2026; was Our Work 1523:3316).
+// Five cards that stick one over the other as the page scrolls (user: "ketika
+// di scroll maka akan menumpuk"): each sticks a step lower than the last, so
+// the top edges of those behind show as a pile, while the one covered steps
+// back (src/js/our-work-intro.js). The head with the count stays above the
+// pile, which is held in the middle of the room under it, the cards made
+// short enough for it to fit. Geist in Figma is the body font
+// here, as elsewhere.
 @use "../abstracts/functions" as *;
 @use "../abstracts/breakpoints" as *;
 
 .our-work {
+  padding: fluid(200) fluid(40) fluid(150);
+}
+
+.our-work__inner {
   display: flex;
   flex-direction: column;
-  gap: var(--space-40);
-  padding-block: fluid(180);
+  align-items: center;
+  gap: fluid(80);
 }
 
 .our-work__header {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  gap: fs(40);
+  gap: fluid(40);
+  width: 100%;
 }
 
 .our-work__heading {
   display: flex;
   flex-direction: column;
-  flex-shrink: 0; // the heading keeps its two lines; the categories give way
-  gap: var(--space-16);
+  gap: fs(16);
+  width: fs(340);
 }
 
 .our-work__eyebrow {
-  line-height: 1;
+  font-size: fs-text(18);
+  line-height: 1.7;
+  letter-spacing: -0.02em;
 }
 
-// Categories come from the CMS (up to 6, 16 characters each): when they do
-// not fit in one line beside the heading they wrap, aligned right, a name
-// never broken.
-.our-work__categories {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: fs(8) fs(22);
+.our-work__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: fs-text(46);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+
+.our-work__count {
+  font-size: fs-text(42);
+  line-height: 1.6;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.our-work__category {
-  display: block;
-  opacity: 0.6; // as .text-muted (contrast)
-  transition: opacity 0.2s ease-out;
+.our-work__total {
+  color: #999;
+}
 
-  &:hover,
-  &:focus-visible {
-    opacity: 1;
+// The head and the pile under it, held on the screen together (user, 4 Dec
+// 2026: the count in view; the menu bar slides away meanwhile). --head-top:
+// where the head sticks; --bar: its bottom then (set by the script);
+// --stack-step: how much lower each card sticks; --card-h: a card's height
+// (Figma 660), less on a short screen so the pile fits under the head;
+// --stack-top: where the first card sticks, the pile in the middle of the
+// room left; --pile-end: the last card's bottom when stuck.
+.our-work__stage {
+  --head-top: #{fluid(32)};
+  --bar: calc(var(--head-top) + #{fs(157)});
+  --stack-step: #{fluid(14)};
+  --pile-steps: calc((var(--cards) - 1) * var(--stack-step));
+  --card-h: min(#{fluid(660)}, calc(100svh - var(--bar) - var(--pile-steps) - #{fluid(64)}));
+  --stack-top: max(
+    calc(var(--bar) + #{fluid(32)}),
+    calc(var(--bar) + (100svh - var(--bar) - var(--card-h) - var(--pile-steps)) / 2)
+  );
+  --pile-end: calc(var(--stack-top) + var(--pile-steps) + var(--card-h));
+
+  width: 100%;
+}
+
+// Its margin reaches the last card's bottom when stuck, so it lets go of
+// the screen with the pile (the cards are pulled up by as much, so they
+// still start Figma's 80 below it).
+.our-work__stage .our-work__header {
+  position: sticky;
+  top: var(--head-top);
+  margin-bottom: calc(var(--pile-end) - var(--bar));
+}
+
+.our-work__cards {
+  display: flex;
+  flex-direction: column;
+  gap: fluid(60);
+  width: 100%;
+  margin-top: calc(#{fluid(80)} - (var(--pile-end) - var(--bar)));
+}
+
+.our-work__card {
+  position: sticky;
+  top: calc(var(--stack-top) + var(--card) * var(--stack-step));
+  height: var(--card-h);
+  // Each card's margin reaches the last one's bottom when stuck, so they let
+  // go of the screen together (a stuck card is pushed off as its margin box
+  // meets the list's end; without, the pile closed up first).
+  margin-bottom: calc((var(--cards) - 1 - var(--card)) * var(--stack-step));
+  color: var(--color-ink);
+  background: var(--color-white);
+  border-radius: fluid(16);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transform-origin: 50% 0;
+
+  // Darker as it is covered (src/js/our-work-intro.js sets its opacity).
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--color-ink);
+    border-radius: inherit;
+    opacity: var(--shade, 0);
+    pointer-events: none;
   }
 }
 
-.our-work__carousels {
+.our-work__card--dark {
+  color: var(--color-white);
+  background: var(--color-ink);
+}
+
+.our-work__link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: fluid(40);
+  height: 100%;
+  padding: fluid(16);
+}
+
+// Figma: 340 wide, 540 high (of the card's 660), the count at the top, the
+// rest at the bottom.
+.our-work__info {
   display: flex;
   flex-direction: column;
-  gap: var(--space-60);
+  justify-content: space-between;
+  gap: fs(24);
+  flex-shrink: 0;
+  width: fluid(340);
+  height: calc(var(--card-h) - #{fluid(120)});
+  padding-left: fluid(24);
+}
+
+.our-work__number {
+  font-size: fs-text(16);
+  line-height: 1.5;
+  letter-spacing: -0.04em;
+
+  span:first-child {
+    font-weight: 600;
+  }
+}
+
+.our-work__body {
+  display: flex;
+  flex-direction: column;
+  gap: fs(44);
+}
+
+.our-work__name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: fs-text(64);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+
+.our-work__details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: fs(32);
+}
+
+.our-work__subtitle {
+  font-family: var(--font-display);
+  font-size: fs-text(22);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  color: #999;
+}
+
+.our-work__about {
+  display: flex;
+  flex-direction: column;
+  gap: fs(24);
+}
+
+.our-work__text {
+  font-size: fs-text(16);
+  line-height: 1.5;
+  letter-spacing: -0.04em;
+}
+
+.our-work__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: fs(8);
+}
+
+.our-work__tag {
+  display: inline-flex;
+  align-items: center;
+  height: fs(27);
+  padding-inline: fs(12);
+  border: 1px solid var(--color-surface-soft);
+  border-radius: var(--radius-pill);
+  font-size: fs-text(12);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+
+  .our-work__card--dark & {
+    border-color: rgba(238, 238, 238, 0.2);
+  }
+}
+
+.our-work__more {
+  display: inline-flex;
+  align-items: center;
+  gap: fs(8);
+  font-size: fs-text(16);
+  line-height: 1.5;
+  letter-spacing: -0.04em;
+}
+
+.our-work__arrow {
+  flex-shrink: 0;
+  width: fs(18);
+  height: fs(18);
+  transition: transform 0.3s ease;
+}
+
+.our-work__media {
+  flex: 0 1 fluid(904);
+  align-self: stretch;
+  overflow: hidden;
+  border-radius: fluid(8);
+}
+
+.our-work__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.our-work__link:hover,
+.our-work__link:focus-visible {
+  .our-work__image {
+    transform: scale(1.03);
+  }
+
+  .our-work__more .our-work__arrow {
+    transform: translateX(#{fs(4)});
+  }
+}
+
+// "More Work" (Figma 2445:925): 180 × 52 with an arrow, the sweep of the
+// plain button (.button, _cta-button.scss); the arrow in each copy of the
+// text, so it changes colour with it.
+.our-work__button.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: fs(10);
+  width: fs(180);
+  height: fs(52);
+  padding: 0 fs(20);
+  font-weight: 500;
+  font-size: fs-text(18);
+  line-height: normal;
+  letter-spacing: -0.02em;
+  border-radius: fs(8);
+
+  .button__light,
+  .button__ink {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: fs(10);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .our-work__category {
+  .our-work__image,
+  .our-work__arrow {
     transition: none;
   }
 }
 
-// Tablet and phones (plan 32, step 3d; no Figma): the header stacked, the
-// categories wrapping (in one line they ran off the phone screen).
+// Tablet and phones (no Figma): the picture above the words in each card,
+// which keeps its own height.
 @include below-laptop {
   .our-work {
-    padding-block: fluid(120);
+    padding: fluid(120) var(--page-gutter);
   }
 
-  .our-work__header {
-    flex-direction: column;
-    align-items: flex-start;
+  .our-work__inner {
+    gap: fluid(48);
+  }
+
+  // The head scrolls on (no room for it over a card here); the pile sticks
+  // at the top of the screen, the menu bar away.
+  .our-work__stage {
+    --stack-step: 12px;
+    --card-h: auto;
+    --stack-top: 12px;
+  }
+
+  .our-work__stage .our-work__header {
+    position: static;
+    margin-bottom: 0;
+  }
+
+  .our-work__cards {
     gap: fluid(32);
+    margin-top: fluid(48);
   }
 
-  .our-work__categories {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: fs(12) fs(20);
+  .our-work__card {
+    border-radius: fluid(12);
+  }
+
+  .our-work__link {
+    flex-direction: column;
+    align-items: stretch;
+    gap: fluid(20);
+    padding: fluid(12);
+  }
+
+  .our-work__media {
+    flex: none;
+    order: -1;
+    aspect-ratio: 16 / 10;
+  }
+
+  .our-work__info {
+    width: auto;
+    height: auto;
+    padding: 0 fluid(8) fluid(8);
+  }
+
+  .our-work__number {
+    display: none;
+  }
+
+  .our-work__body {
+    gap: fs(16);
+  }
+
+  .our-work__name {
+    font-size: fs-text(40);
+  }
+
+  .our-work__details {
+    gap: fs(16);
+  }
+
+  .our-work__about {
+    gap: fs(16);
   }
 }
 
@@ -86,7 +379,63 @@
     padding-block: fluid(100);
   }
 
-  .our-work__heading .text-heading-42 {
+  .our-work__header {
+    align-items: flex-end;
+  }
+
+  .our-work__heading {
+    width: auto;
+  }
+
+  .our-work__title {
     font-size: fs-text(32);
+  }
+
+  .our-work__count {
+    font-size: fs-text(28);
+  }
+
+  .our-work__media {
+    aspect-ratio: 904 / 628;
+  }
+
+  .our-work__name {
+    font-size: fs-text(32);
+  }
+
+  .our-work__subtitle {
+    font-size: fs-text(18);
+  }
+
+  .our-work__text {
+    font-size: fs-text(14);
+  }
+}
+
+// Short screens (height < 500): no room for a pile; the cards follow each
+// other.
+@include short {
+  .our-work__stage {
+    --card-h: auto;
+  }
+
+  .our-work__stage .our-work__header {
+    position: static;
+    margin-bottom: 0;
+  }
+
+  .our-work__cards {
+    margin-top: fluid(48);
+  }
+
+  .our-work__card {
+    position: relative;
+    top: auto;
+    margin-bottom: 0;
+  }
+
+  .our-work__info {
+    height: auto;
+    min-height: fluid(400);
   }
 }
