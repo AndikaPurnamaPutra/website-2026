@@ -55,7 +55,7 @@ import { socialLinks } from "../data/site-links.js";
 <div class="mobile-menu" id="mobile-menu" data-mobile-menu hidden>
   <nav class="mobile-menu__inner" aria-label="Menu">
     <ul class="mobile-menu__links">
-      {[["Work", "/work"], ...navLinks, ["Contact", "/contact"]].map(([name, href]) => (
+      {[["Work", "/work"], ...navLinks].map(([name, href]) => (
         <li><a class="mobile-menu__link" href={href}><span>{name}</span></a></li>
       ))}
     </ul>
