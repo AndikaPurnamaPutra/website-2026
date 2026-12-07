@@ -1,40 +1,46 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { designPx } from "./design-px.js";
-import { getSmoothScroll } from "./smooth-scroll.js";
 
-// Pinned Motto + CTA section (Figma storyboard 1527:4259, flow from the user):
-// entry: the Milestone + Motto wrapper turns from light to dark across the whole
-//        screen, Milestone fades out, motto 1 blurs in;
-// step 1: "Trendsetting Design" turns gradient letter by letter (on its own
-//         clock once the step is reached), the ellipse rises;
-// step 2: the line flips to motto 2;   step 3: "believers." turns gradient;
-// step 4: flip to motto 3 and to the CTA label, the glow fades out, Get a
-//         Quote appears; motto 3 stays white (user: no highlight there, so
-//         no step for one); from there the content rises, faster and faster,
-//         so it is already moving with the page when the section releases
-//         (user: the long hold before the footer felt stuck, then let go all
-//         at once).
-// The glow from below follows one smoothed journey (see lightPath).
-// Timing and easing are not in Figma (approved proposal).
+// Motto (Figma 2478:645 → 762, 2478:889 → 1174; user, 7 Dec 2026): held on
+// the screen by the scroll, in screens of scrolling:
+//   motto 1 with its things scattered (they can be thrown) → the scroll
+//   tidies them into rows, the motto moves up, its accent turns gradient
+//   → a rest → motto 1 leaves upward, motto 2 comes in, its polaroids slide
+//   in from the sides → scattered (thrown) → tidied → a rest → the page
+//   scrolls on to the footer.
+// Thrown (user: slide and bounce, phones too): a thing follows the pointer,
+// tilting with its speed; let go, it slides on, slowing down, bounces softly
+// off the screen's edges and turns a little with the throw. Things may lie
+// over each other; the last one taken lies on top. Tidying takes each from
+// wherever it was thrown; scrolling back up puts it back there.
+// The timing and the motion are not in Figma.
+const HOLD = 0.4; // scattered, before the scroll starts tidying
+const TIDY = 0.85; // tidying
+const REST = 0.3; // tidied, before going on
+// Motto 1 out, motto 2 in. Each change takes about a screen of scrolling
+// (at 0.65 and 0.7 it went by too quickly to be enjoyed: user, 7 Dec 2026,
+// motto 2's polaroids most of all; at 1.3 and 1 it felt long).
+const SWITCH = 1.1;
+const TIDY_1 = HOLD;
+const SWITCH_AT = TIDY_1 + TIDY + REST;
+const TIDY_2 = SWITCH_AT + SWITCH + HOLD;
+const LENGTH = TIDY_2 + TIDY + REST;
 
-// The exit: over the last 0.4 of a screen the content rises faster and
-// faster until it moves with the page as the section releases. The page
-// turns light as it starts (src/js/page-theme.js).
-export const EXIT = 0.4; // of the screen height
+// The scene catches up with the scroll at this rate per second, like the
+// 0.7s scrub of the other scroll scenes (3, over a second, felt heavy; user).
+const FOLLOW = 5;
+const FRICTION = 2.6; // per second: a throw at 1000px/s slides about 380px
+const BOUNCE = 0.5; // speed kept off an edge
+const SPIN = 0.05; // degrees per second of turn per px/s of sideways speed
+const TILT = 1 / 70; // degrees of tilt per px/s while carried
+const MAX_TILT = 12;
+const LIFT = 1.04; // scale while carried
+const TALL = 0.85; // screens narrower than this (width / height) use the tall scatter
 
-// One gesture, one step (see the wheel steps below).
-const QUIET = 180; // ms without wheel events that ends a gesture
-const FLIP_GLIDE = 0.65; // s for a flip (1.1 as sstr.tech, then 0.8, felt slow; user)
-const HIGHLIGHT_GLIDE = 0.4; // s for a step to a highlight
-// The next gesture counts once a step is this far through (at its end, then
-// at 80%, many gestures were lost: at an ordinary pace 11 for 5 steps, and
-// Motto felt long; user).
-const READY = 0.6;
-// Within this share of the screen of a stop counts as on it (the swipe into
-// the section came to rest 39px short of the first stop, and the next gesture
-// was spent getting there, with nothing happening).
-const NEAR = 0.05;
+const clamp01 = (value) => Math.min(Math.max(value, 0), 1);
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2); // power3.inOut
+const lerp = (a, b, t) => a + (b - a) * t;
 
 export function initMottoScroll() {
   const section = document.querySelector("[data-motto]");
@@ -43,545 +49,410 @@ export function initMottoScroll() {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const wrapper = section.closest("[data-tone-shift]");
   const milestone = wrapper?.querySelector(".milestone__inner");
+  const brief = wrapper?.querySelector("[data-brief]");
   const backdrop = section.querySelector(".motto__backdrop");
-  const label = section.querySelector(".motto__label");
-  const lines = [...section.querySelectorAll(".motto__line")];
-  const ellipse = section.querySelector(".motto__ellipse");
-  const labelTexts = [...section.querySelectorAll(".motto__label-text")];
-  const diagonal = section.querySelector(".motto__bg--diagonal");
-  const cta = section.querySelector(".cta");
-  // 5 Figma steps; the final hold (a sixth step, 1.2 screens with nothing
-  // changing) was removed (user decision).
-  const steps = 5;
-  // Timeline time is screens of scrolling. Each change takes about one
-  // ordinary scroll gesture, with a calm stretch around it where nothing
-  // changes, both ways (user decision; no snap, the scroll stays free):
-  //   motto 1 → highlight → flip → highlight → flip + CTA → highlight → hold.
-  // At 900px high: DWELL ≈200px of stillness before and after each change,
-  // a flip over FLIP ≈340px, a highlight fired at a point (it plays on its
-  // own clock, ≈0.6s).
-  const DWELL = 0.22;
-  const FLIP = 0.38;
-  // A highlight played on the way down only reverses once the scroll is back
-  // this far above its point, so a small scroll up does not undo it at once.
-  const HYSTERESIS = 0.1;
-  const highlight1 = DWELL;
-  const flip1 = highlight1 + DWELL;
-  const highlight2 = flip1 + FLIP + DWELL;
-  const flip2 = highlight2 + DWELL;
-  // Motto 3 in place; the exit starts there (its highlight and the hold
-  // after it were dropped, user).
-  const motto3 = flip2 + FLIP;
-  // Timeline length: the steps and the exit.
-  const length = motto3 + EXIT;
-  // Calm points (resize keeps the reader on the nearest one): before and
-  // after each change.
-  const calm = [highlight1 / 2, highlight1 + DWELL / 2, flip1 + FLIP + DWELL / 2, highlight2 + DWELL / 2, motto3];
-  const smooth = reduceMotion ? "steps(1)" : "power2.inOut";
-  const linesBox = section.querySelector(".motto__lines");
-  const content = section.querySelector(".motto__inner");
+  const stage = section.querySelector("[data-motto-stage]");
+  const hint = section.querySelector("[data-motto-hint]");
 
-  // Per-letter copies over the accent text, placed at the measured letter
-  // positions in em so they follow the fluid scale. The gradient box is the
-  // whole line, as in Figma.
-  const glyphs = [];
-  lines.forEach((line) => {
-    line.querySelectorAll(".motto__accent").forEach((accent) => {
-      [...accent.textContent].forEach((char, i) => {
-        if (char === " ") return;
-        const glyph = document.createElement("span");
-        glyph.className = "motto__glyph";
-        glyph.setAttribute("aria-hidden", "true");
-        glyph.innerHTML = `<span class="motto__glyph-text">${char}</span><span class="motto__glyph-gradient">${char}</span>`;
-        glyph.dataset.index = i;
-        glyph.accent = accent;
-        line.append(glyph);
-        glyphs.push(glyph);
-      });
-    });
-  });
+  // Reduced motion: both mottos tidied, one under the other (the CSS
+  // without JS), on the light the wrapper keeps out of it.
+  if (reduceMotion) return () => {};
 
-  // Measured without the line's current transform; repeated once the web font
-  // has loaded (a fallback font would give other letter positions), and after
-  // a resize (below the laptop width the lines wrap, plan 32: each copy also
-  // takes its letter's row, --y).
-  const measure = () => {
-    const range = document.createRange();
-    lines.forEach((line) => {
-      const transform = line.style.transform;
-      line.style.transform = "none";
-      const lineBox = line.getBoundingClientRect();
-      const em = parseFloat(getComputedStyle(line).fontSize);
-      line.style.setProperty("--pw", `${lineBox.width / em}em`);
-      // The rows are measured against the line's first letter, so a copy on
-      // the first row sits at 0 (the letter boxes hang below the block's
-      // top by the half-leading, the same in the copy).
-      const first = document.createTreeWalker(line, NodeFilter.SHOW_TEXT).nextNode();
-      range.setStart(first, 0);
-      range.setEnd(first, 1);
-      const rowTop = range.getBoundingClientRect().top;
-      line.querySelectorAll(".motto__glyph").forEach((glyph) => {
-        const node = glyph.accent.firstChild;
-        const i = Number(glyph.dataset.index);
-        range.setStart(node, i);
-        range.setEnd(node, i + 1);
-        const box = range.getBoundingClientRect();
-        glyph.style.setProperty("--x", `${(box.left - lineBox.left) / em}em`);
-        glyph.style.setProperty("--y", `${(box.top - rowTop) / em}em`);
-      });
-      line.style.transform = transform;
-    });
-  };
-  measure();
-  document.fonts?.ready.then(measure);
-
-  const charText = lines.map((line) => line.querySelectorAll(".motto__glyph-text"));
-  const charGradient = lines.map((line) => line.querySelectorAll(".motto__glyph-gradient"));
+  const scenes = [...section.querySelectorAll("[data-motto-scene]")].map((el) => ({
+    el,
+    text: el.querySelector("[data-motto-text]"),
+    accents: [...el.querySelectorAll("[data-motto-accent]")],
+    loose: false,
+    textShift: 0,
+    things: [...el.querySelectorAll("[data-motto-thing]")].map((thing) => ({
+      el: thing,
+      scatter: JSON.parse(thing.dataset.scatter),
+      scale: Number(thing.dataset.scale) || 1,
+      ruler: thing.classList.contains("motto-thing--ruler"),
+      // Measured: the tidy centre and size; the scattered centre.
+      home: { x: 0, y: 0, w: 0, h: 0 },
+      spot: { x: 0, y: 0, r: 0 },
+      // Thrown: the offset from its scattered place, and its motion.
+      ox: 0,
+      oy: 0,
+      or: 0,
+      vx: 0,
+      vy: 0,
+      vr: 0,
+      tilt: 0,
+      tiltTo: 0,
+      lift: 1,
+      drag: null,
+      moved: false,
+    })),
+  }));
+  const things = scenes.flatMap((scene) => scene.things);
   section.classList.add("is-enhanced");
 
-  // Ellipse offsets from its CSS position (bottom -602, left -115 in Figma px).
-  const ellipseHidden = () => 322 * designPx(); // fully below the frame
+  let width = 0;
+  let height = 0;
+  // Each thing's tidy place (the layout in CSS) and scattered place (data,
+  // % of the screen), and the motto's place scattered: centred on the screen.
+  const measure = () => {
+    const box = section.getBoundingClientRect();
+    width = box.width;
+    height = box.height;
+    const set = width / height < TALL ? "tall" : "wide";
+    scenes.forEach((scene) => {
+      const transforms = [scene.el, scene.text, ...scene.things.map((t) => t.el)].map((el) => el.style.transform);
+      [scene.el, scene.text, ...scene.things.map((t) => t.el)].forEach((el) => (el.style.transform = "none"));
+      const sceneBox = scene.el.getBoundingClientRect();
+      const textBox = scene.text.getBoundingClientRect();
+      scene.textShift = height / 2 - (textBox.top - sceneBox.top + textBox.height / 2);
+      scene.things.forEach((thing) => {
+        const r = thing.el.getBoundingClientRect();
+        thing.home = { x: r.left - sceneBox.left + r.width / 2, y: r.top - sceneBox.top + r.height / 2, w: r.width, h: r.height };
+        const [x, y, rotation] = thing.scatter[set];
+        thing.spot = { x: (x / 100) * width, y: (y / 100) * height, r: rotation };
+        if (thing.moved) keepInside(thing);
+      });
+      [scene.el, scene.text, ...scene.things.map((t) => t.el)].forEach((el, i) => (el.style.transform = transforms[i]));
+    });
+    dirty = true;
+  };
 
-  let cleanupListeners = () => {};
-  // Last step the reader settled on (see the resize handling below).
-  let settledStep = null;
-  let inside = false;
-  let resizing = false;
+  // Half the thing's bounding box at its current turn and size.
+  const reach = (thing) => {
+    const angle = ((thing.spot.r + thing.or + thing.tilt) * Math.PI) / 180;
+    const cos = Math.abs(Math.cos(angle));
+    const sin = Math.abs(Math.sin(angle));
+    const s = thing.scale * thing.lift;
+    return { x: ((thing.home.w * cos + thing.home.h * sin) * s) / 2, y: ((thing.home.w * sin + thing.home.h * cos) * s) / 2 };
+  };
+  // Inside the screen; returns which edges it was pushed off.
+  const keepInside = (thing) => {
+    const half = reach(thing);
+    const x = thing.spot.x + thing.ox;
+    const y = thing.spot.y + thing.oy;
+    const nx = Math.min(Math.max(x, half.x), Math.max(width - half.x, half.x));
+    const ny = Math.min(Math.max(y, half.y), Math.max(height - half.y, half.y));
+    thing.ox += nx - x;
+    thing.oy += ny - y;
+    return { x: nx !== x ? Math.sign(nx - x) : 0, y: ny !== y ? Math.sign(ny - y) : 0 };
+  };
+
+  // Where the scroll has the scene (timeline time, in screens), followed
+  // softly by now.
+  let target = 0;
+  let now = 0;
+  let dirty = true;
+  let tidyHint = null;
+  const render = () => {
+    const tidy1 = ease(clamp01((now - TIDY_1) / TIDY));
+    // Motto 1 is gone before motto 2's text comes in; motto 2's polaroids
+    // are already on their way.
+    const leave = ease(clamp01((now - SWITCH_AT) / (SWITCH * 0.45)));
+    const enter = ease(clamp01((now - SWITCH_AT - SWITCH * 0.45) / (SWITCH * 0.55)));
+    // Motto 2's polaroids glide in ahead of its text, easing in and out
+    // (an ease-out started them off too fast; user).
+    const come = ease(clamp01((now - SWITCH_AT - SWITCH * 0.15) / (SWITCH * 0.75)));
+    const swap = (leave + enter) / 2;
+    const tidy2 = ease(clamp01((now - TIDY_2) / TIDY));
+    const states = [
+      { tidy: tidy1, enter: 1, come: 1, leave },
+      { tidy: tidy2, enter, come, leave: 0 },
+    ];
+    scenes.forEach((scene, index) => {
+      const { tidy, enter, come, leave } = states[index];
+      const shown = come > 0 && leave < 1;
+      scene.el.style.visibility = shown ? "" : "hidden";
+      if (!shown) return;
+      // Leaving: up and out; coming in: the text rises in once the things
+      // are on their way.
+      scene.el.style.opacity = String(1 - leave);
+      scene.el.style.transform = leave ? `translate3d(0, ${(-0.12 * height * leave).toFixed(2)}px, 0)` : "";
+      const textIn = clamp01((enter - 0.35) / 0.65);
+      scene.text.style.opacity = String(textIn);
+      scene.text.style.transform = `translate3d(0, ${(scene.textShift * (1 - tidy) + 40 * designPx() * (1 - textIn)).toFixed(2)}px, 0)`;
+      scene.accents.forEach((accent) => (accent.style.color = `rgba(16, 16, 16, ${(1 - tidy).toFixed(3)})`));
+      scene.things.forEach((thing) => {
+        // Coming in from outside the screen, along the line from the centre
+        // to its place, turning as it comes.
+        let inX = 0;
+        let inY = 0;
+        let inR = 0;
+        if (come < 1) {
+          const dx = thing.spot.x - width / 2;
+          const dy = thing.spot.y - height / 2;
+          const length = Math.hypot(dx, dy) || 1;
+          const far = (1 - come) * Math.max(width, height) * 0.6;
+          inX = (dx / length) * far;
+          inY = (dy / length) * far;
+          inR = (1 - come) * 40 * Math.sign(thing.spot.r || 1);
+        }
+        const x = lerp(thing.spot.x + thing.ox + inX - thing.home.x, 0, tidy);
+        const y = lerp(thing.spot.y + thing.oy + inY - thing.home.y, 0, tidy);
+        const rotation = lerp(thing.spot.r + thing.or + thing.tilt + inR, 0, tidy);
+        const scale = lerp(thing.scale, 1, tidy) * thing.lift;
+        thing.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rotation.toFixed(3)}deg) scale(${scale.toFixed(4)})`;
+        // The ruler is at 70% tidied (Figma 2478:762).
+        if (thing.ruler) thing.el.style.opacity = String(lerp(1, 0.7, tidy));
+      });
+      // Throwable while scattered and fully in.
+      const loose = tidy < 0.01 && enter > 0.99 && leave < 0.01;
+      if (loose !== scene.loose) {
+        scene.loose = loose;
+        scene.el.classList.toggle("is-loose", loose);
+        // Tidying: what is carried is let go, what slides stops.
+        if (!loose)
+          scene.things.forEach((thing) => {
+            drop(thing);
+            thing.vr = 0;
+          });
+      }
+    });
+    // "Scroll down" once a motto is tidied, the play hint while scattered.
+    const tidied = swap < 0.5 ? tidy1 > 0.5 : tidy2 > 0.5;
+    if (tidied !== tidyHint) {
+      tidyHint = tidied;
+      hint?.classList.toggle("is-tidy", tidied);
+    }
+  };
+
+  // Throwing ---------------------------------------------------------------
+  let top = 10; // the last thing taken lies on top
+  const sceneOf = (thing) => scenes.find((scene) => scene.things.includes(thing));
+  const drop = (thing) => {
+    const drag = thing.drag;
+    if (!drag) return;
+    thing.drag = null;
+    try {
+      thing.el.releasePointerCapture(drag.id);
+    } catch {
+      // Already released.
+    }
+    thing.el.classList.remove("is-held");
+    thing.vx = thing.vy = 0;
+    thing.or += thing.tilt;
+    thing.tilt = thing.tiltTo = 0;
+  };
+  const onDown = (event) => {
+    const el = event.currentTarget;
+    const thing = things.find((t) => t.el === el);
+    if (!thing || !sceneOf(thing).loose || event.button > 0 || thing.drag) return;
+    event.preventDefault();
+    el.setPointerCapture(event.pointerId);
+    thing.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, ox: thing.ox, oy: thing.oy, at: event.timeStamp, last: event.timeStamp };
+    thing.vx = thing.vy = thing.vr = 0;
+    thing.moved = true;
+    el.style.zIndex = String(++top);
+    el.classList.add("is-held");
+  };
+  const onMove = (event) => {
+    const thing = things.find((t) => t.el === event.currentTarget);
+    const drag = thing?.drag;
+    if (!drag || event.pointerId !== drag.id) return;
+    const px = thing.spot.x + thing.ox;
+    const py = thing.spot.y + thing.oy;
+    thing.ox = drag.ox + event.clientX - drag.x;
+    thing.oy = drag.oy + event.clientY - drag.y;
+    keepInside(thing);
+    // Speed, smoothed over the last moves.
+    const dt = Math.max((event.timeStamp - drag.last) / 1000, 1 / 240);
+    drag.last = event.timeStamp;
+    const vx = (thing.spot.x + thing.ox - px) / dt;
+    const vy = (thing.spot.y + thing.oy - py) / dt;
+    thing.vx = thing.vx * 0.6 + vx * 0.4;
+    thing.vy = thing.vy * 0.6 + vy * 0.4;
+    thing.tiltTo = Math.max(-MAX_TILT, Math.min(MAX_TILT, thing.vx * TILT));
+    dirty = true;
+  };
+  const onUp = (event) => {
+    const thing = things.find((t) => t.el === event.currentTarget);
+    const drag = thing?.drag;
+    if (!drag || event.pointerId !== drag.id) return;
+    // Held still before letting go: no throw.
+    const still = event.timeStamp - drag.last > 90 || event.type === "pointercancel";
+    const vx = still ? 0 : thing.vx;
+    const vy = still ? 0 : thing.vy;
+    drop(thing);
+    thing.vx = vx;
+    thing.vy = vy;
+    thing.vr = Math.max(-360, Math.min(360, vx * SPIN));
+  };
+  things.forEach((thing) => {
+    thing.el.addEventListener("pointerdown", onDown);
+    thing.el.addEventListener("pointermove", onMove);
+    thing.el.addEventListener("pointerup", onUp);
+    thing.el.addEventListener("pointercancel", onUp);
+    thing.el.addEventListener("lostpointercapture", onUp);
+  });
+
+  // Every frame: follow the scroll, move what was thrown.
+  const tick = (time, deltaMs) => {
+    const dt = Math.min(deltaMs / 1000, 0.05);
+    if (Math.abs(target - now) > 0.0002) {
+      now += (target - now) * (1 - Math.exp(-FOLLOW * dt));
+      dirty = true;
+    } else if (now !== target) {
+      now = target;
+      dirty = true;
+    }
+    const slow = Math.exp(-FRICTION * dt);
+    things.forEach((thing) => {
+      const lift = thing.drag ? LIFT : 1;
+      if (Math.abs(thing.lift - lift) > 0.0005) {
+        thing.lift += (lift - thing.lift) * Math.min(1, dt * 14);
+        dirty = true;
+      } else thing.lift = lift;
+      if (thing.drag) {
+        // The tilt calms when the pointer stops.
+        if (performance.now() - thing.drag.last > 80) thing.tiltTo = 0;
+        if (Math.abs(thing.tiltTo - thing.tilt) > 0.01) {
+          thing.tilt += (thing.tiltTo - thing.tilt) * Math.min(1, dt * 10);
+          dirty = true;
+        }
+        return;
+      }
+      if (Math.abs(thing.vx) + Math.abs(thing.vy) > 4) {
+        thing.ox += thing.vx * dt;
+        thing.oy += thing.vy * dt;
+        thing.vx *= slow;
+        thing.vy *= slow;
+        const hit = keepInside(thing);
+        if (hit.x && Math.sign(thing.vx) === -hit.x) {
+          thing.vx *= -BOUNCE;
+          thing.vr *= -BOUNCE;
+        }
+        if (hit.y && Math.sign(thing.vy) === -hit.y) thing.vy *= -BOUNCE;
+        dirty = true;
+      } else thing.vx = thing.vy = 0;
+      if (Math.abs(thing.vr) > 1) {
+        thing.or += thing.vr * dt;
+        thing.vr *= slow;
+        dirty = true;
+      } else thing.vr = 0;
+    });
+    if (dirty) {
+      dirty = false;
+      render();
+    }
+  };
+
+  let pin;
   const ctx = gsap.context(() => {
-    // Start state (frame 1527:4134).
-    // A long perspective keeps the wide line flat while it turns (no keystone tilt).
-    gsap.set(lines, { transformPerspective: 4000, transformOrigin: "50% 50% -25px" });
-    gsap.set([lines[1], lines[2]], { autoAlpha: 0, rotationX: -90, y: () => 10 * designPx() });
-    gsap.set(charText.flatMap((list) => [...list]), { opacity: 1 });
-    gsap.set(charGradient.flatMap((list) => [...list]), { opacity: 0 });
-    gsap.set(labelTexts[0], { autoAlpha: 1, y: 0 });
-    gsap.set(labelTexts[1], { autoAlpha: 0, y: () => 6 * designPx() });
-    gsap.set(diagonal, { autoAlpha: 0 });
-    gsap.set(cta, { autoAlpha: 0, y: () => 12 * designPx() });
-
-    // Set up with the lights below; called with the pin's scroll progress.
-    let driveLight = () => {};
-    const timeline = gsap.timeline({ paused: true, defaults: { duration: 1, ease: smooth } });
-
-    // The pin sets where the timeline should be (target); the ticker (below,
-    // with the highlights) moves it there softly, and holds a flip until the
-    // highlight next to it has finished (user: a flip started while the
-    // highlight was still running, both ways). On a refresh (load, resize, a
-    // reload further down) it is placed there at once.
-    let target = 0;
-    const pin = ScrollTrigger.create({
-      id: "motto", // the page turns light again at its end (src/js/page-theme.js)
+    pin = ScrollTrigger.create({
+      id: "motto", // the footer's hand-over (src/js/page-theme.js)
       trigger: section,
       start: "top top",
-      end: () => `+=${window.innerHeight * length}`,
+      end: () => `+=${window.innerHeight * LENGTH}`,
       pin: true,
-      // The section's page position is fractional (fluid sizes), and GSAP
-      // pins it where it was, up to 1px below the top of the screen; on some
-      // GPUs that leaves a light seam above it. Pinned exactly at 0 instead.
+      // Pinned exactly at 0 (a fractional page position left a light seam
+      // above it on some GPUs).
       onToggle: (self) => {
         if (self.isActive) section.style.top = "0px";
       },
       onRefresh: (self) => {
         if (self.isActive) section.style.top = "0px";
-        target = self.progress * length;
-        // Back to the start before re-reading the start values, so they are
-        // not read from a later step.
-        timeline.time(0).invalidate().time(target);
+        measure();
+        target = now = self.progress * LENGTH;
+        dirty = true;
       },
       onUpdate: (self) => {
-        target = self.progress * length;
-        if (reduceMotion) timeline.time(target);
-        if (resizing) return;
-        driveLight(self.progress);
-        const time = target;
-        const step = calm.reduce((best, point, k) => (Math.abs(point - time) < Math.abs(calm[best] - time) ? k : best), 0);
-        inside = self.scroll() >= self.start - 2 && self.scroll() <= self.end + 2;
-        // Inside a calm stretch.
-        if (Math.abs(time - calm[step]) <= DWELL / 2) settledStep = step;
+        target = self.progress * LENGTH;
       },
     });
 
-    // A resize changes the pin length; keep the reader on the same step instead
-    // of leaving the timeline between two steps. The step is recorded while
-    // scrolling and frozen during a resize (reading the scroll then is
-    // unreliable: the browser may already have clamped it).
-    // On phones the browser's bars resize the window as the page scrolls,
-    // and ScrollTrigger does not refresh for that (ignoreMobileResize,
-    // src/js/main.js): the flag was then never cleared and the highlights
-    // and the glow stopped (user report, iPhone 13). It clears itself when
-    // no refresh has started shortly after the resize.
-    let keepStep = null;
-    let settle = null;
-    const onResize = () => {
-      resizing = true;
-      clearTimeout(settle);
-      settle = setTimeout(() => {
-        if (!ScrollTrigger.isRefreshing && keepStep === null) {
-          resizing = false;
-          syncGradients();
-        }
-      }, 500);
-    };
-    const rememberStep = () => {
-      resizing = true;
-      keepStep = inside ? settledStep : null;
-    };
-    const restoreStep = () => {
-      resizing = false;
-      measure();
-      if (keepStep !== null) window.scrollTo(0, pin.start + (timeline.labels[`step${keepStep}`] / length) * (pin.end - pin.start));
-      keepStep = null;
-      // Re-sync the gradient waves once the timeline shows the right step again.
-      gsap.delayedCall(0.1, syncGradients);
-    };
-    window.addEventListener("resize", onResize);
-    ScrollTrigger.addEventListener("refreshInit", rememberStep);
-    ScrollTrigger.addEventListener("refresh", restoreStep);
-    cleanupListeners = () => {
-      gsap.ticker.remove(follow);
-      window.removeEventListener("resize", onResize);
-      ScrollTrigger.removeEventListener("refreshInit", rememberStep);
-      ScrollTrigger.removeEventListener("refresh", restoreStep);
-      clearTimeout(settle);
-    };
-
-    // Letters change from white to the gradient one after another, left to
-    // right. Unlike the flips, this plays on its own clock (≈0.6s) once the
-    // scroll passes its point, and plays back when scrolling up past it (less
-    // HYSTERESIS), so the wave has the same tempo however one scrolls.
-    const gradients = [];
-    // before/after: where the flips next to it end and start (the timeline
-    // waits there while the wave runs, see follow below).
-    const toGradient = (i, at, before, after) => {
-      // ≈0.6s in all (0.8 felt long; user).
-      const each = { duration: 0.3, ease: "power1.out", stagger: { amount: 0.3 } };
-      const wave = gsap
-        .timeline({ paused: true })
-        .to(charGradient[i], { opacity: 1, ...each }, 0)
-        .to(charText[i], { opacity: 0, ...each }, 0);
-      gradients.push({ wave, at, before, after, on: null });
-    };
-    const syncGradients = () => {
-      // During a refresh/resize the timeline is briefly reverted; ignore that.
-      if (ScrollTrigger.isRefreshing || resizing) return;
-      const time = timeline.time();
-      gradients.forEach((g) => {
-        const on = g.on ? time >= g.at - HYSTERESIS : time >= g.at;
-        if (on === g.on) return;
-        // First sync (page load, possibly mid-section) and reduced motion jump.
-        if (g.on === null || reduceMotion) g.wave.progress(on ? 1 : 0);
-        else if (on) g.wave.play();
-        else g.wave.reverse();
-        g.on = on;
-      });
-    };
-    // Glow from below (1527:4169 / 4201) on one smoothed journey that follows
-    // the scroll (trails ≈0.6s), so it never stops in the rest zones. Time =
-    // screens of scrolling: 0.2–1 it comes up, 1–3 it rises slowly, 3.2–4 it
-    // fades out (Figma has no glow from step 4 on; the light beams of
-    // 1527:4219 / 4241 were removed at the user's request). A CSS-drawn layer that is only
-    // moved (no redraw). fromTo with explicit starts, so a refresh
-    // (invalidate) can re-render it.
-    const flow = { ease: "sine.inOut", immediateRender: false };
-    const glowLow = { x: 0, y: 0 };
-    // Frame 1527:4201: y 802 → 647, x -15 → -24.
-    const glowHigh = { x: () => -9 * designPx(), y: () => -155 * designPx() };
-    gsap.set(ellipse, { autoAlpha: 0, y: ellipseHidden, x: 0 });
-    const lightPath = gsap
-      .timeline({ paused: true })
-      .fromTo(ellipse, { autoAlpha: 0, x: 0, y: ellipseHidden }, { autoAlpha: 1, ...glowLow, duration: 0.8, ...flow }, 0.2)
-      .fromTo(ellipse, { ...glowLow }, { ...glowHigh, duration: 2, ...flow }, 1)
-      .fromTo(ellipse, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.8, ...flow }, 3.2)
-      .to({}, { duration: 2 }, 4);
-
-    const lightClock = { time: 0 };
-    const toLightTime = gsap.quickTo(lightClock, "time", {
-      duration: 0.6,
-      ease: "power2.out",
-      onUpdate: () => lightPath.time(lightClock.time),
-    });
-    let lightStarted = false;
-    driveLight = (progress) => {
-      const time = progress * steps;
-      // First update (page load, possibly mid-section) and reduced motion jump.
-      if (!lightStarted || reduceMotion) {
-        lightClock.time = time;
-        lightPath.time(time);
-        toLightTime(time, time);
-        lightStarted = true;
-      } else toLightTime(time);
-    };
-    // Sizes follow the screen: re-read them after a refresh.
-    const refreshLight = () => lightPath.invalidate().time(lightClock.time);
-    ScrollTrigger.addEventListener("refresh", refreshLight);
-    const cleanupTimers = cleanupListeners;
-    cleanupListeners = () => {
-      cleanupTimers();
-      ScrollTrigger.removeEventListener("refresh", refreshLight);
-    };
-
-    timeline.eventCallback("onUpdate", syncGradients);
-
-    // The whole line turns like one flip-clock card: out to the top, in from
-    // below. Sine curves spread the turn over the whole move; the power3
-    // curves packed it into its middle, where it shot through (user).
-    const flip = (from, to, at) => {
-      timeline.to(lines[from], { rotationX: 90, y: () => -10 * designPx(), autoAlpha: 0, duration: 0.45 * FLIP, ease: reduceMotion ? "steps(1)" : "sine.in" }, at);
-      timeline.to(lines[to], { rotationX: 0, y: 0, autoAlpha: 1, duration: 0.55 * FLIP, ease: reduceMotion ? "steps(1)" : "sine.out" }, at + 0.45 * FLIP);
-    };
-
-    // Step labels at the calm points (step 0 inside the pin, so it is pinned
-    // at 0 too, see onToggle above).
-    calm.forEach((point, k) => timeline.addLabel(`step${k}`, point));
-
-    toGradient(0, highlight1, -Infinity, flip1);
-
-    flip(0, 1, flip1);
-
-    toGradient(1, highlight2, flip1 + FLIP, flip2);
-
-    flip(1, 2, flip2);
-    // The label changes with motto 3 (Figma 1527:4219), like the lines.
-    timeline.to(labelTexts[0], { autoAlpha: 0, y: () => -6 * designPx(), duration: 0.45 * FLIP, ease: reduceMotion ? "steps(1)" : "sine.in" }, flip2);
-    timeline.to(labelTexts[1], { autoAlpha: 1, y: 0, duration: 0.55 * FLIP, ease: reduceMotion ? "steps(1)" : "sine.out" }, flip2 + 0.45 * FLIP);
-    timeline.to(diagonal, { autoAlpha: 1, duration: FLIP }, flip2);
-    timeline.to(cta, { autoAlpha: 1, y: 0, duration: 0.6 * FLIP }, flip2 + 0.4 * FLIP);
-
-    // The exit runs to the end of the pin (below).
-    timeline.to({}, { duration: length - motto3 }, motto3);
-
-    // Moves the timeline towards the scroll, softly (like a 0.7s scrub; 1.2s
-    // felt heavy, user), but
-    // not into a flip while the highlight before it is still playing, nor
-    // back into a flip while the highlight after it is still reversing.
-    const FOLLOW = 5; // per second
-    const follow = (time, deltaMs) => {
-      const now = timeline.time();
-      let low = -Infinity;
-      let high = Infinity;
-      gradients.forEach((g) => {
-        const progress = g.wave.progress();
-        if (g.on && progress < 1) high = Math.min(high, g.after);
-        if (g.on === false && progress > 0) low = Math.max(low, g.before);
-      });
-      // Never pulled back past where it already is.
-      const goal = gsap.utils.clamp(Math.min(low, now), Math.max(high, now), target);
-      const gap = goal - now;
-      if (Math.abs(gap) < 0.0005) return;
-      const dt = Math.min(deltaMs / 1000, 0.1);
-      timeline.time(now + gap * Math.min(1, dt * FOLLOW));
-    };
-    if (!reduceMotion) gsap.ticker.add(follow);
-
-
-    // The pin may have measured before the steps were added: place the
-    // timeline for the current scroll now that it is complete.
-    target = pin.progress * length;
-    timeline.time(target);
-
-    // The exit, tied straight to the scroll (a scrub delay here made the
-    // content overshoot as the section let go): over the last EXIT of a
-    // screen of the pin the content rises by half that distance, easing in
-    // (t²), so its speed reaches the page's just as the section releases.
-    if (!reduceMotion) {
-      const setY = gsap.quickSetter(content, "y", "px");
-      const exit = (self) => setY(-0.5 * EXIT * window.innerHeight * self.progress ** 2);
-      ScrollTrigger.create({
-        start: () => pin.end - EXIT * window.innerHeight,
-        end: () => pin.end,
-        onUpdate: exit,
-        onRefresh: exit,
-      });
-    }
-
-    // One gesture, one step (user; as sstr.tech's section_webgl and About
-    // Principles, src/js/principles-scroll.js): on the wheel, inside the pin,
-    // each new gesture glides the page to the next stop, so a highlight or a
-    // flip always plays in full on its own clock, however small or strong the
-    // scroll (following the scroll, a small one left a flip half done, a
-    // quick one ran past the next step). The stops lie just before and after
-    // each change; the last one, motto 3 in place, at the start of the exit.
-    // Touch screens and the keyboard scroll freely.
-    // A gesture during a glide or a highlight is swallowed, as on sstr.tech,
-    // so each step needs a gesture of its own (user: kept and played after,
-    // a flip sometimes followed a highlight on its own, inconsistent); the
-    // steps ease in and out (sine, as sstr.tech's).
-    // In and out is the reader's own scroll, as everywhere else (user: a
-    // glide of its own there, into the first stop and on to the footer, felt
-    // odd): a swipe into the section is carried on by the smooth scroll and
-    // held softly at the first stop (from above) or the last (from below), as
-    // in About Principles; after the last stop the page scrolls on freely, the
-    // content rising with it.
-    if (!reduceMotion) {
-      const stops = [calm[0], flip1, flip1 + FLIP, flip2, motto3];
-      const placeOf = (time) => pin.start + (time / length) * (pin.end - pin.start);
-      const sineInOut = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
-      let glideEnd = 0;
-      let stepped = false;
-      let lastWheel = 0;
-      let lastStrength = 0;
-      let entry = null; // { target, limit, direction } while scrolling into the section
-      const glide = (top, duration, easing) => {
-        const lenis = getSmoothScroll();
-        entry = null;
-        // Timed here rather than by Lenis' onComplete, which an interrupted
-        // glide may never call.
-        glideEnd = performance.now() + duration * 1000 * READY;
-        if (lenis) lenis.scrollTo(top, { duration, easing, force: true });
-        else window.scrollTo({ top, behavior: "smooth" });
-      };
-      const busy = () =>
-        performance.now() < glideEnd || gradients.some((g) => g.wave.isActive() && (g.wave.reversed() ? 1 - g.wave.progress() : g.wave.progress()) < READY);
-      const scrollNow = () => getSmoothScroll()?.targetScroll ?? window.scrollY;
-
-      // The step from the current place in that direction; false above the
-      // first stop going up and past the last going down (the page scrolls on
-      // freely).
-      const step = (direction) => {
-        const from = scrollNow();
-        const places = stops.map(placeOf);
-        // The next stop that way (the current one if between two).
-        const near = places.findIndex((place) => Math.abs(place - from) < NEAR * window.innerHeight);
-        const next =
-          near >= 0
-            ? near + direction
-            : direction > 0
-              ? places.findIndex((place) => place > from)
-              : places.findLastIndex((place) => place < from);
-        if (next < 0 || next >= stops.length) return false;
-        // Between stops 1 and 2, and 3 and 4, lies a flip; the other steps are
-        // a short move past a highlight's point (the wave plays on its own
-        // clock).
-        const before = near >= 0 ? near : next - direction;
-        glide(places[next], Math.min(before, next) % 2 === 1 ? FLIP_GLIDE : HIGHLIGHT_GLIDE, sineInOut);
-        return true;
-      };
-      // The wheel's own scroll, held back at the entry's limit.
-      const carry = (delta) => {
-        const lenis = getSmoothScroll();
-        const distance = delta * (lenis?.options.wheelMultiplier ?? 1);
-        entry.target = entry.direction > 0 ? Math.min(entry.target + distance, entry.limit) : Math.max(entry.target + distance, entry.limit);
-        if (lenis) lenis.scrollTo(entry.target, { force: true });
-        else window.scrollTo(0, entry.target);
-      };
-
-      const onWheel = (event) => {
-        if (event.ctrlKey || !event.deltaY) return; // pinch zoom
-        const now = performance.now();
-        const strength = Math.abs(event.deltaY);
-        const quiet = now - lastWheel >= QUIET;
-        const stronger = strength > 8 && strength > lastStrength * 1.5;
-        lastWheel = now;
-        lastStrength = strength;
-        const swallow = () => {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-        };
-        const sameGesture = !quiet && !stronger;
-        const direction = Math.sign(event.deltaY);
-        if (busy()) {
-          stepped = true;
-          return swallow();
-        }
-        // The rest of the swipe that came into the section.
-        if (entry && sameGesture && direction === entry.direction) {
-          swallow();
-          return carry(event.deltaY);
-        }
-        if (stepped && sameGesture) return swallow();
-        stepped = false;
-        entry = null;
-
-        const from = scrollNow();
-        const to = from + event.deltaY * (getSmoothScroll()?.options.wheelMultiplier ?? 1);
-        if (from >= pin.start && from <= pin.end) {
-          if (!step(direction)) return;
-          swallow();
-          stepped = true;
-        } else if ((from < pin.start && to >= pin.start) || (from > pin.end && to <= pin.end)) {
-          // Into the section: held at the first stop (from above) or the last
-          // (from below).
-          swallow();
-          stepped = true;
-          const places = stops.map(placeOf);
-          entry = { target: from, limit: direction > 0 ? places[0] : places.at(-1), direction };
-          carry(event.deltaY);
-        }
-      };
-      window.addEventListener("wheel", onWheel, { passive: false, capture: true });
-      const cleanupResize = cleanupListeners;
-      cleanupListeners = () => {
-        cleanupResize();
-        window.removeEventListener("wheel", onWheel, { capture: true });
-      };
-    }
-
-    // Entry (before the pin). The wrapper turns dark with the page theme, at
-    // once as Motto comes in (src/js/page-theme.js), its texture with it
-    // (_motto.scss); here, with the scroll, Milestone leaves, the section's
-    // backdrop comes in and motto 1 blurs in.
-    // Start values are set here, not with fromTo: ScrollTrigger's refresh
-    // reverts fromTo starts that lie ahead of the playhead. Motto 1 blurs in on
-    // the lines box, so no line is driven by two timelines (the flips own them).
-    if (!reduceMotion && wrapper) {
+    // Entry: the wrapper turns from Brief's dark to the desk's light with
+    // the scroll, as Motto comes in (user): Brief fades out first, the
+    // background turns, then the desk and its things come in. From
+    // Milestone to Brief the wrapper turned dark the same way.
+    if (wrapper) {
       wrapper.classList.add("is-toned");
-      // The wrapper darkens with the scroll here, over the screen left empty
-      // by Milestone (user: the page theme's switch, 0.35s on its own clock,
-      // turned the whole empty screen from white to black at once, a
-      // flicker); the page theme switches behind it meanwhile, unseen.
       const tokens = getComputedStyle(document.documentElement);
-      gsap.set(wrapper, { backgroundColor: tokens.getPropertyValue("--color-white").trim() });
-      gsap.set(backdrop, { autoAlpha: 0 });
-      gsap.set(linesBox, { autoAlpha: 0, y: () => 12 * designPx(), filter: "blur(6px)" });
-      gsap.set(label, { autoAlpha: 0, y: () => 8 * designPx() });
-      gsap
-        .timeline({
-          defaults: { ease: "sine.inOut" },
-          // From Motto's top at 75% of the screen to the pin. Motto no longer
-          // overlaps Milestone (_motto.scss), so Milestone's content is fully
-          // in view, then centred, before this starts (user: no chance to read
-          // it). The darkening runs over ≈70% of the stretch (≈470px at 900px;
-          // it was squeezed into ≈120px).
-          scrollTrigger: { trigger: section, start: "top 75%", end: "top top", scrub: 1, invalidateOnRefresh: true },
-        })
-        // Hand-over: Milestone fades out first while the background is still
-        // light (no dark text over grey), the background darkens slowly, and
-        // motto 1 comes in while it does, so the space never reads as empty.
-        .to(milestone, { autoAlpha: 0, y: () => -40 * designPx(), duration: 0.45, ease: "sine.inOut" }, 0.05)
-        .to(wrapper, { backgroundColor: tokens.getPropertyValue("--color-ink").trim(), duration: 0.35 }, 0.4)
-        .to(backdrop, { autoAlpha: 1, duration: 0.15 }, 0.85)
-        // Motto 1 blurs in while the section scrolls in (it is complete before
-        // the pin), once the page has turned dark (Motto's top at 37%,
-        // src/js/page-theme.js; timeline time t is Motto's top at 75% − t ×
-        // 75%): white on the light page, it was unseen, then popped into view
-        // at the switch (user: a flicker).
-        .to(linesBox, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power2.out" }, 0.52);
-
-      // The label follows once motto 1 has settled in the center, i.e. when the
-      // section pins. It plays on its own clock (the reader rests on step 0
-      // there) and reverses when scrolling back up past that point.
-      const labelIn = gsap.to(label, { autoAlpha: 0.5, y: 0, duration: 0.6, ease: "power2.out", paused: true });
-      ScrollTrigger.create({
-        trigger: section,
-        // Just before the pin (24px), so a scroll that stops right at it counts;
-        // motto 1 is already centered there.
-        start: "top top+=24",
-        onEnter: () => labelIn.play(),
-        onLeaveBack: () => labelIn.reverse(),
-        // Page loaded or restored below this point: show it at once.
-        onRefresh: (self) => {
-          if (self.progress > 0 || self.scroll() >= self.start) labelIn.progress(1);
-        },
-      });
+      const ink = tokens.getPropertyValue("--color-ink").trim();
+      const white = tokens.getPropertyValue("--color-white").trim();
+      const light = "#eeeeee"; // the desk's grain on average
+      // The wrapper's colour from two amounts, each moved by one timeline
+      // only: towards the dark (Brief) and then towards the light (Motto).
+      // Tweened on the wrapper by both, the one that wrote last won when the
+      // page jumped across both (a reload or a link further down): the dark
+      // over Motto, white behind Brief.
+      const tone = { dark: 0, light: 0 };
+      const toDark = gsap.utils.interpolate(white, ink);
+      const paint = () => {
+        wrapper.style.backgroundColor = gsap.utils.interpolate(toDark(tone.dark), light, tone.light);
+      };
+      paint();
+      gsap.set([backdrop, stage], { autoAlpha: 0 });
+      if (brief) {
+        const briefContent = brief.querySelector(".brief__inner");
+        gsap.set(briefContent, { autoAlpha: 0, y: () => 40 * designPx() });
+        gsap
+          .timeline({
+            defaults: { ease: "sine.inOut" },
+            scrollTrigger: { trigger: brief, start: "top 75%", end: "top 15%", scrub: 1, invalidateOnRefresh: true },
+          })
+          .to(milestone, { autoAlpha: 0, y: () => -40 * designPx(), duration: 0.45 }, 0.05)
+          .to(tone, { dark: 1, duration: 0.35, onUpdate: paint }, 0.4)
+          .to(briefContent, { autoAlpha: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.7);
+        gsap
+          .timeline({
+            defaults: { ease: "sine.inOut" },
+            scrollTrigger: { trigger: section, start: "top 80%", end: "top 10%", scrub: 1, invalidateOnRefresh: true },
+          })
+                    // Faded only: a transform on Brief would hold its fixed veil
+          // (the brief card's fill-in mode) to the section.
+          .to(brief, { autoAlpha: 0, duration: 0.4 }, 0.05)
+          .to(tone, { light: 1, duration: 0.35, onUpdate: paint }, 0.35)
+          // The grain once the colour is there, so its edge (the section's
+          // top) is hardly seen.
+          .to(backdrop, { autoAlpha: 1, duration: 0.25 }, 0.7)
+          .to(stage, { autoAlpha: 1, duration: 0.3, ease: "power2.out" }, 0.65);
+      } else {
+        gsap
+          .timeline({
+            defaults: { ease: "sine.inOut" },
+            scrollTrigger: { trigger: section, start: "top 75%", end: "top 10%", scrub: 1, invalidateOnRefresh: true },
+          })
+          .to(milestone, { autoAlpha: 0, y: () => -40 * designPx(), duration: 0.45 }, 0.05)
+          .to(tone, { light: 1, duration: 0.35, onUpdate: paint }, 0.4)
+          .to(backdrop, { autoAlpha: 1, duration: 0.2 }, 0.6)
+          .to(stage, { autoAlpha: 1, duration: 0.3, ease: "power2.out" }, 0.65);
+      }
     }
   }, section);
 
+  measure();
+  document.fonts?.ready.then(() => {
+    measure();
+    render();
+  });
+  const resize = new ResizeObserver(() => measure());
+  resize.observe(section);
+  target = now = pin.progress * LENGTH;
+  render();
+  gsap.ticker.add(tick);
+
   return () => {
-    cleanupListeners();
+    gsap.ticker.remove(tick);
+    resize.disconnect();
+    things.forEach((thing) => {
+      thing.el.removeEventListener("pointerdown", onDown);
+      thing.el.removeEventListener("pointermove", onMove);
+      thing.el.removeEventListener("pointerup", onUp);
+      thing.el.removeEventListener("pointercancel", onUp);
+      thing.el.removeEventListener("lostpointercapture", onUp);
+      thing.el.removeAttribute("style");
+      thing.el.classList.remove("is-held");
+    });
+    scenes.forEach((scene) => {
+      scene.el.removeAttribute("style");
+      scene.el.classList.remove("is-loose");
+      scene.text.removeAttribute("style");
+      scene.accents.forEach((accent) => accent.removeAttribute("style"));
+    });
+    hint?.classList.remove("is-tidy");
     ctx.revert();
-    glyphs.forEach((glyph) => glyph.remove());
-    gsap.set(content, { clearProps: "transform" });
     section.classList.remove("is-enhanced");
     wrapper?.classList.remove("is-toned");
+    wrapper?.style.removeProperty("background-color");
+    const briefContent = brief?.querySelector(".brief__inner");
+    if (briefContent) gsap.set(briefContent, { clearProps: "opacity,visibility,transform" });
   };
 }

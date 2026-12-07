@@ -1,0 +1,61 @@
+---
+// Brief (Figma "CTA" 2478:1218 idle, 2478:1257 dragging, 2478:1335 going
+// in, 2478:1296 sent; user, 7 Dec 2026): "Got a brief? Drop it in." on the
+// left, an open envelope on the right with a project brief card whose
+// fields can be typed into: a click on a field brings the card to the middle
+// of the screen, larger, over a dimmed page, until a click beside it. An
+// empty Company field shows a blinking caret, to say it can be typed in.
+// Dragged into the envelope (tapped on touch
+// screens), the card goes in, the envelope closes and is stamped "Sent to
+// OWW", then the visitor's email app opens with the brief written out
+// (src/js/brief-drop.js). Between Milestone and Motto, on the dark that
+// leads into Motto (src/js/motto-scroll.js).
+// The next sprint's start is next Monday in Yogyakarta: the build's, then
+// the visitor's day from the script.
+import { BRIEF_EMAIL, nextMonday } from "../../data/brief.js";
+
+const monday = nextMonday();
+---
+<section class="brief" data-brief data-header-theme="dark">
+  <div class="container brief__inner">
+    <div class="brief__intro">
+      <div class="brief__heading">
+        <p class="brief__eyebrow">( Ready for launch? )</p>
+        <h2 class="brief__title">Got a brief?<br><span class="brief__accent">Drop it in.</span></h2>
+      </div>
+      <p class="brief__text"><span class="brief__how brief__how--drag">Drag the brief into the envelope</span><span class="brief__how brief__how--tap">Tap the brief to send it</span>, or just write to us. Free 15-minute call, and the next sprint can start <time class="brief__date" datetime={monday.iso} data-brief-date>{monday.label}</time>.</p>
+      <a class="brief__email" href={`mailto:${BRIEF_EMAIL}`}>Email : {BRIEF_EMAIL}</a>
+    </div>
+
+    <div class="brief__stage" data-brief-stage>
+      <div class="envelope" data-envelope aria-hidden="true">
+        <div class="envelope__back"></div>
+        <div class="envelope__flap" data-envelope-flap></div>
+        <div class="envelope__front"><div class="envelope__pocket"></div></div>
+        <p class="envelope__stamp" data-envelope-stamp>SENT TO OWW <img src="assets/images/brief/check.svg" width="18" height="18" alt=""></p>
+      </div>
+      {/* When the browser no longer lets the page open the email app on its
+        own (src/js/brief-drop.js), a click here does. */}
+      <a class="brief__open" href={`mailto:${BRIEF_EMAIL}`} data-brief-open tabindex="-1">Open your email app</a>
+
+      {/* Behind the card while it is being filled in, centred on the screen. */}
+      <div class="brief__veil" data-brief-veil></div>
+
+      <form class="brief-card" data-brief-card action={`mailto:${BRIEF_EMAIL}`} method="post" enctype="text/plain" novalidate>
+        <p class="brief-card__title">Project brief</p>
+        <div class="brief-card__rows">
+          <label class="brief-card__row"><span class="brief-card__label">Company</span><span class="brief-card__field"><input class="brief-card__input" name="company" placeholder="Your company" autocomplete="organization" maxlength="80"><span class="brief-card__caret" aria-hidden="true">Your company</span></span></label>
+          <label class="brief-card__row"><span class="brief-card__label">Need</span><input class="brief-card__input" name="need" value="Brand + Website" maxlength="80"></label>
+          <label class="brief-card__row"><span class="brief-card__label">Deadline</span><input class="brief-card__input" name="deadline" value="Two weeks" maxlength="80"></label>
+          <label class="brief-card__row"><span class="brief-card__label">Vibe</span><input class="brief-card__input" name="vibe" value="Make it wonder" maxlength="80"></label>
+        </div>
+        <button class="brief-card__send" type="submit" aria-label="Send the brief" data-brief-send>
+          <img src="assets/images/brief/arrow-down-right.svg" width="18" height="18" alt="">
+          <span class="brief-card__send-drag">drag me</span><span class="brief-card__send-tap">tap to send</span>
+        </button>
+        <p class="brief-card__finish" aria-hidden="true"><span class="brief-card__send-drag">click outside to finish</span><span class="brief-card__send-tap">tap outside to finish</span></p>
+      </form>
+    </div>
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-brief-status></p>
+</section>

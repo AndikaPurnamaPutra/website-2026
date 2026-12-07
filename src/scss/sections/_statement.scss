@@ -22,9 +22,15 @@
   width: 100%;
 }
 
+// Geist Regular, #999 on white (Figma 2425:135); mixed from the theme colours
+// so it holds on the dark theme too.
 .statement__eyebrow {
+  font-family: var(--font-geist);
+  font-weight: 400;
   font-size: fs-text(18);
   line-height: 1.7;
+  letter-spacing: -0.02em;
+  color: color-mix(in srgb, var(--theme-fg) 43%, var(--theme-bg));
   text-align: center;
 }
 
@@ -171,16 +177,25 @@ body.is-dark .statement__arc {
   box-shadow: 0 fs(4) fs(12) rgba(0, 0, 0, 0.05);
 }
 
-.statement__city--us {
-  left: fs(12);
+// Day and night by the card's own hour (src/js/statement-clocks.js sets
+// data-night from 18:00 to 06:00; user, 7 Dec 2026): Figma's light card
+// (Yogyakarta) by day, its dark one (Brisbane) by night.
+.statement__city {
   color: var(--color-ink);
   background: linear-gradient(#dcedfc, var(--color-white) 40.5%);
+
+  &[data-night] {
+    color: var(--color-white);
+    background: linear-gradient(#060619, #324260 40.5%);
+  }
+}
+
+.statement__city--us {
+  left: fs(12);
 }
 
 .statement__city--you {
   right: fs(12);
-  color: var(--color-white);
-  background: linear-gradient(#060619, #324260 40.5%);
 }
 
 // A soft ring, half out of the card's top right corner.
@@ -194,12 +209,19 @@ body.is-dark .statement__arc {
   pointer-events: none;
 }
 
+.statement__city[data-night] .statement__glow--day,
+.statement__city:not([data-night]) .statement__glow--night {
+  display: none;
+}
+
 .statement__city-name {
   position: absolute;
   top: fs(16.5);
   left: fs(16);
+  font-family: var(--font-geist);
   font-size: fs(10);
   line-height: 1.6;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
@@ -228,8 +250,10 @@ body.is-dark .statement__arc {
   display: flex;
   align-items: center;
   gap: fs(4);
+  font-family: var(--font-geist);
   font-size: fs(10);
   line-height: 1.4;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
@@ -247,9 +271,11 @@ body.is-dark .statement__arc {
 
 .statement__clocks-title {
   position: absolute;
-  top: fs(20);
+  top: fs(28.7);
   left: 50%;
+  margin-left: fs(3.5);
   font-family: var(--font-display);
+  font-weight: 500;
   font-size: fs(14);
   line-height: 1.6;
   letter-spacing: -0.02em;
@@ -269,22 +295,24 @@ body.is-dark .statement__arc {
 
 .statement__standby {
   position: absolute;
-  top: fs(137);
+  top: fs(146.1);
   left: 50%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: fs(4);
-  width: fs(127);
+  width: fs(153);
   margin-left: fs(3.5);
   transform: translateX(-50%);
 }
 
 .statement__standby-pill {
   width: 100%;
-  padding: fs(8) fs(10);
+  padding: fs(8) fs(16);
+  font-family: var(--font-geist);
+  font-weight: 500;
   font-size: fs(12);
   line-height: 1.6;
+  letter-spacing: -0.02em;
   text-align: center;
   white-space: nowrap;
   color: var(--color-ink);
@@ -297,10 +325,16 @@ body.is-dark .statement__arc {
   }
 }
 
-.statement__standby-note {
-  font-size: fs(10);
-  line-height: 1.4;
-  opacity: 0.5;
+// The button and "Free 15-minute call" under it (Figma 2478:373).
+.statement__cta-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: fs(14);
+}
+
+.statement__cta-note {
+  line-height: 1.7;
 }
 
 // "Schedule a call" (Figma 2425:559): 180 × 52, as the menu bar's button,
@@ -315,6 +349,7 @@ body.is-dark .statement__arc {
   width: fs(180);
   height: fs(52);
   padding: 0 fs(20);
+  font-family: var(--font-geist);
   font-weight: 500;
   font-size: fs-text(18);
   line-height: normal;

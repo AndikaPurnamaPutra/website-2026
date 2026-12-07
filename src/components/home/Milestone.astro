@@ -1,25 +1,62 @@
 ---
-// Figma: Milestones 1574:1160. Values render final without JS;
-// src/js/milestone-counter.js counts them up, then runs a gradient wave
-// through "$139M+" (black at rest, user decision; Figma shows the gradient).
-import { stats } from "../../data/milestone-motto.js";
+// Milestones (Figma 2478:1415, 7 Dec 2026; was 1574:1160): "The receipt for
+// our work." on the left, a receipt printer on the right. While the section
+// is held, the receipt comes out of the printer with the scroll, its torn end
+// first (Figma 2478:1540 → 1665 → 1789; src/js/milestone-receipt.js). Without
+// JS or with reduced motion it hangs out whole. The date is today's in
+// Yogyakarta: the build's, then the visitor's day from the script.
+import { receipt } from "../../data/milestone-motto.js";
+
+const today = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", year: "numeric" })
+  .format(new Date())
+  .toUpperCase();
 ---
 <section class="milestone">
+  {/* Held by milestone-receipt.js; the content inside is what Motto fades
+    out (src/js/motto-scroll.js): one element for both, and the hold came back
+    in the wrong place on the way up. */}
+  <div class="milestone__pin" data-milestone>
   <div class="container milestone__inner">
     <div class="milestone__intro">
-      <p class="milestone__eyebrow text-16 text-muted">( Milestone Achieved )</p>
-      <h2 class="text-heading-42">From Concept<br>To Impact</h2>
+      <div class="milestone__heading">
+        <p class="milestone__eyebrow">( Milestones )</p>
+        <h2 class="milestone__title">The receipt<br>for our work.</h2>
+      </div>
+      <p class="milestone__text">Visual trends evolve, but solid systems don’t age. Here’s what that has added up to.</p>
     </div>
-    <div class="milestone__stats" data-milestone>
-      <ul class="milestone__list">
-        {stats.map((stat) => (
-          <li class="milestone__row">
-            <p class="milestone__value text-display-48" data-count={stat.value} data-prefix={stat.prefix} data-suffix={stat.suffix} data-wave={stat.gradient ? "" : undefined}><span class="milestone__number">{`${stat.prefix}${stat.value}${stat.suffix}`}</span></p>
-            <p class="milestone__label text-16">{stat.label}</p>
-          </li>
-        ))}
-      </ul>
-      <p class="milestone__text"><span class="milestone__text-lead">Visual trends evolve, but solid systems don’t age.</span> We build clean digital products designed to scale with your business for years, not just seasons.</p>
+    <div class="milestone__printer">
+      <div class="printer" aria-hidden="true">
+        <img class="printer__led" src="assets/images/milestone/led.svg" width="24" height="24" alt="">
+        <p class="printer__model">OWW<span class="printer__sep">•</span>TM-2026</p>
+        <span class="printer__slot"></span>
+      </div>
+      <div class="receipt__exit">
+        <div class="receipt" data-receipt>
+          <div class="receipt__paper">
+            <div class="receipt__head">
+              <p class="receipt__brand">ONE WEEK WONDERS</p>
+              <p class="receipt__meta">Studio<span class="receipt__sep" aria-hidden="true">•</span>Yogyakarta<span class="receipt__sep" aria-hidden="true">•</span>GMT+7</p>
+              <p class="receipt__meta"><time data-receipt-date>{today}</time></p>
+            </div>
+            <hr class="receipt__rule">
+            <dl class="receipt__lines">
+              {receipt.lines.map((line) => (
+                <div class="receipt__line"><dt>{line.label}</dt><dd>{line.value}</dd></div>
+              ))}
+            </dl>
+            <hr class="receipt__rule">
+            <dl class="receipt__lines">
+              <div class="receipt__line receipt__line--total"><dt>TOTAL</dt><dd>{receipt.total}</dd></div>
+            </dl>
+            <div class="receipt__thanks">
+              <p>Thank you for scrolling.</p>
+              <p>Keep this receipt for your next launch</p>
+            </div>
+            <img class="receipt__barcode" src="assets/images/milestone/barcode.svg" width="181" height="47" alt="">
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
   </div>
 </section>

@@ -1,6 +1,7 @@
 // Figma: Menu Bar 2425:119 (4 Dec 2026; was 1611:6986): the logo on the
-// left, the links in the middle, "Schedule a call" on the right. Fixed bar, same height at the top and while
-// scrolling (20px padding → 64px; Figma 24px → 72px). Transparent, without Figma's white
+// left, the links in the middle, the button on the right; its texts in
+// Geist Medium (7 Dec 2026). Fixed bar: 20px padding at the top (Figma
+// 24px), 10px once scrolled (user, 7 Dec 2026). Transparent, without Figma's white
 // background and shadow, as on leoparpeix.com and jasminegunarto.com (user
 // decision): only the logo and links float over the page. Logo, text and
 // paddings keep Figma's size at every viewport width (not fluid), in rem so
@@ -21,8 +22,10 @@
   // on dark and in opposite colours over pictures.
   color: var(--color-white);
   mix-blend-mode: difference;
-  // Slides away over Services and Motto (src/js/header.js), as it used to.
-  transition: transform 0.8s cubic-bezier(0.33, 1, 0.68, 1);
+  // Slides away (src/js/header.js); slimmer once scrolled (below).
+  transition:
+    transform 0.8s cubic-bezier(0.33, 1, 0.68, 1),
+    padding 0.4s cubic-bezier(0.33, 1, 0.68, 1);
 
   // 1px extra so no hairline stays at a fractional height (browser zoom).
   &.is-hidden:not(:has(:focus-visible, .site-nav__item--work.is-shown)) {
@@ -57,7 +60,8 @@
   }
 }
 
-// Scrolled (user, 4 Dec 2026; src/js/header.js): a background of its own,
+// Scrolled (user, 4 Dec 2026; glass since 7 Dec 2026; src/js/header.js): a
+// see-through background of its own that blurs the page under it,
 // so the bar is drawn normally (not inverted) over every section. It takes
 // the page theme's colours: white with dark text, and dark with white text
 // while the homepage turns dark for Services (body.is-dark,
@@ -73,13 +77,19 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--theme-bg);
+  // Glass: the theme's background at 72%, the page blurred under it.
+  background: color-mix(in srgb, var(--theme-bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
   opacity: 0;
 }
 
 // .is-dark too: it only says what lies behind the bar, now covered.
+// Slimmer while scrolled: 10px above and below instead of 20 (user, 7 Dec
+// 2026: the glass bar looked too tall).
 .site-header.is-scrolled:not(.is-menu-open),
 .site-header.is-scrolled.is-dark:not(.is-menu-open) {
+  padding-block: 0.625rem;
   color: var(--theme-fg);
   mix-blend-mode: normal;
 
@@ -148,11 +158,11 @@ main {
   width: 10rem;
   height: 3.25rem;
   padding: 0 1.5rem;
-  font-family: var(--font-body);
+  font-family: var(--font-geist);
   font-weight: 500;
   font-size: fs-text(16);
   line-height: normal;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   border-radius: 0.5rem;
 }
@@ -175,7 +185,7 @@ main {
   align-items: center;
   gap: 0.5rem;
   justify-self: start;
-  font-family: var(--font-body);
+  font-family: var(--font-geist);
   font-weight: 500;
   font-size: fs-text(14);
   line-height: normal;
@@ -223,7 +233,7 @@ main {
 .site-nav__link {
   display: flex;
   align-items: center;
-  font-family: var(--font-body);
+  font-family: var(--font-geist);
   font-weight: 500;
   font-size: fs-text(14);
   line-height: normal;
@@ -501,7 +511,7 @@ main {
     min-height: 2.75rem;
     margin-block: -0.625rem;
     padding: 0;
-    font-family: var(--font-body);
+    font-family: var(--font-geist);
     font-weight: 500;
     font-size: fs-text(14);
     line-height: normal;

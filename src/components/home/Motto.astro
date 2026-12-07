@@ -1,27 +1,72 @@
 ---
-// Figma: storyboard "CTA - Darkmode" 1527:4259 (steps 1527:4134 → 4169 →
-// 4185 → 4201 → 4219 → 4241). Without JS the last frame (4241) is shown;
-// src/js/motto-scroll.js pins the section and plays the steps on scroll.
-// JS lays per-letter copies over the accent text so the gradient can arrive
-// letter by letter while the text itself keeps its kerning. The label
-// changes with motto 3 (Figma 1527:4219 / 4241). The glow from below (Figma
-// Ellipse 8998, 1527:4169 / 4201) is CSS gradients.
-import CtaButton from "../CtaButton.astro";
+// Motto (Figma 2478:645 → 762 motto 1, 2478:889 → 1174 motto 2; user, 7 Dec
+// 2026): on a light, grainy desk, a motto with things lying around it
+// (polaroids of our work, a sticky note, a ruler, a folder). Anything can be
+// grabbed and thrown: it slides, bounces off the screen's edges and turns a
+// little with the throw (src/js/motto-scroll.js). The scroll tidies them into
+// rows under the motto, which moves up while its accent turns into the
+// gradient; scrolling on, motto 2 comes in with its own polaroids and is
+// tidied the same way. The page turns from Brief's dark to this light with the
+// scroll.
+// Without JS (or with reduced motion) both mottos show tidied, one under the
+// other.
 import { mottos } from "../../data/milestone-motto.js";
+
+const ticks = Array.from({ length: 10 }, (_, i) => i + 1);
 ---
-<section class="motto" data-motto data-header-theme="dark" data-header-hide>
-  <div class="motto__backdrop">
-    <div class="motto__bg"></div>
-    <div class="motto__bg motto__bg--diagonal"></div><img class="motto__texture" src="assets/images/motto/texture.webp" alt="" loading="lazy">
+<section class="motto" data-motto data-header-hide>
+  <div class="motto__backdrop"></div>
+  <div class="motto__stage" data-motto-stage>
+    {mottos.map((motto, index) => (
+      <div class={`motto__scene motto__scene--${index + 1}`} data-motto-scene>
+        <div class="motto__text" data-motto-text>
+          <p class="motto__eyebrow">( Our Motto’s )</p>
+          <p class="motto__line" style={`--motto-gradient: linear-gradient(${motto.gradient});`}>{motto.segments.map((segment) => (segment.accent ? <span class="motto__accent" data-motto-accent>{segment.text}</span> : segment.text))}</p>
+        </div>
+        <div class="motto__set">
+          {motto.things.map((thing) => (
+            <Fragment>
+              {thing.kind === "ruler" && <span class="motto__break" aria-hidden="true"></span>}
+              {thing.kind === "note" && <span class="motto__break motto__break--tall" aria-hidden="true"></span>}
+              <div
+                class={`motto-thing motto-thing--${thing.kind} motto-thing--${thing.key}`}
+                data-motto-thing
+                data-scatter={JSON.stringify(thing.scatter)}
+                data-scale={thing.scale ?? 1}
+              >
+                {thing.kind === "polaroid" && (
+                  <Fragment>
+                    <img class="motto-thing__photo" src={`assets/images/motto/${thing.image}.webp`} width="208" height="156" alt="" loading="lazy" draggable="false" />
+                    <p class="motto-thing__caption">{thing.caption}</p>
+                    <span class={`motto-thing__tape motto-thing__tape--${thing.tape.cut}`} style={`--tape-left: ${thing.tape.left}; --tape-top: ${thing.tape.top};`} aria-hidden="true"></span>
+                  </Fragment>
+                )}
+                {thing.kind === "note" && (
+                  <Fragment>
+                    <p class="motto-thing__day">Day 01</p>
+                    <ul class="motto-thing__list">
+                      <li>Kick-off call <img src="assets/images/motto/check.svg" width="18" height="18" alt="done" draggable="false" /></li>
+                      <li>Moodboarding <img src="assets/images/motto/check.svg" width="18" height="18" alt="done" draggable="false" /></li>
+                      <li>3 directions by Fri</li>
+                    </ul>
+                  </Fragment>
+                )}
+                {thing.kind === "ruler" && (
+                  <Fragment>
+                    <span class="motto-thing__ticks" aria-hidden="true"></span>
+                    <span class="motto-thing__marks" aria-hidden="true">{ticks.map((n) => <span class="motto-thing__mark">{n}</span>)}</span>
+                  </Fragment>
+                )}
+                {thing.kind === "folder" && <img class="motto-thing__folder" src="assets/images/motto/folder.webp" width="98" height="108" alt="" loading="lazy" draggable="false" />}
+              </div>
+            </Fragment>
+          ))}
+        </div>
+      </div>
+    ))}
+    <p class="motto__hint" data-motto-hint aria-hidden="true">
+      <span class="motto__hint-text motto__hint-text--play"><img src="assets/images/motto/dot.svg" width="24" height="24" alt="" />Grab anything. Throw it around. Then scroll to tidy up.</span>
+      <span class="motto__hint-text motto__hint-text--tidy">Scroll down</span>
+    </p>
   </div>
-  <div class="motto__inner">
-    <p class="motto__label text-16"><span class="motto__label-text">( Our Motto’s )</span><span class="motto__label-text">( Got an idea? Let’s work with us )</span></p>
-    <div class="motto__lines">
-      {mottos.map((motto) => (
-        <p class="motto__line" style={`--motto-gradient: linear-gradient(${motto.gradient});`}>{motto.segments.map((segment) => segment.accent ? <span class="motto__accent">{segment.text}</span> : segment.text)}</p>
-      ))}
-    </div>
-    <CtaButton label="Get a Quote" href="/contact" caption="Free 15min call" variant="light" />
-  </div>
-  <div class="motto__ellipse"></div>
 </section>

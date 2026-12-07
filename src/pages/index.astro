@@ -1,8 +1,9 @@
 ---
 // The homepage. The preloader plays here only (user): is-preloading shows it
 // from the first paint (not with reduced motion); src/js/preloader.js
-// removes it when done. Milestone and Motto share one wrapper whose
-// background turns from light to dark across the whole screen
+// removes it when done. Milestone, Brief and Motto share one wrapper whose
+// background turns from light to dark across the whole screen as Brief
+// comes in, and to Motto's light desk as Motto comes in
 // (src/js/motto-scroll.js), with a screen-sized texture that stays in view
 // across it, so the dark background and its texture arrive together.
 import Default from "../layouts/Default.astro";
@@ -15,6 +16,7 @@ import Services from "../components/home/Services.astro";
 import OurWork from "../components/home/OurWork.astro";
 import TrustedClients from "../components/home/TrustedClients.astro";
 import Milestone from "../components/home/Milestone.astro";
+import Brief from "../components/home/Brief.astro";
 import Motto from "../components/home/Motto.astro";
 ---
 <Default>
@@ -33,6 +35,7 @@ import Motto from "../components/home/Motto.astro";
   <TrustedClients />
   <div class="tone-shift" data-tone-shift><img class="tone-shift__texture" src="assets/images/motto/texture.webp" alt="" loading="lazy">
     <Milestone />
+    <Brief />
     <Motto />
   </div>
 </Default>

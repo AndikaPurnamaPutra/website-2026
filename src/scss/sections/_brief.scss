@@ -1,0 +1,612 @@
+// Figma: CTA 2478:1218 (idle), 2478:1257 (dragging), 2478:1335 (going in),
+// 2478:1296 (sent); 7 Dec 2026. Text on the left, on the right an envelope
+// of 460 × 460 with the project brief card tilted over its left side. The
+// envelope and the card are sized in --u, a type px on the desktop and
+// narrower where the page is, so they keep together. The drop is played by
+// src/js/brief-drop.js.
+@use "../abstracts/functions" as *;
+@use "../abstracts/breakpoints" as *;
+
+@function u($value) {
+  @return calc(#{$value} * var(--u));
+}
+
+// The card's own unit: --u, but on touch screens never so small that its
+// fields go under 16px, which phones zoom into.
+// Times --zoom, which the script raises to bring the card larger to the
+// middle of the screen while it is filled in.
+@function cu($value) {
+  @return calc(#{$value} * var(--cu) * var(--zoom, 1));
+}
+
+.brief {
+  --u: var(--type-px);
+  --brief-blue: #3451de;
+
+  position: relative;
+  color: var(--color-white);
+  background: var(--color-ink);
+}
+
+// In the Milestone + Motto wrapper with its scroll entry, the wrapper's
+// background shows through: it turns dark as the section comes in
+// (src/js/motto-scroll.js).
+.tone-shift.is-toned .brief {
+  background: none;
+}
+
+.brief__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: fluid(40);
+  padding-block: fluid(150);
+}
+
+.brief__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: fs(32);
+  width: fs(372);
+  flex-shrink: 0;
+}
+
+.brief__heading {
+  display: flex;
+  flex-direction: column;
+  gap: fs(16);
+}
+
+.brief__eyebrow {
+  font-family: var(--font-geist);
+  font-size: fs-text(18);
+  line-height: 1.7;
+  letter-spacing: -0.02em;
+  opacity: 0.5;
+}
+
+.brief__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: fs-text(46);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+
+// Over the title's width, as in Figma (the text's own width took in the dark
+// end of the gradient).
+.brief__accent {
+  display: block;
+  color: transparent;
+  background: linear-gradient(205.19deg, var(--gradient-brand-stops));
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.brief__text {
+  font-family: var(--font-geist);
+  font-size: fs-text(16);
+  line-height: 1.6;
+  letter-spacing: -0.02em;
+}
+
+.brief__date {
+  color: #81c4fb;
+}
+
+// "Drag the brief…" with a mouse, "Tap the brief…" on touch screens.
+.brief__how--tap,
+.brief-card__send-tap {
+  display: none;
+}
+
+.brief__email {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: fs(52);
+  padding-inline: fs(24);
+  font-family: var(--font-geist);
+  font-weight: 500;
+  font-size: fs-text(18);
+  letter-spacing: -0.02em;
+  color: #101010;
+  white-space: nowrap;
+  background: var(--color-white);
+  border-radius: fs(8);
+  transition: background-color 0.3s ease;
+
+  &:hover,
+  &:focus-visible {
+    background: #e4e4e4;
+  }
+}
+
+// The envelope's box, 460 × 460; the card is placed against it.
+.brief__stage {
+  position: relative;
+  isolation: isolate;
+  flex-shrink: 0;
+  width: u(460);
+  height: u(460);
+}
+
+// Back, open flap, front pocket (Figma 2478:1227). The card goes in between
+// the flap and the front (z-index 3), so the flap stays behind it while open;
+// the flap passes over the front as it folds down (z-index 5, from edge-on;
+// src/js/brief-drop.js). The front's shadow is cut off along its top, where
+// it fell on the flap as a dark line.
+.envelope__back,
+.envelope__flap,
+.envelope__front {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+
+// 1px higher, under the flap: no seam of the dark page between the two.
+.envelope__back {
+  z-index: 1;
+  top: calc(#{u(170)} - 1px);
+  height: calc(#{u(183)} + 1px);
+  background: #e9e4d8;
+}
+
+.envelope__flap {
+  --shade: 0;
+
+  z-index: 2;
+  top: 0;
+  height: u(170);
+  background: #dfd9c9;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  transform-origin: 50% 100%;
+  will-change: transform;
+
+  // Shading while it folds (--shade, src/js/brief-drop.js): a layer of
+  // dark, cheaper to move than a filter.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: calc(var(--shade) * 0.16);
+  }
+}
+
+.envelope__front {
+  z-index: 4;
+  top: u(170);
+  height: u(290);
+  filter: drop-shadow(0 0 u(6) rgba(0, 0, 0, 0.05));
+  clip-path: inset(0 -40px -40px -40px);
+  pointer-events: none;
+}
+
+.envelope__back,
+.envelope__pocket {
+  transition: background-color 0.25s ease;
+}
+
+.envelope__pocket {
+  height: 100%;
+  background: #eee8db;
+  border-radius: 0 0 u(8) u(8);
+  // Its top edge dips to the middle, 170 down (Figma), 3px short of the
+  // closed flap's tip, so the two edges overlap: along one line the card
+  // inside showed through as white specks.
+  clip-path: polygon(0 0, 50% calc(58.62% - 3px), 100% 0, 100% 100%, 0 100%);
+}
+
+// The card carried over the envelope: it lightens, ready to take it.
+.brief__stage.is-over {
+  .envelope__back {
+    background: #efebe1;
+  }
+
+  .envelope__pocket {
+    background: #f5f1e7;
+  }
+}
+
+// "SENT TO OWW ✓" (Figma 2478:1380), on the closed envelope.
+.envelope__stamp {
+  position: absolute;
+  z-index: 7;
+  top: u(393.2);
+  left: u(348.8);
+  display: flex;
+  align-items: center;
+  gap: u(10);
+  padding: u(8) u(16);
+  font-family: var(--font-geist);
+  font-weight: 500;
+  font-size: u(18);
+  line-height: normal;
+  letter-spacing: -0.02em;
+  color: var(--brief-blue);
+  white-space: nowrap;
+  border: u(1.5) solid var(--brief-blue);
+  border-radius: u(4);
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(-15.72deg);
+
+  img {
+    width: u(18);
+    height: u(18);
+    max-width: none;
+  }
+}
+
+// Under the closed envelope when the email app could not be opened on its
+// own: the brief stays ready, one click away.
+.brief__open {
+  position: absolute;
+  z-index: 8;
+  top: calc(100% + #{u(24)});
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  height: fs(44);
+  padding-inline: fs(20);
+  font-family: var(--font-geist);
+  font-weight: 500;
+  font-size: fs-text(16);
+  letter-spacing: -0.02em;
+  color: #101010;
+  white-space: nowrap;
+  background: var(--color-white);
+  border-radius: fs(8);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, #{fs(8)});
+  transition:
+    opacity 0.35s ease,
+    visibility 0.35s,
+    transform 0.35s ease,
+    background-color 0.3s ease;
+
+  .brief.is-asking & {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: #e4e4e4;
+  }
+}
+
+// The card (Figma 2478:1231): 300 wide, tilted 12°, over the envelope's
+// left side; its middle at (-17, 118.7) of the envelope's box.
+.brief-card {
+  --cu: var(--u);
+  --zoom: 1;
+  --shade: 0;
+  --brief-blue: #3451de;
+
+  position: absolute;
+  z-index: 6;
+  top: u(-41);
+  left: u(-167);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: cu(20);
+  width: cu(300);
+  padding: cu(32) cu(24);
+  color: #101010;
+  background: var(--color-white);
+  border-radius: cu(8);
+  box-shadow: cu(12) cu(17) cu(16) rgba(0, 0, 0, 0.2);
+  transform: rotate(-12deg);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+
+  transition: box-shadow 0.3s ease;
+
+  // Lifted while carried, its shadow further off; close in while it goes in.
+  &.is-dragging {
+    cursor: grabbing;
+    box-shadow: cu(20) cu(30) cu(36) rgba(0, 0, 0, 0.28);
+  }
+
+  &.is-going {
+    box-shadow: cu(4) cu(6) cu(10) rgba(0, 0, 0, 0.14);
+  }
+
+  // On its own layer from the start: made one as a move began, it jerked.
+  will-change: transform;
+
+  // In the flap's shadow inside the envelope (--shade).
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: #2a2620;
+    border-radius: inherit;
+    opacity: calc(var(--shade) * 0.5);
+    pointer-events: none;
+  }
+}
+
+.brief-card__title {
+  align-self: stretch;
+  padding-bottom: cu(20);
+  font-family: var(--font-display);
+  font-size: cu(22);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  border-bottom: 1px solid #cecece;
+}
+
+.brief-card__rows {
+  display: flex;
+  flex-direction: column;
+  gap: cu(14);
+  width: 100%;
+}
+
+// Label and its value, each with a dashed line under it (4 on, 4 off).
+.brief-card__row {
+  display: flex;
+  align-items: center;
+  gap: cu(16);
+  padding-bottom: cu(14);
+  font-family: var(--font-geist);
+  font-size: cu(14);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  background: repeating-linear-gradient(90deg, #cecece 0 cu(4), transparent cu(4) cu(8)) left bottom / 100% 1px no-repeat;
+  cursor: text;
+}
+
+.brief-card__label {
+  flex: 0 0 cu(80);
+}
+
+.brief-card__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--brief-blue);
+  caret-color: var(--brief-blue);
+  background: none;
+  border: 0;
+  border-radius: cu(2);
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+
+  &::placeholder {
+    color: var(--brief-blue);
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 cu(3) rgba(52, 81, 222, 0.12);
+    background: rgba(52, 81, 222, 0.12);
+  }
+}
+
+.brief-card__send {
+  display: flex;
+  align-items: center;
+  gap: cu(8);
+  padding: 0;
+  font-family: var(--font-geist);
+  font-size: cu(12);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: #555;
+  background: none;
+  border: 0;
+  cursor: inherit;
+
+  img {
+    width: cu(18);
+    height: cu(18);
+    max-width: none;
+  }
+
+  &:focus-visible {
+    outline: 1px solid var(--brief-blue);
+    outline-offset: cu(4);
+  }
+}
+
+// Filling in (src/js/brief-drop.js): the card in the middle of the screen,
+// over the page dimmed and blurred; the section above the ones around it and
+// the menu bar away meanwhile. Fixed to the screen: the script takes the
+// content's own transform off while it shows.
+.brief.is-focusing {
+  z-index: 3;
+}
+
+.brief__veil {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: rgba(10, 10, 10, 0.6);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  touch-action: none;
+  transition:
+    opacity 0.4s ease,
+    visibility 0.4s;
+}
+
+.brief.is-veiled .brief__veil {
+  opacity: 1;
+  visibility: visible;
+}
+
+body.is-brief-open [data-header] {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s;
+}
+
+.brief-card.is-focused {
+  cursor: default;
+  touch-action: none;
+
+  .brief-card__send {
+    visibility: hidden;
+  }
+}
+
+// In place of "drag me" while filling in, on its line (user, 7 Dec 2026:
+// no Done button; a click beside the card finishes).
+.brief-card__finish {
+  position: absolute;
+  right: cu(24);
+  bottom: cu(41);
+  display: none;
+  font-family: var(--font-geist);
+  font-size: cu(12);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: #555;
+  transform: translateY(50%);
+
+  .brief-card.is-focused & {
+    display: block;
+  }
+}
+
+// A blinking caret after "Your company" while the field is empty and not
+// being typed in (user, 7 Dec 2026): the card can be written on. The text
+// in it is unseen and only puts the caret at the placeholder's end.
+.brief-card__field {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.brief-card__caret {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: none;
+  color: transparent;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: calc(100% + #{cu(2)});
+    width: cu(1.5);
+    height: 1.2em;
+    background: var(--brief-blue);
+    transform: translateY(-50%);
+    animation: brief-caret 1s steps(1) infinite;
+  }
+}
+
+.brief-card__input:placeholder-shown:not(:focus) + .brief-card__caret {
+  display: block;
+}
+
+@keyframes brief-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brief-card__caret::after {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brief__veil,
+  body.is-brief-open [data-header] {
+    transition: none;
+  }
+}
+
+// Laptops: the card reaches further left than the text leaves room for.
+@include laptop {
+  .brief__inner {
+    padding-right: calc(var(--page-gutter) + #{fluid(20)});
+  }
+}
+
+// Tablet and phones (no Figma): the text above, the envelope under it,
+// centred and as wide as the page allows, the card straighter and over its
+// middle so it stays on the screen.
+@include below-laptop {
+  .brief {
+    --u: min(var(--type-px), calc((100vw - 2 * var(--page-gutter)) / 460));
+  }
+
+  .brief__inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: fluid(48);
+    padding-block: fluid(120);
+  }
+
+  .brief__intro {
+    width: auto;
+  }
+
+  .brief__stage {
+    align-self: center;
+    margin-top: u(120);
+  }
+
+  .brief-card {
+    top: u(-130);
+    left: calc(50% - 150 * var(--cu));
+    transform: rotate(-4deg);
+  }
+}
+
+@include mobile {
+  .brief__inner {
+    padding-block: fluid(100);
+  }
+
+  .brief__title {
+    font-size: fs-text(32);
+  }
+}
+
+// Touch screens: tapped rather than dragged; the card large enough for its
+// fields to be 16px, which phones do not zoom into.
+@include touch {
+  .brief__how--drag,
+  .brief-card__send-drag {
+    display: none;
+  }
+
+  .brief__how--tap,
+  .brief-card__send-tap {
+    display: inline;
+  }
+
+  .brief-card {
+    --cu: max(var(--u), calc(16px / 14));
+
+    cursor: pointer;
+    touch-action: auto;
+  }
+}

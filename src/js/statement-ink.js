@@ -105,7 +105,8 @@ export function initStatementInk() {
   // 4 Dec 2026). The card rises and fades in whole (its parts coming in one
   // by one looked busy; user), the button right after it.
   const card = statement.querySelector(".statement__clocks");
-  const button = statement.querySelector(".statement__cta");
+  // The button with its "Free 15-minute call" line under it.
+  const button = statement.querySelector(".statement__cta-group");
   const buttonRise =
     card &&
     button &&

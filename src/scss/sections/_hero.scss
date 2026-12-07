@@ -93,7 +93,7 @@
   width: fs(50);
   height: fs(50);
   background: var(--color-surface-soft);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md); // 8px, Figma 2425:97
 }
 
 .hero__social-icon--behance {
@@ -145,6 +145,14 @@
   }
 }
 
+// Hero small text is Geist Medium (Figma 2425:535); the rest of the site keeps
+// Inter for now.
+.hero__description,
+.hero__date,
+.hero__timezone-label {
+  font-family: var(--font-geist);
+}
+
 .hero__description {
   flex: 0 0 fs(321);
   line-height: 1.6;
@@ -156,7 +164,9 @@
   gap: fs(8);
 }
 
+// Solid #999 as in Figma 2425:108 (not .text-muted, which gives ~#888).
 .hero__date {
+  color: #999;
   line-height: 1.7;
 }
 
@@ -179,7 +189,7 @@
   padding-inline: fs(10);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-pill);
-  font-family: var(--font-display);
+  font-family: var(--font-geist);
   font-weight: 500;
   font-size: fs-text(14);
   line-height: 1;
@@ -232,7 +242,7 @@
   height: 100%;
   max-width: none;
   object-fit: cover;
-  border-radius: var(--radius-sm);
+  border-radius: fluid(16); // Figma 2425:113; hero-showreel.js uses the same 16
   transform-origin: 50% 50%;
   will-change: transform, clip-path;
 }

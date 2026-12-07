@@ -40,6 +40,44 @@
   font-display: swap;
 }
 
+// Geist (SIL OFL 1.1, Geist-LICENSE.txt; geist npm 1.9.2): only the texts
+// Figma sets in Geist (Hero, Story, Services, Selected Work).
+@font-face {
+  font-family: "Geist";
+  src: url("/assets/fonts/Geist-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist";
+  src: url("/assets/fonts/Geist-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist";
+  src: url("/assets/fonts/Geist-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+// JetBrains Mono (SIL OFL 1.1, JetBrainsMono-LICENSE.txt; @fontsource 5.3.1,
+// latin): the Milestones receipt only (Figma 2478:1415).
+@each $weight in 400, 500, 700, 800 {
+  @font-face {
+    font-family: "JetBrains Mono";
+    src: url("/assets/fonts/JetBrainsMono-#{$weight}.woff2") format("woff2");
+    font-weight: $weight;
+    font-style: normal;
+    font-display: swap;
+  }
+}
+
 // Instrument Serif Italic (SIL OFL 1.1, InstrumentSerif-LICENSE.txt): only the
 // "Shaping Experiences." line in the About Principles 03 illustration.
 @font-face {

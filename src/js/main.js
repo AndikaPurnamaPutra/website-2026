@@ -21,7 +21,8 @@ import { initWorkIntro } from "./work-intro.js";
 import { initWorkCollage } from "./work-collage.js";
 import { initMarquees } from "./marquee.js";
 import { initTrustedIntro } from "./trusted-intro.js";
-import { initMilestoneCounter } from "./milestone-counter.js";
+import { initMilestoneReceipt } from "./milestone-receipt.js";
+import { initBriefDrop } from "./brief-drop.js";
 import { initMottoScroll } from "./motto-scroll.js";
 import { initPrinciplesScroll } from "./principles-scroll.js";
 import { initAboutGallery } from "./about-gallery.js";
@@ -76,7 +77,8 @@ function initPage(first) {
   cleanups.push(initWorkCursor());
   cleanups.push(initMarquees());
   cleanups.push(initTrustedIntro());
-  cleanups.push(initMilestoneCounter());
+  cleanups.push(initMilestoneReceipt());
+  cleanups.push(initBriefDrop());
   cleanups.push(initMottoScroll());
   cleanups.push(initPrinciplesScroll());
   // After the Principles pin, so its pin spacer is measured.

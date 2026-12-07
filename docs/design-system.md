@@ -25,6 +25,8 @@ All sizes in this document are **Figma pixels** at the 1440px frame. In code the
 |---|---|---|---|
 | General Sans | 400, 500 | Headings, display, footer links | Fontshare, self-hosted `.woff2` [T] |
 | Inter | 400, 500 | Body, labels, nav, buttons | rsms/inter v4.1, self-hosted `.woff2` [T] |
+| Geist | 400, 500, 600 | Only where Figma uses it (`--font-geist`). So far: Hero description, date, timezone, time (Figma 2425:535); Story eyebrow, clock city names and status, Standby pill, "Schedule a call" (Figma 2425:132); Services label, card text, "See what it’ll cost", note (Figma 2425:165); Selected Work eyebrow, count, card numbers, description, tags (14px), "View case study", "More Work" (Figma 2443:287); menu bar links, Back, Menu and button (Figma 2425:119); Trusted Clients eyebrow, testimonial quotes and roles (Figma 2443:516); Milestones eyebrow, text, printer label (Figma 2478:1415). 7 Dec 2026. Other texts move one by one as the user points them out; not a site-wide switch. | `geist` npm 1.9.2 (SIL OFL), self-hosted `.woff2` [T] |
+| JetBrains Mono | 400, 500, 700, 800 | Milestones receipt only (Figma 2478:1415, 7 Dec 2026) | @fontsource 5.3.1 (SIL OFL), self-hosted `.woff2` [T] |
 
 ## Colors
 | Token | Value | Use | |
@@ -109,8 +111,8 @@ Figma has only the 1440 desktop; the tablet and phone layouts are proposed per s
 ## Header
 - Figma `1611:6986`: fixed, solid white, padding 24px 40px (72px tall), shadow `0 4px 10px rgba(0,0,0,.04)`. Same height at the top and while scrolling. [T]
 - Logo, nav text and paddings use Figma px at every width (not fluid); side edges follow `.container`. `main` keeps a `fluid(104)` top offset so section positions match the homepage frame. [T]/[U]
-- Hides on scroll down, shows on scroll up (0.4s slide); always visible at the top. [U, user decision]
-- Shadow fades in (0.4s) once the page leaves the top. [U]
+- Hides on scroll down, shows on scroll up (0.8s slide); always visible at the top (user, 7 Dec 2026). Also hidden over Services → Selected Work, Motto and the footer. [U]
+- At the top: transparent, inverting what lies behind it. Once scrolled: glass, the page theme's background at 72% with `backdrop-filter: blur(20px) saturate(160%)` no line below; padding 20px → 10px above and below (user, 7 Dec 2026). [U]
 - Dark version over sections marked `data-header-theme="dark"` (What we do, Motto): `#111` background, white text/logo, no shadow, 0.4s transition. Not in Figma. [U]
 - Any new dark section must get `data-header-theme="dark"`.
 

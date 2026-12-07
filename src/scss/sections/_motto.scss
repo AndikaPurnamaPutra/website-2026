@@ -1,56 +1,24 @@
-// Figma: storyboard "CTA - Darkmode" 1527:4259. Positions are Figma px in the
-// 1440 × 1024 frame. Default styles show the last frame (1527:4241); JS sets the
-// earlier states and plays the steps.
+// Figma: Motto 2478:645 (motto 1, scattered) → 2478:762 (tidied), 2478:889
+// (motto 2) → 2478:1174 (user, 7 Dec 2026). Sizes are Figma px times --mu:
+// the type scale on a desktop, held down on a short screen so a tidied motto
+// still fits (900 high in Figma). Without JS (or with reduced motion) both
+// mottos show tidied, one under the other; with it (is-enhanced) the section
+// is one screen high, held by the scroll, the two mottos on top of each other
+// (src/js/motto-scroll.js lays the things out and moves them).
 @use "../abstracts/functions" as *;
 @use "../abstracts/breakpoints" as *;
 
-.motto {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: fluid(1024);
-  overflow: hidden;
-  color: var(--color-white);
-  isolation: isolate;
+@function u($value) {
+  @return calc(#{$value} * var(--mu));
 }
 
-// Pinned by JS: the section fills the viewport height.
-.motto.is-enhanced {
-  height: 100vh;
-}
-
-// Section background; JS fades it in at the end of the light → dark change of
-// the Milestone + Motto wrapper (.tone-shift).
-.motto__backdrop {
-  position: absolute;
-  inset: 0;
-}
-
-.motto__bg {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, #111 0%, #1f1f1f 100%);
-}
-
-// Steps 3A/3B use a diagonal gradient instead of the vertical one.
-.motto__bg--diagonal {
-  background: linear-gradient(227.53deg, #111 13.428%, #1f1f1f 69.715%);
-}
-
-// With JS the glow stays hidden until JS shows it, from the first paint
-// (.js is set in <head>, before the scripts load).
-.js .motto .motto__ellipse {
-  opacity: 0;
-  visibility: hidden;
-}
-
-// Milestone + Motto wrapper (src/pages/index.astro). It takes the page
-// theme's background, which turns dark as Motto comes in
-// (src/js/page-theme.js), and from then on stays dark on its own (is-night),
-// also once the page turns light again for the footer: it hides the footer,
-// which comes up from behind it (src/js/footer-reveal.js). Its texture fades
-// in with the dark.
+// Milestone + Brief + Motto wrapper (src/pages/index.astro). It takes the
+// page theme's background, which turns dark as Brief comes in
+// (src/js/page-theme.js), and from then on stays dark on its own (is-night);
+// it hides the footer, which comes up from behind it
+// (src/js/footer-reveal.js). With JS its colour follows the scroll instead:
+// light, dark for Brief, light again for Motto (src/js/motto-scroll.js). Its
+// texture fades in with the dark.
 .tone-shift {
   position: relative;
   // Above the footer, so the footer coin passes behind the Motto section.
@@ -100,12 +68,6 @@
   }
 }
 
-// Without the JS entry (no JS or reduced motion) the section keeps its own
-// texture; with it, the wrapper texture above replaces it.
-.tone-shift.is-toned .motto__texture {
-  display: none;
-}
-
 // Motto starts 200px higher, over Milestone's bottom padding (its 200px of
 // empty space), so no large blank area is left below the Milestone text
 // (user). It was 350px, and the hand-over began before Milestone was fully on
@@ -114,181 +76,480 @@
 // visible: Motto's background is transparent until Milestone has faded out.
 // Milestone stays above Motto, so its text can be selected and clicked; only
 // its content takes the pointer.
+// With Brief between them (user, 7 Dec 2026) there is no overlap: Brief
+// comes in on the darkening background below Milestone's padding.
 .tone-shift.is-toned .milestone {
   position: relative;
   z-index: 1;
-  margin-bottom: fluid(-200);
   pointer-events: none;
+
+  &:has(+ .motto) {
+    margin-bottom: fluid(-200);
+  }
 }
 
 .tone-shift.is-toned .milestone__inner {
   pointer-events: auto;
 }
 
-// Texture covers the whole section at any screen size (Figma: 1550 × 1033
-// centered over the 1440 × 1024 frame, i.e. slightly larger than the frame).
-.motto__texture {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-  opacity: 0.1;
-  mix-blend-mode: screen;
-  pointer-events: none;
+
+// The desk: #fafafa in Figma, seen through grain (its screenshot: 238 on
+// average, ±5), a tile of that noise.
+.motto {
+  --mu: min(var(--type-px), calc(100vh / 860));
+  --motto-ink: #101010;
+  --motto-shadow: 0 #{u(4)} #{u(20)} rgba(0, 0, 0, 0.1);
+
+  position: relative;
+  overflow: hidden;
+  color: var(--motto-ink);
+  isolation: isolate;
+  padding-block: fluid(140);
 }
 
-// 1050 × 664 content block: label (fills), 254px gap, motto, 254px gap, CTA.
-.motto__inner {
-  position: relative;
+.motto__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #eee url("/assets/images/motto/noise.png") 0 0 / 256px 256px repeat;
+}
+
+.motto__stage {
+  display: flex;
+  flex-direction: column;
+  gap: fluid(160);
+}
+
+// A motto and its things: the tidy layout (Figma 2478:762 / 1174), the text
+// 80 above the things.
+.motto__scene {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: fluid(254);
-  width: fluid(1050);
-  height: fluid(664);
+  gap: u(80);
 }
 
-.motto__label {
-  // Fills the space left in the 664px block (26px in Figma, text is 27.2px).
-  flex: 1 0 0;
-  min-height: 0;
-  // The two label texts share one cell; JS swaps them with motto 3.
-  display: grid;
-  justify-items: center;
-  align-content: start;
+.motto__text {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: u(16);
+  width: min(#{u(1050)}, calc(100% - 2 * var(--page-gutter)));
+  text-align: center;
+}
+
+.motto__eyebrow {
+  font-family: var(--font-geist);
+  font-size: max(0.75rem, #{u(18)});
   line-height: 1.7;
-  opacity: 0.5;
-}
-
-.motto__label-text {
-  grid-area: 1 / 1;
-  white-space: nowrap;
-
-  // Without JS the last frame shows: the CTA label.
-  &:first-child {
-    visibility: hidden;
-  }
-}
-
-// The three mottos share one grid cell; only the last shows without JS.
-.motto__lines {
-  display: grid;
-  justify-items: center;
+  letter-spacing: -0.02em;
+  color: #999;
 }
 
 .motto__line {
-  position: relative;
-  grid-area: 1 / 1;
   font-family: var(--font-display);
-  font-size: fs-text(42);
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-
-  &:not(:last-child) {
-    visibility: hidden;
-  }
+  font-size: max(0.75rem, #{u(56)});
+  line-height: 1.2;
+  letter-spacing: -0.04em;
 }
 
-.motto.is-enhanced .motto__line {
-  visibility: visible;
-}
-
-// Accent text. Without JS it carries the gradient itself (last frame).
+// The gradient (Figma, tidied). Scattered it is ink: the script fades the ink
+// off it (color), the gradient underneath shows.
 .motto__accent {
   background-image: var(--motto-gradient);
   -webkit-background-clip: text;
   background-clip: text;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   color: transparent;
 }
 
-// With JS the accent text only keeps the layout; per-letter copies placed at
-// the measured letter positions (--x, in em) do the drawing.
-.motto.is-enhanced .motto__accent {
-  background: none;
+// Things in rows, 24 apart (the ruler and the folder 32): wellmo, beyond, the
+// note | the ruler, the folder (breaks: .motto__break).
+.motto__set {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 u(24);
+  width: calc(100% - 2 * var(--page-gutter));
 }
 
-.motto__glyph {
-  position: absolute;
-  top: var(--y, 0); // its letter's row, where the line wraps (tablets, phones)
-  left: var(--x);
+// Motto 2's polaroids wrap on their own (tablets, phones).
+.motto__scene--2 .motto__set {
+  row-gap: u(24);
 }
 
-// The plain copy lies over the gradient one. The gradient copy stays inline,
-// so its background covers the whole text box like the original accent text,
-// descenders included (an absolute copy would only cover the line height and
-// cut the tail of "g").
-.motto__glyph-text {
-  position: absolute;
-  top: 0;
-  left: 0;
+// A row of its own, 24 high: the space between two rows.
+.motto__break {
+  flex-basis: 100%;
+  height: u(24);
 }
 
-.motto__glyph-gradient {
-  // One gradient box for the whole line (--pw, in em), as in Figma.
-  background-image: var(--motto-gradient);
-  background-size: var(--pw) 100%;
-  background-position: calc(var(--x) * -1) 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.motto__break--tall {
+  display: none;
 }
 
-// Glow from below: Figma's Ellipse 8998 (1440 × 724 at -15, 802 in 1527:4169;
-// white 4% → 1% top to bottom, blurred 50px) as gradients with a soft radial
-// mask. Hidden until JS shows it (with JS); JS raises it as in 1527:4201.
-.motto__ellipse {
-  position: absolute;
-  bottom: fluid(-502);
-  // Centered on the screen (frame x -15 = center - 735).
-  left: calc(50% + #{fluid(-735)});
-  width: fluid(1440);
-  height: fluid(724);
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
-  border-radius: 50%;
-  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent);
-  mask-image: radial-gradient(closest-side, #000 62%, transparent);
-  opacity: 0;
-  pointer-events: none;
-  will-change: transform, opacity;
+.motto-thing--folder {
+  margin-left: u(8);
 }
 
-// Tablet and phones (plan 32, step 3h; no Figma): still pinned with the same
-// steps; the motto lines wrap, centred (36px / 28px), the content block as
-// wide as the content with closer gaps. Each line is centred in the shared
-// cell, as their heights differ once wrapped. The letter copies follow the
-// rows (--y, src/js/motto-scroll.js).
-@include below-laptop {
-  .motto__inner {
-    gap: fluid(96);
-    width: calc(100% - 2 * var(--page-gutter));
-    height: auto;
+// Things ------------------------------------------------------------------
+
+.motto-thing {
+  position: relative;
+  flex-shrink: 0;
+  box-shadow: var(--motto-shadow);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+
+  img {
+    -webkit-user-drag: none;
   }
+}
 
-  .motto__label {
-    flex: none;
-  }
+// A polaroid: 240 × 206, the picture 208 × 156 at 16, the caption centred
+// at 189.
+.motto-thing--polaroid {
+  width: u(240);
+  height: u(206);
+  background: var(--color-white);
+  border-radius: u(4);
+}
 
-  .motto__lines {
+.motto-thing__photo {
+  position: absolute;
+  top: u(16);
+  left: u(16);
+  width: u(208);
+  height: u(156);
+  max-width: none;
+  object-fit: cover;
+}
+
+// The train card is set apart in Figma: its picture rounded, its caption
+// Inter Medium 14, #111.
+.motto-thing--train .motto-thing__photo {
+  border-radius: u(4);
+}
+
+.motto-thing--train .motto-thing__caption {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: max(0.5rem, #{u(14)});
+  letter-spacing: -0.02em;
+  color: #111;
+}
+
+.motto-thing__caption {
+  position: absolute;
+  top: u(189);
+  left: u(16);
+  right: u(16);
+  overflow: hidden;
+  font-family: var(--font-geist);
+  font-size: max(0.5rem, #{u(12)});
+  line-height: 1.2;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transform: translateY(-50%);
+}
+
+// Tape: #ffefb8 at half, its ends cut aslant (Figma Rectangle 17/19/21).
+.motto-thing__tape {
+  position: absolute;
+  top: u(var(--tape-top));
+  left: u(var(--tape-left));
+  width: u(105);
+  height: u(40);
+  background: rgba(255, 239, 184, 0.5);
+  filter: drop-shadow(0 #{u(4)} #{u(6)} rgba(0, 0, 0, 0.05));
+  clip-path: polygon(0 16.88%, 100% 0, 100% 83.12%, 0 100%);
+}
+
+.motto-thing__tape--flip {
+  clip-path: polygon(0 0, 100% 16.88%, 100% 100%, 0 83.12%);
+}
+
+.motto-thing__tape--flat {
+  width: u(103.1);
+  height: u(33.56);
+  clip-path: polygon(0 0, 100% 0.93%, 100% 100%, 0 99.07%);
+}
+
+// The sticky note: 200 × 206, #ffe070.
+.motto-thing--note {
+  display: flex;
+  flex-direction: column;
+  gap: u(20);
+  width: u(200);
+  height: u(206);
+  padding: u(24) u(40) u(60) u(24);
+  background: #ffe070;
+  border-radius: u(8);
+}
+
+.motto-thing__day {
+  font-family: var(--font-display);
+  font-size: u(32);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+.motto-thing__list {
+  display: flex;
+  flex-direction: column;
+  gap: u(14);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-geist);
+  font-size: max(0.5rem, #{u(14)});
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+
+  li {
+    display: flex;
     align-items: center;
+    gap: u(8);
+    height: u(18);
+  }
+
+  img {
+    width: u(18);
+    height: u(18);
+    max-width: none;
+  }
+}
+
+// The ruler: 400 wide, 50 small ticks 8 apart, then 1 to 10 with long ticks
+// 40 apart (Figma 2478:650). Tidied it is at 70% (Figma 2478:762).
+.motto-thing--ruler {
+  display: flex;
+  flex-direction: column;
+  gap: u(16);
+  width: u(400);
+  padding-bottom: u(10);
+  background: var(--color-white);
+  border-radius: u(8);
+}
+
+.motto-thing__ticks {
+  height: u(8);
+  background: repeating-linear-gradient(90deg, #999 0 1px, transparent 1px #{u(8)}) -0.5px 0 / 100% 100%;
+}
+
+.motto-thing__marks {
+  display: flex;
+  gap: u(22);
+}
+
+.motto-thing__mark {
+  display: flex;
+  align-items: flex-end;
+  gap: u(4);
+  width: u(18);
+  height: u(32);
+  font-family: var(--font-geist);
+  font-size: max(0.5rem, #{u(12)});
+  line-height: 0.73;
+  letter-spacing: -0.02em;
+
+  &::before {
+    content: "";
+    flex-shrink: 0;
+    align-self: stretch;
+    width: 1px;
+    margin-left: -0.5px;
+    background: rgba(153, 153, 153, 0.9);
+  }
+}
+
+// The folder: 72.6 × 80 tidied (98 × 108 scattered, scale), its shadow on
+// its shape.
+.motto-thing--folder {
+  width: u(72.593);
+  height: u(80);
+  box-shadow: none;
+}
+
+.motto-thing__folder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  filter: drop-shadow(0 #{u(4)} #{u(10)} rgba(0, 0, 0, 0.12));
+}
+
+// Hint at the bottom (Figma top 816 of 900): play, then once tidied "Scroll
+// down" (Figma 2478:762).
+.motto__hint {
+  display: none;
+}
+
+// The footer comes up from behind Motto (src/js/footer-reveal.js): its
+// fading layer is the desk's light, not the dark it was when Motto was dark
+// (user, 7 Dec 2026: a grey band seen as a fault as the footer came and went).
+body:has([data-motto]) .site-footer {
+  --footer-shade-color: #eee;
+}
+
+// With JS -----------------------------------------------------------------
+
+.motto.is-enhanced {
+  height: 100vh;
+  padding-block: 0;
+
+  .motto__stage {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  // Both mottos fill the screen, centred, one over the other.
+  .motto__scene {
+    position: absolute;
+    inset: 0;
+    justify-content: center;
+  }
+
+  // Tidied, motto 2 starts as high as motto 1 (Figma: its eyebrow at 199
+  // in both): its block is 34 shorter.
+  .motto__scene--2 {
+    padding-bottom: u(34);
+  }
+
+  .motto-thing {
+    z-index: 1;
+    will-change: transform;
+    transition: box-shadow 0.25s ease;
+  }
+
+  .motto__hint {
+    position: absolute;
+    bottom: u(60);
+    left: 50%;
+    z-index: 3;
+    display: grid;
+    justify-items: center;
+    font-family: var(--font-geist);
+    font-size: max(0.75rem, #{u(14)});
+    line-height: 1.7;
+    letter-spacing: -0.02em;
+    color: #999;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+}
+
+.motto__hint-text {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: u(8);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+
+  img {
+    width: u(24);
+    height: u(24);
+    max-width: none;
+  }
+}
+
+.motto__hint-text--tidy,
+.motto__hint.is-tidy .motto__hint-text--play {
+  opacity: 0;
+  transform: translateY(#{u(6)});
+}
+
+.motto__hint.is-tidy .motto__hint-text--tidy {
+  opacity: 1;
+  transform: none;
+}
+
+// The things that can be thrown (scattered, src/js/motto-scroll.js): a touch
+// on one moves it, a touch beside it scrolls.
+.motto__scene.is-loose .motto-thing {
+  cursor: grab;
+  touch-action: none;
+}
+
+.motto-thing.is-held {
+  cursor: grabbing;
+  box-shadow: 0 #{u(18)} #{u(40)} rgba(0, 0, 0, 0.16);
+}
+
+.motto-thing--folder.is-held {
+  box-shadow: none;
+}
+
+// Tablets and phones (no Figma): smaller things, the motto wrapped; on phones
+// the note and the folder share a row, the ruler under them.
+@include below-laptop {
+  .motto {
+    --mu: calc(100vw / 834 * 0.85);
   }
 
   .motto__line {
-    max-width: 100%;
-    font-size: fs-text(36);
-    text-align: center;
-    white-space: normal;
+    font-size: fs-text(40);
+  }
+
+  .motto__eyebrow {
+    font-size: fs-text(16);
   }
 }
 
 @include mobile {
-  .motto__inner {
-    gap: fluid(64);
+  .motto {
+    --mu: calc(min(100vw, 480px) / 390 * 0.6);
+  }
+
+  .motto__scene {
+    gap: fs(40);
   }
 
   .motto__line {
-    font-size: fs-text(28);
+    font-size: fs-text(30);
+  }
+
+  .motto__eyebrow {
+    font-size: fs-text(14);
+  }
+
+  .motto__break--tall {
+    display: block;
+  }
+
+  .motto-thing--folder {
+    order: 1;
+    margin-left: 0;
+  }
+
+  .motto__set .motto__break:not(.motto__break--tall) {
+    order: 2;
+  }
+
+  .motto-thing--ruler {
+    order: 3;
+  }
+
+  .motto.is-enhanced .motto__hint {
+    bottom: fs(28);
+    font-size: fs-text(12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motto__hint-text {
+    transition: none;
   }
 }

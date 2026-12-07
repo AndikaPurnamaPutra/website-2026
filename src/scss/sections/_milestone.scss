@@ -1,4 +1,8 @@
-// Figma: Milestones 1574:1160
+// Figma: Milestones 2478:1415 (7 Dec 2026; was 1574:1160): "The receipt for
+// our work." on the left, a receipt printer on the right whose receipt comes
+// out with the scroll while the section is held (src/js/milestone-receipt.js;
+// Figma 2478:1540 → 1665 → 1789). The printer and the receipt are sized in
+// type px (fs) as a whole, so the receipt's text and its paper keep together.
 @use "../abstracts/functions" as *;
 @use "../abstracts/breakpoints" as *;
 
@@ -6,139 +10,304 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  padding-block: fluid(200);
+  gap: fluid(40);
+  padding-block: fluid(150);
 }
 
 .milestone__intro {
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
+  gap: fs(32);
+  width: fs(340);
+  padding-top: fs(40);
+}
+
+.milestone__heading {
+  display: flex;
+  flex-direction: column;
+  gap: fs(16);
 }
 
 .milestone__eyebrow {
-  line-height: 1;
+  font-family: var(--font-geist);
+  font-size: fs-text(18);
+  line-height: 1.7;
+  letter-spacing: -0.02em;
+  color: #999;
 }
 
-.milestone__stats {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-40);
-  width: fluid(670);
-}
-
-.milestone__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-}
-
-// 101px rows in Figma include the 1px bottom line, so it is drawn inside the
-// row (no extra height), as a line of its own so it can be drawn from the
-// left as the section comes in (--line, src/js/milestone-counter.js).
-.milestone__row {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-block: var(--space-24);
-
-  &::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 1px;
-    // The row line (#f0f0f0 on white), in the page theme (src/js/page-theme.js).
-    background: color-mix(in srgb, var(--theme-bg), var(--theme-fg) 6%);
-    transform: scaleX(var(--line, 1));
-    transform-origin: 0 50%;
-  }
-}
-
-.milestone__value {
-  white-space: nowrap;
-  // Its number's gradient wave rests in the page theme's text colour
-  // (src/js/gradient-wave.js), whichever theme it was made in.
-  --wave-color: var(--theme-fg);
-}
-
-.milestone__label {
-  line-height: 1;
+.milestone__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: fs-text(46);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
 }
 
 .milestone__text {
-  font-family: var(--font-body);
-  font-weight: 500;
-  font-size: fs-text(20);
-  line-height: 1.4;
+  max-width: fs(321);
+  font-family: var(--font-geist);
+  font-size: fs-text(16);
+  line-height: 1.6;
   letter-spacing: -0.02em;
-  // Milestone follows the page theme (it turns over as Motto comes in).
-  color: color-mix(in srgb, var(--theme-fg) 40%, transparent);
 }
 
-.milestone__text-lead {
-  color: var(--theme-fg);
+.milestone__printer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: fs(520);
 }
 
-// JS sweep (src/js/milestone-counter.js): ink | soft edge | paragraph grey,
-// twice the text width, moved from the grey end to the ink end. On a wrapped
-// line the background runs on from one line to the next.
-.milestone__text-lead.is-sweeping {
-  background-image: linear-gradient(
-    90deg,
-    var(--theme-fg) 45%,
-    color-mix(in srgb, var(--theme-fg) 40%, transparent) 55%
-  );
-  background-size: 220% 100%;
+// The printer: 520 × 120, its slot along the bottom (Figma 2478:1423).
+.printer {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: fs(120);
+  background: linear-gradient(#262628, #1d1d1e 36.971%, #171717);
+  border-radius: fs(16) fs(16) fs(8) fs(8);
+}
+
+.printer__led {
+  position: absolute;
+  top: 50%;
+  left: fs(20);
+  width: fs(24);
+  height: fs(24);
+  max-width: none;
+  transform: translateY(-50%);
+}
+
+// Blinks while the receipt moves (src/js/milestone-receipt.js).
+.printer.is-printing .printer__led {
+  animation: printer-blink 0.2s steps(1) infinite;
+}
+
+@keyframes printer-blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .printer.is-printing .printer__led {
+    animation: none;
+  }
+}
+
+.printer__model {
+  position: absolute;
+  top: fs(52);
+  right: fs(20);
+  font-family: var(--font-geist);
+  font-size: fs(12);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #99999a;
+  white-space: nowrap;
+}
+
+.printer__sep {
+  padding-inline: fs(6);
+}
+
+.printer__slot {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: fs(440);
+  max-width: 85%;
+  height: fs(10);
+  background: #090909;
+  border-radius: fs(16) fs(16) fs(8) fs(8);
+  transform: translateX(-50%);
+}
+
+// The receipt comes out of the slot: cut off along the printer's bottom edge
+// only (its shadow free on the other sides), moved up into the printer by the
+// script.
+.receipt__exit {
+  width: fs(400);
+  max-width: calc(100% - #{fs(24)});
+  clip-path: inset(0 -40px -40px -40px);
+}
+
+.receipt {
+  filter: drop-shadow(0 #{fs(4)} #{fs(6)} rgba(0, 0, 0, 0.1));
+  will-change: transform;
+}
+
+// White paper, its lower end torn in 24 teeth 15 high (Figma 2478:1515).
+.receipt__paper {
+  --tooth: #{fs(15)};
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: fs(32);
+  min-height: calc(#{fs(527)} + var(--tooth));
+  padding: fs(34) fs(23) calc(#{fs(33)} + var(--tooth)) fs(24);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: fs(14);
+  letter-spacing: -0.05em;
+  color: #101010;
+  background: var(--color-white);
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) + 1px) no-repeat,
+    conic-gradient(from -29deg at 50% 100%, #000 58deg, #0000 0) left bottom / calc(100% / 24) var(--tooth) repeat-x;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) + 1px) no-repeat,
+    conic-gradient(from -29deg at 50% 100%, #000 58deg, #0000 0) left bottom / calc(100% / 24) var(--tooth) repeat-x;
+}
+
+// JetBrains Mono throughout (Figma; its "Studio" was set in DM Mono, taken
+// as a slip). Lines Figma trims to the capitals are 10px high here (line-
+// height 0.73), so the spacing is Figma's.
+
+.receipt__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: fs(2);
+  text-align: center;
+}
+
+.receipt__brand {
+  font-weight: 700;
+  font-size: fs(20);
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+}
+
+.receipt__meta {
+  line-height: 1.4;
+  letter-spacing: -0.07em;
+  white-space: nowrap;
+}
+
+.receipt__sep {
+  padding-inline: fs(9);
+  font-family: var(--font-geist);
+  font-size: fs(16);
+  letter-spacing: 0;
+  color: #cecece;
+}
+
+// Dashed: 4 on, 4 off (Figma 2478:1444).
+.receipt__rule,
+.receipt__line::after {
+  height: 1px;
+  background: repeating-linear-gradient(90deg, #cecece 0 4px, transparent 4px 8px) -2px 0 / 8px 1px;
+}
+
+.receipt__rule {
+  width: 100%;
+  margin: 0;
+  border: 0;
+}
+
+.receipt__lines {
+  display: flex;
+  flex-direction: column;
+  gap: fs(14);
+  width: 100%;
+  margin: 0;
+}
+
+// Label, a dashed leader, value.
+.receipt__line {
+  display: flex;
+  align-items: flex-end;
+  gap: fs(8);
+  line-height: 0.73;
+  white-space: nowrap;
+
+  dt {
+    order: 0;
+  }
+
+  &::after {
+    content: "";
+    order: 1;
+    flex: 1;
+    min-width: fs(16);
+  }
+
+  dd {
+    order: 2;
+    margin: 0;
+    font-weight: 500;
+  }
+}
+
+.receipt__line--total dd {
+  font-weight: 800;
+  color: transparent;
+  background: linear-gradient(196deg, var(--gradient-brand-stops));
   -webkit-background-clip: text;
   background-clip: text;
-  color: transparent;
 }
 
-// Tablet (plan 32, step 3g; no Figma): the two columns kept, the stats
-// narrower so the headline keeps its two lines.
-@include tablet {
+.receipt__thanks {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: fs(10);
+  line-height: 0.73;
+  color: #555;
+  text-align: center;
+}
+
+.receipt__barcode {
+  width: fs(181);
+  height: fs(47);
+  max-width: none;
+}
+
+// Tablet and phones (no Figma): the words above, the printer under them,
+// centred and as wide as the page allows.
+@include below-laptop {
   .milestone__inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: fluid(48);
     padding-block: fluid(120);
   }
 
-  .milestone__stats {
-    width: fluid(470);
+  .milestone__intro {
+    width: auto;
+    padding-top: 0;
+  }
+
+  .milestone__printer {
+    align-self: center;
+    width: min(#{fs(520)}, 100%);
   }
 }
 
-// Phones: stacked, the intro over the stats across the width, the rows as
-// on the desktop (value left, label right, a line under each).
 @include mobile {
   .milestone__inner {
-    flex-direction: column;
-    gap: fluid(40);
     padding-block: fluid(100);
   }
 
-  .milestone__intro .text-heading-42 {
+  .milestone__title {
     font-size: fs-text(32);
   }
 
-  .milestone__stats {
-    gap: fluid(32);
-    width: 100%;
+  .printer {
+    height: fs(96);
   }
 
-  .milestone__list {
-    gap: fluid(12);
+  .receipt__paper {
+    gap: fs(24);
+    min-height: 0;
+    padding-inline: fs(16);
+    font-size: fs-text(12);
   }
 
-  .milestone__row {
-    padding-block: fluid(20);
-  }
-
-  .milestone__value {
-    font-size: fs-text(40);
-  }
-
-  .milestone__text {
+  .receipt__brand {
     font-size: fs-text(18);
   }
 }

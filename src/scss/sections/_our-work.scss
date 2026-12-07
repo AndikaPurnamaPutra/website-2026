@@ -4,8 +4,9 @@
 // the top edges of those behind show as a pile, while the one covered steps
 // back (src/js/our-work-intro.js). The head with the count stays above the
 // pile, which is held in the middle of the room under it, the cards made
-// short enough for it to fit. Geist in Figma is the body font
-// here, as elsewhere.
+// short enough for it to fit. Texts Figma sets in Geist use Geist (7 Dec
+// 2026): eyebrow, count, numbers, description, tags, "View case study" and
+// "More Work"; names and subtitles stay General Sans.
 @use "../abstracts/functions" as *;
 @use "../abstracts/breakpoints" as *;
 
@@ -36,9 +37,12 @@
 }
 
 .our-work__eyebrow {
+  font-family: var(--font-geist);
+  font-weight: 400;
   font-size: fs-text(18);
   line-height: 1.7;
   letter-spacing: -0.02em;
+  color: #999;
 }
 
 .our-work__title {
@@ -50,6 +54,8 @@
 }
 
 .our-work__count {
+  font-family: var(--font-geist);
+  font-weight: 400;
   font-size: fs-text(42);
   line-height: 1.6;
   letter-spacing: -0.04em;
@@ -81,6 +87,12 @@
   --pile-end: calc(var(--stack-top) + var(--pile-steps) + var(--card-h));
 
   width: 100%;
+  // Never wider than Figma's card shape (1360 × 660) at the card's height,
+  // centred, the head with it: on wide screens the height is held by the
+  // screen's while the width grew with it, and the cards read too wide (user,
+  // 7 Dec 2026). Never narrower than Figma's 1360 either, so laptops keep
+  // the full width, in line with the other sections (user).
+  max-width: max(calc(var(--card-h) * 1360 / 660), 1360px);
 }
 
 // Its margin reaches the last card's bottom when stuck, so it lets go of
@@ -154,6 +166,8 @@
 }
 
 .our-work__number {
+  font-family: var(--font-geist);
+  font-weight: 400;
   font-size: fs-text(16);
   line-height: 1.5;
   letter-spacing: -0.04em;
@@ -199,6 +213,8 @@
 }
 
 .our-work__text {
+  font-family: var(--font-geist);
+  font-weight: 400;
   font-size: fs-text(16);
   line-height: 1.5;
   letter-spacing: -0.04em;
@@ -217,7 +233,10 @@
   padding-inline: fs(12);
   border: 1px solid var(--color-surface-soft);
   border-radius: var(--radius-pill);
-  font-size: fs-text(12);
+  // Figma 2443:160: 14px (was 12), Geist.
+  font-family: var(--font-geist);
+  font-weight: 400;
+  font-size: fs-text(14);
   line-height: 1;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -228,6 +247,8 @@
 }
 
 .our-work__more {
+  font-family: var(--font-geist);
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   gap: fs(8);
@@ -278,6 +299,7 @@
   gap: fs(10);
   width: fs(180);
   height: fs(52);
+  font-family: var(--font-geist);
   padding: 0 fs(20);
   font-weight: 500;
   font-size: fs-text(18);
@@ -318,6 +340,8 @@
     --stack-step: 12px;
     --card-h: auto;
     --stack-top: 12px;
+
+    max-width: none;
   }
 
   .our-work__stage .our-work__header {
@@ -417,6 +441,8 @@
 @include short {
   .our-work__stage {
     --card-h: auto;
+
+    max-width: none;
   }
 
   .our-work__stage .our-work__header {

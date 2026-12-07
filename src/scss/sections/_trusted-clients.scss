@@ -24,7 +24,12 @@
   text-align: center;
 }
 
+// Geist (Figma 2443:304, 7 Dec 2026): the eyebrow, the quotes and the roles;
+// the title and the names stay General Sans.
 .trusted__eyebrow {
+  font-family: var(--font-geist);
+  font-weight: 400;
+  color: #999;
   font-size: fs-text(18);
   line-height: 1.7;
   letter-spacing: -0.02em;
@@ -66,30 +71,23 @@
   border: 1px solid #e4e4e4;
 }
 
-// Hover state from Figma 1574:2077: white cell (radius 4px), logo scaled
-// 24 → 28px (×1.1667) and lifted, "See More" 20px below; the pair is centered.
-// Timing is not in Figma: an ease-out-quint fade/scale chosen with the user.
+// Hover (user, 7 Dec 2026: plain, was Figma 1574:2077's scaled logo with
+// "See More" under it): the cell turns white and the logo goes from grey to
+// full, nothing moves.
 .trusted__logo-link {
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --scale: 1.1667;
-
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   height: 100%;
 
-  // White background card, faded and scaled in on hover.
   &::before {
     content: "";
     position: absolute;
     inset: 0;
     background: var(--color-white);
     opacity: 0;
-    transform: scale(0.96);
-    transition:
-      opacity 0.5s var(--ease),
-      transform 0.5s var(--ease);
+    transition: opacity 0.3s ease;
   }
 
   // Figma size, scaled down where the columns are narrower (--logo-scale,
@@ -101,49 +99,14 @@
     max-width: none;
     // Grey (Figma #5b5b5b): the dark logos let through; full on hover.
     opacity: 0.7;
-    transition:
-      transform 0.5s var(--ease),
-      opacity 0.5s var(--ease);
+    transition: opacity 0.3s ease;
   }
-}
-
-// Text top = center + (scaled logo height / 2) + 3.5px, so logo + 20px gap +
-// 13px text stay centered as a group for every logo height.
-.trusted__logo-more {
-  position: absolute;
-  top: calc(50% + (var(--h) * var(--logo-scale, 1) * var(--scale) / 2 + 3.5) * var(--px));
-  right: 0;
-  left: 0;
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: fs-text(13);
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: #000;
-  text-align: center;
-  opacity: 0;
-  transform: translateY(#{fluid(6)});
-  transition:
-    opacity 0.4s var(--ease),
-    transform 0.5s var(--ease);
 }
 
 @mixin logo-hovered {
-  &::before {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  // Group of logo + 20px + 13px text is centered: the logo moves up 16.5px.
+  &::before,
   img {
     opacity: 1;
-    transform: translateY(#{fluid(-16.5)}) scale(var(--scale));
-  }
-
-  .trusted__logo-more {
-    opacity: 0.5;
-    transform: translateY(0);
-    transition-delay: 0.06s;
   }
 }
 
@@ -160,8 +123,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .trusted__logo-link::before,
-  .trusted__logo-link img,
-  .trusted__logo-more {
+  .trusted__logo-link img {
     transition: none;
   }
 }
@@ -214,7 +176,7 @@
 // Fills the space between logo and author, from the top (Figma).
 .testimonial-card__quote {
   flex: 1 0 0;
-  font-family: var(--font-body);
+  font-family: var(--font-geist);
   font-size: fs-text(14);
   line-height: 1.5;
   letter-spacing: -0.03em;
@@ -240,10 +202,10 @@
 .testimonial-card__person {
   display: flex;
   flex-direction: column;
-  font-family: var(--font-body);
+  font-family: var(--font-geist);
   font-size: fs-text(12);
   line-height: 1.4;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   white-space: nowrap;
 }
 

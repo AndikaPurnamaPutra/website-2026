@@ -20,7 +20,9 @@
   position: absolute;
   inset: 0;
   z-index: 10;
-  background: var(--color-ink);
+  // The colour of the section it comes from behind (Motto's light desk on
+  // the homepage, src/scss/sections/_motto.scss).
+  background: var(--footer-shade-color, var(--color-ink));
   opacity: var(--footer-shade, 0);
   pointer-events: none;
 }
@@ -111,10 +113,13 @@ body {
   width: fluid(252);
 }
 
+// Geist 14, -0.28px (Figma Footer 2425:484, 7 Dec 2026; was Inter).
 .site-footer__label,
 .site-footer__title {
+  font-family: var(--font-geist);
   font-size: fs-text(14);
   line-height: 1;
+  letter-spacing: -0.02em;
   opacity: 0.5;
 }
 
@@ -227,8 +232,10 @@ body {
   display: flex;
   align-items: center;
   gap: var(--space-16);
+  font-family: var(--font-geist);
   font-size: fs-text(14);
   line-height: 1;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 

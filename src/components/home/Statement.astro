@@ -11,13 +11,14 @@ import ButtonText from "../ButtonText.astro";
 <section class="statement">
   <div class="statement__inner">
     <div class="statement__content">
-      <p class="statement__eyebrow text-muted">( End-to-end identity for digital leaders )</p>
+      <p class="statement__eyebrow">( End-to-end identity for digital leaders )</p>
       <p class="statement__text"><span class="statement__line statement__line--1"><span>We’re One Week Wonders</span><span class="statement__media statement__avatars" aria-hidden="true"><img src="assets/images/story/avatar-1.webp" width="62" height="62" alt=""><img src="assets/images/story/avatar-2.webp" width="62" height="62" alt=""><img src="assets/images/story/avatar-3.webp" width="62" height="62" alt=""></span><span>based in Yogyakarta</span></span> <span class="statement__line statement__line--2"><span>You talk</span><span class="statement__media statement__photos" aria-hidden="true"><span class="statement__photo statement__photo--back"><img src="assets/images/story/photo-back.webp" width="130" height="65" alt=""></span><span class="statement__photo statement__photo--front"><img src="assets/images/story/photo-front.webp" width="130" height="65" alt=""></span></span><span>to the people who</span></span> <span class="statement__line statement__line--3">Design your brand.</span></p>
     </div>
     <div class="statement__clocks" data-clocks>
       <img class="statement__arc" src="assets/images/story/arc.svg" width="410" height="83" alt="">
-      <div class="statement__city statement__city--us">
-        <img class="statement__glow" src="assets/images/story/glow-light.svg" width="153" height="153" alt="">
+      <div class="statement__city statement__city--us" data-city-card-us>
+        <img class="statement__glow statement__glow--day" src="assets/images/story/glow-light.svg" width="153" height="153" alt="">
+        <img class="statement__glow statement__glow--night" src="assets/images/story/glow-dark.svg" width="153" height="153" alt="">
         <p class="statement__city-name">Yogyakarta<span class="statement__city-sep" aria-hidden="true">•</span>us</p>
         <div class="statement__city-time">
           <p class="statement__clock" data-clock-us>16:41</p>
@@ -28,10 +29,10 @@ import ButtonText from "../ButtonText.astro";
       <img class="statement__plane" src="assets/images/story/paper-plane.svg" width="20" height="20" alt="">
       <div class="statement__standby">
         <p class="statement__standby-pill">Standby at <span>9:00</span> AM</p>
-        <p class="statement__standby-note">in Yogya time</p>
       </div>
-      <div class="statement__city statement__city--you">
-        <img class="statement__glow" src="assets/images/story/glow-dark.svg" width="153" height="153" alt="">
+      <div class="statement__city statement__city--you" data-city-card-you data-night>
+        <img class="statement__glow statement__glow--day" src="assets/images/story/glow-light.svg" width="153" height="153" alt="">
+        <img class="statement__glow statement__glow--night" src="assets/images/story/glow-dark.svg" width="153" height="153" alt="">
         <p class="statement__city-name"><span data-city-you>Brisbane</span><span class="statement__city-sep" aria-hidden="true">•</span>you</p>
         <div class="statement__city-time">
           <p class="statement__clock" data-clock-you>07:49</p>
@@ -39,6 +40,9 @@ import ButtonText from "../ButtonText.astro";
         </div>
       </div>
     </div>
-    <a class="statement__cta button" href="/contact"><ButtonText text="Schedule a call" /></a>
+    <div class="statement__cta-group">
+      <a class="statement__cta button" href="/contact"><ButtonText text="Schedule a call" /></a>
+      <p class="statement__cta-note text-14 text-medium text-muted">Free 15-minute call</p>
+    </div>
   </div>
 </section>

@@ -1,8 +1,9 @@
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-// Fixed header (Figma 1611:6986): always in view, transparent and inverting
-// what lies behind it, as on leoparpeix.com (user decision; it used to hide on
-// scroll down and over the dark sections). While the Work menu is open it is
+// Fixed header (Figma 1611:6986): transparent and inverting what lies behind
+// it at the top, as on leoparpeix.com (user decision); glass once scrolled.
+// It slides away while scrolling down and comes back on the way up (user,
+// 7 Dec 2026; it had been always in view since leoparpeix). While the Work menu is open it is
 // drawn normally, with white text (proposal, approved) while its middle line
 // is over a section with data-header-theme="dark". It slides away over the
 // pinned Services and Motto (data-header-hide) while they are held, in both
@@ -75,8 +76,21 @@ export function initHeader() {
   // 2026; src/scss/components/_header.scss).
   const scrolled = () => header.classList.toggle("is-scrolled", window.scrollY > 0);
   scrolled();
+  // Down: away once past the bar's own height; up: back. A few pixels either
+  // way are let pass (a trackpad's jitter). Not while the phone menu is open.
+  const TURN = 6;
+  let lastY = window.scrollY;
+  const direction = () => {
+    const y = Math.max(window.scrollY, 0);
+    if (y <= header.offsetHeight) mark("is-hidden", "direction", false);
+    else if (y > lastY + TURN) mark("is-hidden", "direction", !header.classList.contains("is-menu-open"));
+    else if (y < lastY - TURN) mark("is-hidden", "direction", false);
+    else return;
+    lastY = y;
+  };
   const onScroll = () => {
     scrolled();
+    direction();
     check();
   };
   window.addEventListener("scroll", onScroll, { passive: true });

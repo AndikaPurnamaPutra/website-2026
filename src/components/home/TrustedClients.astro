@@ -14,13 +14,13 @@ const { eyebrow, heading, clients, testimonials } = trustedSection;
 <section class="trusted">
   <div class="trusted__inner">
     <div class="trusted__header">
-      <p class="trusted__eyebrow text-muted">{eyebrow}</p>
+      <p class="trusted__eyebrow">{eyebrow}</p>
       <h2 class="trusted__title">{heading}</h2>
     </div>
     <div class="trusted__clients">
       <ul class="trusted__logos">
         {clients.map((client) => (
-          <li class="trusted__logo" style={`--w: ${client.w}; --h: ${client.h};`}><a class="trusted__logo-link" href={client.href}><img src={`assets/images/${client.logo}.svg`} alt={client.name} loading="lazy"><span class="trusted__logo-more">See More</span></a></li>
+          <li class="trusted__logo" style={`--w: ${client.w}; --h: ${client.h};`}><a class="trusted__logo-link" href={client.href}><img src={`assets/images/${client.logo}.svg`} alt={client.name} loading="lazy"></a></li>
         ))}
       </ul>
     </div>

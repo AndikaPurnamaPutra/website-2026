@@ -17,13 +17,13 @@ const { eyebrow, note, services } = servicesSection;
 ---
 <section class="services" data-services data-header-theme="dark" data-header-hide="through" data-header-hide-start="top 50%">
   <div class="services__inner">
-    <h2 class="services__label text-16 text-muted">{eyebrow}</h2>
+    <h2 class="services__label">{eyebrow}</h2>
     <div class="services__cards">
       {services.map((service) => (
         <article class="services__card">
           <div class="services__card-head">
             <h3 class="services__card-title text-heading-28">{service.title}</h3>
-            <p class="services__card-text text-14 text-muted">{service.text}</p>
+            <p class="services__card-text">{service.text}</p>
           </div>
           <ul class="services__tags">
             {service.tags.map((tag) => <li class="services__tag">{tag}</li>)}
@@ -43,7 +43,7 @@ const { eyebrow, note, services } = servicesSection;
     </div>
     <div class="services__outro">
       {/* No quote calculator yet: the contact page for now. */}
-      <a class="services__quote" href="/contact">Calculate Quote</a>
+      <a class="services__quote" href="/contact">See what it’ll cost<img src="assets/icons/currency-circle-dollar.svg" width="20" height="20" alt=""></a>
       <p class="services__note text-muted">{note}</p>
     </div>
   </div>

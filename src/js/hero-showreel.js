@@ -96,7 +96,7 @@ export function initHeroShowreel() {
         shiftX: window.innerWidth / 2 - (box.left + box.width / 2),
         clipX: (box.width - width / scale) / 2,
         clipY: (box.height - height / scale) / 2,
-        radius: 4 * designPx(), // --radius-sm
+        radius: 16 * designPx(), // .hero__showreel-image corners (Figma 2425:113)
       };
     };
     let grown = 0;
