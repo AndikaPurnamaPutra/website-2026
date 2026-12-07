@@ -222,7 +222,7 @@
   padding: u(8) u(16);
   font-family: var(--font-geist);
   font-weight: 500;
-  font-size: u(18);
+  font-size: max(0.75rem, #{u(18)});
   line-height: normal;
   letter-spacing: -0.02em;
   color: var(--brief-blue);
@@ -359,7 +359,7 @@
   gap: cu(16);
   padding-bottom: cu(14);
   font-family: var(--font-geist);
-  font-size: cu(14);
+  font-size: max(0.75rem, #{cu(14)});
   line-height: 1;
   letter-spacing: -0.05em;
   background: repeating-linear-gradient(90deg, #cecece 0 cu(4), transparent cu(4) cu(8)) left bottom / 100% 1px no-repeat;
@@ -402,7 +402,7 @@
   gap: cu(8);
   padding: 0;
   font-family: var(--font-geist);
-  font-size: cu(12);
+  font-size: max(0.75rem, #{cu(12)});
   line-height: 1;
   letter-spacing: -0.05em;
   color: #555;
@@ -475,7 +475,7 @@ body.is-brief-open [data-header] {
   bottom: cu(41);
   display: none;
   font-family: var(--font-geist);
-  font-size: cu(12);
+  font-size: max(0.75rem, #{cu(12)});
   line-height: 1;
   letter-spacing: -0.05em;
   color: #555;

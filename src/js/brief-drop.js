@@ -247,6 +247,16 @@ export function initBriefDrop() {
     // held meanwhile, so the entry does not put it back.
     shift = content.style.transform;
     content.style.transform = "none";
+    // Held in the middle (src/js/motto-scroll.js), the section itself has a
+    // transform from its pin, which the veil is then fixed to: it is placed
+    // over the screen by hand (the scroll is held, so it stays there).
+    if (veil) {
+      const pinned = getComputedStyle(section).transform !== "none";
+      const box = section.getBoundingClientRect();
+      Object.assign(veil.style, pinned
+        ? { inset: "auto", top: `${-box.top}px`, left: `${-box.left}px`, width: `${window.innerWidth}px`, height: `${window.innerHeight}px` }
+        : { inset: "", top: "", left: "", width: "", height: "" });
+    }
     section.classList.add("is-focusing", "is-veiled");
     document.body.classList.add("is-brief-open");
     card.classList.add("is-focused");
@@ -452,6 +462,7 @@ export function initBriefDrop() {
       content.style.transform = shift;
     }
     section.classList.remove("is-focusing", "is-veiled");
+    veil?.removeAttribute("style");
     card.classList.remove("is-focused");
     card.removeEventListener("focusin", onFocusIn);
     openLink.removeEventListener("click", onOpen);

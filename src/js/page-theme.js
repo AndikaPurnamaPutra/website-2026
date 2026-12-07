@@ -19,8 +19,9 @@ const DARK_AT = "top 85%"; // the Services' top
 // src/js/motto-scroll.js; user): at 40% its last trace turned over too, a
 // flicker.
 const MOTTO_DARK_AT = "top 37%";
-// Motto's desk is light once its top is about here (src/js/motto-scroll.js).
-const MOTTO_LIGHT_AT = "top 37%";
+// Motto covers the screen (it comes up over Brief with no transition,
+// src/js/motto-scroll.js), so the page turns light once its top is at the top.
+const MOTTO_LIGHT_AT = "top top";
 const LIGHT_AT = "top 50%"; // Our Work's top, if Services is not pinned
 
 export function initPageTheme() {

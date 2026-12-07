@@ -13,7 +13,10 @@
 // fs() for a font size: never under 12px (0.75rem), the smallest size read
 // without zoom. Type scales with the layout on every screen (25 Nov 2026),
 // so at 1024 or 320 wide a 14 or 16 would go under it. Used for every
-// font-size but the badges set smaller on purpose (8–10 in Figma).
+// font-size, badges too (they were set smaller on purpose, 8–10 in Figma;
+// user, 7 Dec 2026: nothing on the site under 12). Not the About page's
+// drawn mock-ups (task board, comments, timeline, design system), which
+// scale as pictures.
 @function fs-text($value) {
   @return max(0.75rem, #{fs($value)});
 }

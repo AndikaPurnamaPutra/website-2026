@@ -87,12 +87,11 @@
   --pile-end: calc(var(--stack-top) + var(--pile-steps) + var(--card-h));
 
   width: 100%;
-  // Never wider than Figma's card shape (1360 × 660) at the card's height,
-  // centred, the head with it: on wide screens the height is held by the
-  // screen's while the width grew with it, and the cards read too wide (user,
-  // 7 Dec 2026). Never narrower than Figma's 1360 either, so laptops keep
-  // the full width, in line with the other sections (user).
-  max-width: max(calc(var(--card-h) * 1360 / 660), 1360px);
+  // On wide screens, halfway between Figma's card shape (1360 × 660) at the
+  // card's height and the page's full width, centred, the head with it (user,
+  // 7 Dec 2026: the shape alone read too narrow, the full width too wide).
+  // Never narrower than Figma's 1360, so laptops keep the full width.
+  max-width: max(calc((var(--card-h) * 1360 / 660 + 100%) / 2), 1360px);
 }
 
 // Its margin reaches the last card's bottom when stuck, so it lets go of

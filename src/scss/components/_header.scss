@@ -362,7 +362,7 @@ main {
 
 .work-menu__count {
   padding: fs(4) fs(10);
-  font-size: fs(10);
+  font-size: fs-text(10); // never under 12 (user, 7 Dec 2026)
   line-height: normal;
   background: var(--color-surface-muted);
   border-radius: 4px;
@@ -436,7 +436,7 @@ main {
   z-index: 2;
   padding: fs(4) fs(10);
   font-weight: 500;
-  font-size: fs(8);
+  font-size: fs-text(8); // never under 12 (user, 7 Dec 2026)
   line-height: normal;
   background: var(--color-surface-muted);
   border-radius: var(--radius-pill);

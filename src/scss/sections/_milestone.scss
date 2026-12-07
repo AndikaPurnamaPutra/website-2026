@@ -102,7 +102,7 @@
   top: fs(52);
   right: fs(20);
   font-family: var(--font-geist);
-  font-size: fs(12);
+  font-size: fs-text(12);
   line-height: 1;
   letter-spacing: -0.02em;
   color: #99999a;
@@ -150,7 +150,7 @@
   min-height: calc(#{fs(527)} + var(--tooth));
   padding: fs(34) fs(23) calc(#{fs(33)} + var(--tooth)) fs(24);
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: fs(14);
+  font-size: fs-text(14);
   letter-spacing: -0.05em;
   color: #101010;
   background: var(--color-white);

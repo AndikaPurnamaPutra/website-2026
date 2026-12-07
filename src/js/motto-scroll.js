@@ -37,6 +37,7 @@ const TILT = 1 / 70; // degrees of tilt per px/s while carried
 const MAX_TILT = 12;
 const LIFT = 1.04; // scale while carried
 const TALL = 0.85; // screens narrower than this (width / height) use the tall scatter
+const BRIEF_HOLD = 0.6; // screens of scroll Brief is held in the middle before Motto
 
 const clamp01 = (value) => Math.min(Math.max(value, 0), 1);
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2); // power3.inOut
@@ -336,6 +337,20 @@ export function initMottoScroll() {
 
   let pin;
   const ctx = gsap.context(() => {
+    // Held in the middle of the screen a while once in full, so it can
+    // be read and the brief dropped before Motto comes up over it (user,
+    // 7 Dec 2026: it went by too soon). Taller than the screen, it is
+    // held with its bottom at the screen's. Made before Motto's pin, so
+    // it is measured first (the room it adds moves Motto down).
+    if (wrapper && brief) {
+      ScrollTrigger.create({
+        trigger: brief,
+        start: () => (brief.offsetHeight > window.innerHeight ? "bottom bottom" : "center center"),
+        end: () => `+=${Math.round(window.innerHeight * BRIEF_HOLD)}`,
+        pin: true,
+        invalidateOnRefresh: true,
+      });
+    }
     pin = ScrollTrigger.create({
       id: "motto", // the footer's hand-over (src/js/page-theme.js)
       trigger: section,
@@ -379,8 +394,11 @@ export function initMottoScroll() {
         wrapper.style.backgroundColor = gsap.utils.interpolate(toDark(tone.dark), light, tone.light);
       };
       paint();
-      gsap.set(stage, { autoAlpha: 0 });
       if (brief) {
+        // Brief → Motto: no transition (user, 7 Dec 2026): Brief stays as it
+        // is and Motto scrolls up over it like any section, its own desk
+        // (the backdrop) and things already there.
+        wrapper.classList.add("has-cut");
         const briefContent = brief.querySelector(".brief__inner");
         gsap.set(briefContent, { autoAlpha: 0, y: () => 40 * designPx() });
         gsap
@@ -388,24 +406,14 @@ export function initMottoScroll() {
             defaults: { ease: "sine.inOut" },
             scrollTrigger: { trigger: brief, start: "top 75%", end: "top 15%", scrub: 1, invalidateOnRefresh: true },
           })
-          .to(milestone, { autoAlpha: 0, y: () => -40 * designPx(), duration: 0.45 }, 0.05)
-          .to(tone, { dark: 1, duration: 0.35, onUpdate: paint }, 0.4)
-          .to(briefContent, { autoAlpha: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0.7);
-        gsap
-          .timeline({
-            defaults: { ease: "sine.inOut" },
-            scrollTrigger: { trigger: section, start: "top 80%", end: "top 10%", scrub: 1, invalidateOnRefresh: true },
-          })
-                    // Faded only: a transform on Brief would hold its fixed veil
-          // (the brief card's fill-in mode) to the section.
-          .to(brief, { autoAlpha: 0, duration: 0.4 }, 0.05)
-          .to(tone, { light: 1, duration: 0.35, onUpdate: paint }, 0.35)
-          // The grain over the whole screen as the colour comes, so no edge.
-          .to(grain, { autoAlpha: 1, duration: 0.35 }, 0.4)
-          // The desk's things come in as the light settles (no empty screen
-          // between Brief leaving and them).
-          .to(stage, { autoAlpha: 1, duration: 0.35, ease: "power2.out" }, 0.55);
+          // Overlapping, so no screen is left empty between them (user, 7 Dec
+          // 2026: white, then black, then Brief): the dark comes as Milestone
+          // goes, and Brief's content as the dark settles.
+          .to(milestone, { autoAlpha: 0, y: () => -40 * designPx(), duration: 0.35 }, 0.05)
+          .to(tone, { dark: 1, duration: 0.25, onUpdate: paint }, 0.25)
+          .to(briefContent, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0.4);
       } else {
+        gsap.set(stage, { autoAlpha: 0 });
         gsap
           .timeline({
             defaults: { ease: "sine.inOut" },
@@ -451,7 +459,7 @@ export function initMottoScroll() {
     hint?.classList.remove("is-tidy");
     ctx.revert();
     section.classList.remove("is-enhanced");
-    wrapper?.classList.remove("is-toned");
+    wrapper?.classList.remove("is-toned", "has-cut");
     wrapper?.style.removeProperty("background-color");
     const briefContent = brief?.querySelector(".brief__inner");
     if (briefContent) gsap.set(briefContent, { clearProps: "opacity,visibility,transform" });
