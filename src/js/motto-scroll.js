@@ -50,7 +50,7 @@ export function initMottoScroll() {
   const wrapper = section.closest("[data-tone-shift]");
   const milestone = wrapper?.querySelector(".milestone__inner");
   const brief = wrapper?.querySelector("[data-brief]");
-  const backdrop = section.querySelector(".motto__backdrop");
+  const grain = wrapper?.querySelector("[data-tone-grain]");
   const stage = section.querySelector("[data-motto-stage]");
   const hint = section.querySelector("[data-motto-hint]");
 
@@ -379,7 +379,7 @@ export function initMottoScroll() {
         wrapper.style.backgroundColor = gsap.utils.interpolate(toDark(tone.dark), light, tone.light);
       };
       paint();
-      gsap.set([backdrop, stage], { autoAlpha: 0 });
+      gsap.set(stage, { autoAlpha: 0 });
       if (brief) {
         const briefContent = brief.querySelector(".brief__inner");
         gsap.set(briefContent, { autoAlpha: 0, y: () => 40 * designPx() });
@@ -400,10 +400,11 @@ export function initMottoScroll() {
           // (the brief card's fill-in mode) to the section.
           .to(brief, { autoAlpha: 0, duration: 0.4 }, 0.05)
           .to(tone, { light: 1, duration: 0.35, onUpdate: paint }, 0.35)
-          // The grain once the colour is there, so its edge (the section's
-          // top) is hardly seen.
-          .to(backdrop, { autoAlpha: 1, duration: 0.25 }, 0.7)
-          .to(stage, { autoAlpha: 1, duration: 0.3, ease: "power2.out" }, 0.65);
+          // The grain over the whole screen as the colour comes, so no edge.
+          .to(grain, { autoAlpha: 1, duration: 0.35 }, 0.4)
+          // The desk's things come in as the light settles (no empty screen
+          // between Brief leaving and them).
+          .to(stage, { autoAlpha: 1, duration: 0.35, ease: "power2.out" }, 0.55);
       } else {
         gsap
           .timeline({
@@ -412,8 +413,8 @@ export function initMottoScroll() {
           })
           .to(milestone, { autoAlpha: 0, y: () => -40 * designPx(), duration: 0.45 }, 0.05)
           .to(tone, { light: 1, duration: 0.35, onUpdate: paint }, 0.4)
-          .to(backdrop, { autoAlpha: 1, duration: 0.2 }, 0.6)
-          .to(stage, { autoAlpha: 1, duration: 0.3, ease: "power2.out" }, 0.65);
+          .to(grain, { autoAlpha: 1, duration: 0.35 }, 0.4)
+          .to(stage, { autoAlpha: 1, duration: 0.35, ease: "power2.out" }, 0.55);
       }
     }
   }, section);

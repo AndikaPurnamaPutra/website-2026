@@ -48,6 +48,26 @@
   transition: opacity var(--theme-switch);
 }
 
+// Motto's grain over the whole screen, behind the content, the same way
+// (src/js/motto-scroll.js fades it in with the light): on Motto alone its
+// top edge showed as a line, smooth above, grainy below (user, 7 Dec 2026).
+.tone-shift__grain {
+  position: sticky;
+  top: 0;
+  z-index: -1;
+  height: 100vh;
+  margin-bottom: -100vh;
+  background: #eee url("/assets/images/motto/noise.png") 0 0 / 256px 256px repeat;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+// With it, Motto's own grain is not needed.
+.tone-shift.is-toned .motto__backdrop {
+  display: none;
+}
+
 .tone-shift.is-toned {
   background-color: var(--theme-bg);
 }
