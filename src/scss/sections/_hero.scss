@@ -38,6 +38,10 @@
   display: flex;
   flex-direction: column;
   gap: fluid(222);
+  // Title and description, date and icons: no further apart than
+  // split-width() on wide screens.
+  max-width: split-width();
+  margin-inline: auto;
 }
 
 .hero__top,

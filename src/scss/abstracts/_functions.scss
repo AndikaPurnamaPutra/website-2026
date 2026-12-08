@@ -4,6 +4,16 @@
   @return calc(#{$value} * var(--px));
 }
 
+// The widest a row with things at both ends (a title left, a picture or
+// form right) gets: the content's width (--container) up to the 1440 frame,
+// above it growing only as fast as the type (fs()), so on a wide screen
+// the two ends stay as close as Figma has them, the row centred (user,
+// 8 Dec 2026). 1360 at 1440, about 1620 at 2560. Worked out where it is
+// used, so a page with its own type scale (Contact) gets its own.
+@function split-width() {
+  @return min(var(--container), calc(1360 * var(--type-px)));
+}
+
 // fs = "font scale": same as fluid(), for type and for sizes that wrap text
 // (buttons, text boxes), rem-based; see --type-px in base/_tokens.scss.
 @function fs($value) {

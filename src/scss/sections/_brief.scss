@@ -36,6 +36,8 @@
 }
 
 .brief__inner {
+  // Its two sides no further apart than split-width() on wide screens.
+  max-width: calc(#{split-width()} + 2 * var(--page-gutter));
   display: flex;
   align-items: center;
   justify-content: space-between;
