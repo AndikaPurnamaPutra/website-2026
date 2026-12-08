@@ -5,16 +5,21 @@
 
 :root {
   // One Figma pixel. Scales with the viewport from 1024px (0.711x)
-  // to 2560px (1.778x); exactly 1px at the 1440px design width. Below 1280px
+  // to 1600px (1.111x); exactly 1px at the 1440px design width. Below 1280px
   // (laptop) the desktop is tightened; tablet and mobile have their own
-  // frames (below).
-  --px: clamp(calc(1024px / 1440), calc(100vw / 1440), calc(2560px / 1440));
+  // frames (below). Above 1600px the page stops growing (user, 8 Dec 2026:
+  // not too wide): its content keeps the 1600 layout, centred, with --side
+  // to each side; colours and pictures behind it still reach the edges.
+  --px: clamp(calc(1024px / 1440), calc(100vw / 1440), calc(1600px / 1440));
+  --lock: 1600px;
+  --side: max(0px, (100vw - var(--lock)) / 2);
 
   // One Figma pixel for type (and sizes that wrap text), rem-based so the
   // visitor's browser font size is respected (0.0625rem = 1px at 16px).
   // Below the frame (1440) it shrinks with the layout, so lines break as in
   // Figma (25 Nov 2026); above it, it grows at a quarter of the layout's
-  // rate (1.19x at 2560; user: in step all the way up read too large).
+  // rate (1.03x at 1600, where it stops with the layout; user: in step all
+  // the way up read too large).
   // Text never goes under 12px (fs-text()); and the scale stops at 12/14
   // (1024–1234 wide), where the body's 14 reaches 12: further down the text
   // would stop at 12 while its box (fs()) went on shrinking, and lines would
@@ -22,7 +27,7 @@
   --type-px: clamp(
     calc(0.0625rem * 12 / 14),
     min(calc(0.0625rem + (100vw - 1440px) / 1440), calc(0.0625rem + (100vw - 1440px) / 5760)),
-    calc(0.0625rem + 1120px / 5760)
+    calc(0.0625rem + 160px / 5760)
   );
 
   // Colors

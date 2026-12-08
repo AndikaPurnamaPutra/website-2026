@@ -90,8 +90,10 @@
   // On wide screens, halfway between Figma's card shape (1360 × 660) at the
   // card's height and the page's full width, centred, the head with it (user,
   // 7 Dec 2026: the shape alone read too narrow, the full width too wide).
-  // Never narrower than Figma's 1360, so laptops keep the full width.
-  max-width: max(calc((var(--card-h) * 1360 / 660 + 100%) / 2), 1360px);
+  // Never narrower than Figma's 1360, so laptops keep the full width; the
+  // page's width taken as no more than the 1600 layout's (--container), so
+  // it stops growing with the rest of the page above it.
+  max-width: max(calc((var(--card-h) * 1360 / 660 + min(100%, var(--container))) / 2), 1360px);
 }
 
 // Its margin reaches the last card's bottom when stuck, so it lets go of

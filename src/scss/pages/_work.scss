@@ -86,7 +86,9 @@
   position: absolute;
   top: fluid(-104);
   right: 0;
-  width: fluid(594);
+  // Its left edge 594 inside the 1600 layout's right edge on wider screens,
+  // the cards still running out to the screen's (--side, base/_tokens.scss).
+  width: calc(#{fluid(594)} + var(--side));
   height: fluid(639);
   overflow: hidden;
   pointer-events: none;

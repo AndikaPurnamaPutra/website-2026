@@ -36,6 +36,7 @@ const SPIN = 0.05; // degrees per second of turn per px/s of sideways speed
 const TILT = 1 / 70; // degrees of tilt per px/s while carried
 const MAX_TILT = 12;
 const LIFT = 1.04; // scale while carried
+const LOCK = 1600; // the page's widest layout (--lock, base/_tokens.scss)
 const TALL = 0.85; // screens narrower than this (width / height) use the tall scatter
 const BRIEF_HOLD = 0.6; // screens of scroll Brief is held in the middle before Motto
 
@@ -109,7 +110,11 @@ export function initMottoScroll() {
         const r = thing.el.getBoundingClientRect();
         thing.home = { x: r.left - sceneBox.left + r.width / 2, y: r.top - sceneBox.top + r.height / 2, w: r.width, h: r.height };
         const [x, y, rotation] = thing.scatter[set];
-        thing.spot = { x: (x / 100) * width, y: (y / 100) * height, r: rotation };
+        // Across the 1600 layout at most (--lock), centred: on a wider
+        // screen they stay round the motto, not out at its edges (they can
+        // still be thrown anywhere on it).
+        const across = Math.min(width, LOCK);
+        thing.spot = { x: (width - across) / 2 + (x / 100) * across, y: (y / 100) * height, r: rotation };
         if (thing.moved) keepInside(thing);
       });
       [scene.el, scene.text, ...scene.things.map((t) => t.el)].forEach((el, i) => (el.style.transform = transforms[i]));

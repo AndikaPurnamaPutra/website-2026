@@ -12,7 +12,9 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-60);
-  padding-inline: fluid(40);
+  // The 1600 layout's edges on wider screens (--side, base/_tokens.scss);
+  // the testimonials' row below still runs to the screen's.
+  padding-inline: calc(#{fluid(40)} + var(--side));
 }
 
 .trusted__header {

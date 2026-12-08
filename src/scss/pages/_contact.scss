@@ -31,7 +31,7 @@
 // The site's layout scale (--px in base/_tokens.scss), for the parts that
 // keep growing with the screen here: the header space, the side gutters and
 // the gallery.
-$site-px: clamp(calc(1280px / 1440), calc(100vw / 1440), calc(2560px / 1440));
+$site-px: clamp(calc(1280px / 1440), calc(100vw / 1440), calc(1600px / 1440));
 
 $color-line: #cacaca;
 $color-error: #fc0000; // error underline and message (Figma 1611:5344)
@@ -70,13 +70,14 @@ $shadow-card: 0 0 fs(20) rgba(0, 0, 0, 0.05);
   padding-bottom: calc(80 * #{$site-px});
 }
 
-// Full width; the sides follow the site's gutter, in line with the menu bar.
+// Full width up to the 1600 layout (centred beyond, --side); the sides
+// follow the site's gutter, in line with the menu bar.
 .contact__inner {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   max-width: none;
-  padding-inline: calc(40 * #{$site-px});
+  padding-inline: calc(40 * #{$site-px} + var(--side));
 }
 
 // The left column stays put while the form scrolls (user decision). Where
