@@ -209,8 +209,8 @@
   position: absolute;
   z-index: 0;
   box-shadow:
-    0 0 #{u(60)} 0 rgba(255, 255, 255, 0.22),
-    0 0 #{u(140)} #{u(10)} rgba(255, 255, 255, 0.1);
+    0 0 #{u(50)} #{u(10)} rgba(255, 255, 255, 0.26),
+    0 0 #{u(150)} #{u(24)} rgba(255, 255, 255, 0.11);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.35s ease;
