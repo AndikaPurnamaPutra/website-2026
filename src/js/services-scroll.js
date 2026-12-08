@@ -47,8 +47,8 @@ export const EXIT = 0.4; // of the screen height
 // 28, so the part that peeks below the cards in front holds no letters, as
 // in Figma 2425:165 (with 67.5 / 72.6 the title's bottom showed in it).
 const DECK = [
-  { scale: 317 / 345, peek: 16, clip: 80 },
-  { scale: 285 / 345, peek: 32, clip: 80 },
+  { scale: 317 / 345, peek: 16, clip: 80, shade: 0.2 },
+  { scale: 285 / 345, peek: 32, clip: 80, shade: 0.4 },
 ];
 
 
@@ -151,7 +151,7 @@ function setup(section) {
     const height = cards[i].offsetHeight;
 
     if (offset === 0) {
-      return { y: (activeTop(active) - FIRST_TOP) * px, scale: 1, clipBottom: 0, clipRound: corner(1), autoAlpha: 1, zIndex: 4 };
+      return { y: (activeTop(active) - FIRST_TOP) * px, scale: 1, clipBottom: 0, clipRound: corner(1), autoAlpha: 1, "--shade": 0, zIndex: 4 };
     }
     // Cards that moved up stay in front, so the outgoing card slides away over
     // the incoming one instead of the incoming card popping in front of it.
@@ -164,6 +164,7 @@ function setup(section) {
         clipBottom: 0,
         clipRound: corner(1),
         autoAlpha: offset === -1 ? 1 : 0,
+        "--shade": 0,
         zIndex: 5,
       };
     }
@@ -177,13 +178,15 @@ function setup(section) {
       clipBottom: height - deck.clip * t,
       clipRound: corner(deck.scale),
       autoAlpha: offset <= DECK.length ? 1 : 0,
+      // Darker the further back (user, 8 Dec 2026), as Selected Work's pile.
+      "--shade": deck.shade,
       zIndex: offset <= DECK.length ? 3 - offset : 0,
     };
   };
 
   // Function values are re-read on resize (invalidateOnRefresh).
   const stateVars = (i, active) =>
-    Object.fromEntries(["y", "scale", "autoAlpha"].map((key) => [key, () => cardState(i, active)[key]]));
+    Object.fromEntries(["y", "scale", "autoAlpha", "--shade"].map((key) => [key, () => cardState(i, active)[key]]));
   const clips = cards.map((card) => ({ card, bottom: 0, round: 0 }));
   const drawClips = () =>
     clips.forEach(({ card, bottom, round }) => {

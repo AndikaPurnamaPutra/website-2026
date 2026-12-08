@@ -197,6 +197,52 @@
   clip-path: polygon(0 0, 50% calc(58.62% - 3px), 100% 0, 100% 100%, 0 100%);
 }
 
+// A hint where the card goes (user, 8 Dec 2026): a soft white glow behind
+// the envelope, in its shape, only while the card is carried; brighter with
+// the card over it, gone as the card goes in. Two shapes cast it: the body
+// (::before) and the open flap (::after: a square turned and flattened, its
+// top half the flap's triangle, the rest behind the body). A shadow, not a
+// blurred shape: clipped to the triangle, a blur would be cut off.
+.brief__stage::before,
+.brief__stage::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  box-shadow:
+    0 0 #{u(60)} 0 rgba(255, 255, 255, 0.22),
+    0 0 #{u(140)} #{u(10)} rgba(255, 255, 255, 0.1);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.brief__stage::before {
+  top: u(170);
+  left: 0;
+  width: 100%;
+  height: u(290);
+  border-radius: 0 0 u(8) u(8);
+}
+
+// 460 wide and 340 high once turned: sqrt(2) × 325.27 = 460; 170 / 230.
+.brief__stage::after {
+  top: u(170);
+  left: 50%;
+  width: u(325.27);
+  height: u(325.27);
+  transform: translate(-50%, -50%) scaleY(0.7391) rotate(45deg);
+}
+
+.brief__stage:has(.is-dragging)::before,
+.brief__stage:has(.is-dragging)::after {
+  opacity: 0.7;
+}
+
+.brief__stage.is-over::before,
+.brief__stage.is-over::after {
+  opacity: 1;
+}
+
 // The card carried over the envelope: it lightens, ready to take it.
 .brief__stage.is-over {
   .envelope__back {
