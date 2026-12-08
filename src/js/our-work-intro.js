@@ -57,8 +57,14 @@ export function initOurWorkIntro() {
     let onTop = 0;
     cards.forEach((card, i) => {
       if (arrived[i] >= 0.5) onTop = i;
-      if (reduced) return;
       const over = arrived.slice(i + 1).reduce((sum, value) => sum + value, 0);
+      // Its picture and words fade out over the second half of the next
+      // card's rise, gone once it is covered: only its plain edge shows in
+      // the pile. Stepped back, its padding shrinks below the step, so the
+      // picture's top would otherwise peek out over the next card (the
+      // first card most, 4 steps back).
+      card.style.setProperty("--covered", gsap.utils.clamp(0, 1, (arrived[i + 1] ?? 0) * 2 - 1));
+      if (reduced) return;
       card.style.transform = over > 0 ? `scale(${1 - STEP_BACK * over})` : "";
       card.style.setProperty("--shade", over > 0 ? Math.min(1, over) * SHADE : 0);
     });
@@ -116,6 +122,7 @@ export function initOurWorkIntro() {
     cards.forEach((card) => {
       card.style.removeProperty("transform");
       card.style.removeProperty("--shade");
+      card.style.removeProperty("--covered");
     });
     if (intro) {
       intro.trigger.kill();

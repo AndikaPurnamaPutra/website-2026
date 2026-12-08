@@ -149,6 +149,9 @@
   gap: fluid(40);
   height: 100%;
   padding: fluid(16);
+  // Gone once the next card covers this one (src/js/our-work-intro.js), so
+  // nothing of it peeks out of the pile.
+  opacity: calc(1 - var(--covered, 0));
 }
 
 // Figma: 340 wide, 540 high (of the card's 660), the count at the top, the
