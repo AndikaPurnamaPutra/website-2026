@@ -1,11 +1,12 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { designPx } from "./design-px.js";
+import { createTextInk } from "./text-ink.js";
 
 // Motto (Figma 2478:645 → 762, 2478:889 → 1174; user, 7 Dec 2026): held on
 // the screen by the scroll, in screens of scrolling:
 //   motto 1 with its things scattered (they can be thrown) → the scroll
-//   tidies them into rows, the motto moves up, its accent turns gradient
+//   tidies them into rows, the motto moves up, its accent inks to black
 //   → a rest → motto 1 leaves upward, motto 2 comes in, its polaroids slide
 //   in from the sides → scattered (thrown) → tidied → a rest → the page
 //   scrolls on to the footer.
@@ -62,7 +63,10 @@ export function initMottoScroll() {
   const scenes = [...section.querySelectorAll("[data-motto-scene]")].map((el) => ({
     el,
     text: el.querySelector("[data-motto-text]"),
-    accents: [...el.querySelectorAll("[data-motto-accent]")],
+    // Grey while scattered; inks to black, letter by letter, once the things
+    // are half tidied, and goes back to grey if they are scattered again
+    // (user, 8 Dec 2026; was Figma's gradient): src/js/text-ink.js.
+    accents: [...el.querySelectorAll("[data-motto-accent]")].map(createTextInk),
     loose: false,
     textShift: 0,
     things: [...el.querySelectorAll("[data-motto-thing]")].map((thing) => ({
@@ -170,7 +174,9 @@ export function initMottoScroll() {
       const textIn = clamp01((enter - 0.35) / 0.65);
       scene.text.style.opacity = String(textIn);
       scene.text.style.transform = `translate3d(0, ${(scene.textShift * (1 - tidy) + 40 * designPx() * (1 - textIn)).toFixed(2)}px, 0)`;
-      scene.accents.forEach((accent) => (accent.style.color = `rgba(16, 16, 16, ${(1 - tidy).toFixed(3)})`));
+      scene.accents.forEach((accent) => {
+        if (tidy > 0.5 !== accent.shown) tidy > 0.5 ? accent.reveal() : accent.hide();
+      });
       scene.things.forEach((thing) => {
         // Coming in from outside the screen, along the line from the centre
         // to its place, turning as it comes.
@@ -335,6 +341,9 @@ export function initMottoScroll() {
     }
   };
 
+  const briefAccent = brief?.querySelector(".brief__accent");
+  const briefInk = briefAccent && createTextInk(briefAccent);
+
   let pin;
   const ctx = gsap.context(() => {
     // Held in the middle of the screen a while once in full, so it can
@@ -350,6 +359,19 @@ export function initMottoScroll() {
         pin: true,
         invalidateOnRefresh: true,
       });
+      // "Drop it in." inks from grey to white, letter by letter, as Brief
+      // is held; grey again if scrolled back up above it (user, 8 Dec 2026;
+      // was a brand gradient): src/js/text-ink.js.
+      if (briefInk)
+        ScrollTrigger.create({
+          trigger: brief,
+          start: () => (brief.offsetHeight > window.innerHeight ? "bottom bottom" : "center center"),
+          invalidateOnRefresh: true,
+          onEnter: briefInk.reveal,
+          onLeaveBack: briefInk.hide,
+          // Opened or reloaded further down: inked at once.
+          onRefresh: (self) => briefInk.place(self.progress > 0),
+        });
     }
     pin = ScrollTrigger.create({
       id: "motto", // the footer's hand-over (src/js/page-theme.js)
@@ -454,10 +476,11 @@ export function initMottoScroll() {
       scene.el.removeAttribute("style");
       scene.el.classList.remove("is-loose");
       scene.text.removeAttribute("style");
-      scene.accents.forEach((accent) => accent.removeAttribute("style"));
+      scene.accents.forEach((accent) => accent.revert());
     });
     hint?.classList.remove("is-tidy");
     ctx.revert();
+    briefInk?.revert();
     section.classList.remove("is-enhanced");
     wrapper?.classList.remove("is-toned", "has-cut");
     wrapper?.style.removeProperty("background-color");

@@ -4,8 +4,8 @@
 // (polaroids of our work, a sticky note, a ruler, a folder). Anything can be
 // grabbed and thrown: it slides, bounces off the screen's edges and turns a
 // little with the throw (src/js/motto-scroll.js). The scroll tidies them into
-// rows under the motto, which moves up while its accent turns into the
-// gradient; scrolling on, motto 2 comes in with its own polaroids and is
+// rows under the motto, which moves up while its accent inks from grey to
+// black; scrolling on, motto 2 comes in with its own polaroids and is
 // tidied the same way. The page turns from Brief's dark to this light with the
 // scroll.
 // Without JS (or with reduced motion) both mottos show tidied, one under the
@@ -21,7 +21,7 @@ const ticks = Array.from({ length: 10 }, (_, i) => i + 1);
       <div class={`motto__scene motto__scene--${index + 1}`} data-motto-scene>
         <div class="motto__text" data-motto-text>
           <p class="motto__eyebrow">( Our Motto’s )</p>
-          <p class="motto__line" style={`--motto-gradient: linear-gradient(${motto.gradient});`}>{motto.segments.map((segment) => (segment.accent ? <span class="motto__accent" data-motto-accent>{segment.text}</span> : segment.text))}</p>
+          <p class="motto__line">{motto.segments.map((segment) => (segment.accent ? <span class="motto__accent" data-motto-accent>{segment.text}</span> : segment.text))}</p>
         </div>
         <div class="motto__set">
           {motto.things.map((thing) => (

@@ -1,5 +1,6 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { createTextInk } from "./text-ink.js";
 
 // Milestones (Figma 2478:1415; user, 7 Dec 2026): the receipt comes out of
 // the printer with the scroll, its torn end first (Figma 2478:1540 → 1665 →
@@ -11,7 +12,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 // - Reduced motion: it hangs out whole, as without JS.
 // While it moves the printer's light blinks, as a printer at work, and each
 // line comes out faint and darkens over its first few pixels out of the slot,
-// as thermal print (user, 7 Dec 2026).
+// as thermal print (user, 7 Dec 2026). The total ("Wonders") comes out grey
+// and, once its line is printed, inks to black letter by letter; grey again
+// if it goes back in (user, 8 Dec 2026; was a brand gradient):
+// src/js/text-ink.js.
 // The date is today's in Yogyakarta (the page shows the build's until then).
 const HOLD = 1.3; // scrolling while held, in receipt lengths
 const INK = 28; // px out of the slot over which a line darkens
@@ -37,11 +41,17 @@ export function initMilestoneReceipt() {
   const parts = [
     ...receipt.querySelectorAll(".receipt__head > *, .receipt__rule, .receipt__line, .receipt__thanks > *, .receipt__barcode"),
   ];
+  const total = receipt.querySelector(".receipt__line--total dd");
+  let totalInk = null;
   const ink = () => {
     const slot = exit.getBoundingClientRect().top;
     for (const part of parts) {
       const out = Math.min(Math.max((part.getBoundingClientRect().bottom - slot) / INK, 0), 1);
       part.style.opacity = FAINT + (1 - FAINT) * out;
+    }
+    if (totalInk) {
+      const printed = total.getBoundingClientRect().bottom - slot >= INK;
+      if (printed !== totalInk.shown) printed ? totalInk.reveal() : totalInk.hide();
     }
   };
   let idle = 0;
@@ -59,6 +69,7 @@ export function initMilestoneReceipt() {
     },
     ({ conditions }) => {
       if (!conditions.motion) return;
+      totalInk = total && createTextInk(total);
       const range = conditions.held
         ? { trigger: inner, start: "top top", end: () => `+=${receipt.offsetHeight * HOLD}`, pin: true }
         : { trigger: exit, start: "top 85%", end: "bottom 75%" };
@@ -75,7 +86,11 @@ export function initMilestoneReceipt() {
       // Up past its own length by its shadow too, so none of it shows under
       // the printer before the receipt starts.
       gsap.fromTo(receipt, { yPercent: -100, y: -24 }, { yPercent: 0, y: 0, ease: "none", scrollTrigger });
-      return () => parts.forEach((part) => part.style.removeProperty("opacity"));
+      return () => {
+        parts.forEach((part) => part.style.removeProperty("opacity"));
+        totalInk?.revert();
+        totalInk = null;
+      };
     },
   );
 

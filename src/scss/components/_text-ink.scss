@@ -1,0 +1,7 @@
+// Text that inks in with the scroll (src/js/text-ink.js): each letter a share
+// of the text's own colour (--ink: the grey 0.2 → 1), so it works on light
+// and dark (Brief: grey to white). In `color`, currentColor is the colour
+// the letter inherits.
+.text-ink__char {
+  color: color-mix(in srgb, currentColor calc(var(--ink, 1) * 100%), transparent);
+}

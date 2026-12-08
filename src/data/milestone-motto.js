@@ -13,7 +13,7 @@ export const receipt = {
 };
 
 // Each motto with the things lying around it (src/components/home/Motto.astro,
-// src/js/motto-scroll.js). The accent turns into the gradient once tidied.
+// src/js/motto-scroll.js). The accent inks from grey to black as it is tidied.
 // scatter: where each thing lies before it is tidied, its centre in % of the
 // screen and its turn in degrees: wide from Figma (1440 × 900), tall for
 // phones and tablets held upright (no Figma). scale: its size when scattered
@@ -23,7 +23,6 @@ export const receipt = {
 // The rows of the tidy layout are set in _motto.scss (order, breaks).
 export const mottos = [
   {
-    gradient: "185.8deg, #0b1550 18.901%, #496af8 52.394%, #81c4fb 80.933%",
     segments: [{ text: "Trendsetting Design", accent: true }, { text: ", Grounded in Logic." }],
     things: [
       { kind: "polaroid", key: "wellmo", image: "wellmo", caption: "WELLMO", tape: { left: 72, top: -13, cut: "a" }, scatter: { wide: [22.87, 21.97, 10.89], tall: [30, 15, 10.89] } },
@@ -34,8 +33,7 @@ export const mottos = [
     ],
   },
   {
-    gradient: "191.48deg, #0b1550 18.901%, #496af8 52.394%, #81c4fb 80.933%",
-    segments: [{ text: "Design to advocates and investors into " }, { text: "believers", accent: true }, { text: "." }],
+    segments: [{ text: "Design to advocates and investors into " }, { text: "believers.", accent: true }],
     things: [
       { kind: "polaroid", key: "kidoo", image: "kidoo", caption: "Kidoo - Character Design", tape: { left: 71.53, top: -13.3, cut: "a" }, scatter: { wide: [17.24, 22.69, 14.77], tall: [30, 15, 14.77] } },
       { kind: "polaroid", key: "nexadash-phone", image: "nexadash-phone", caption: "NexaDash Sales Analytics & Revenue", tape: { left: 68.45, top: -9.73, cut: "flat" }, scatter: { wide: [18.83, 75.07, 13.78], tall: [28, 80, 13.78] } },

@@ -246,10 +246,6 @@
 
 .receipt__line--total dd {
   font-weight: 800;
-  color: transparent;
-  background: linear-gradient(196deg, var(--gradient-brand-stops));
-  -webkit-background-clip: text;
-  background-clip: text;
 }
 
 .receipt__thanks {

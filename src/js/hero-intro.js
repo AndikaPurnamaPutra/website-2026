@@ -8,7 +8,7 @@ import { movedWithinSite } from "./page-transition.js";
 // description lines, the date, the time zone, then the social links. Starts
 // on "preloader:reveal" (src/js/preloader.js), as the black layer lifts off
 // the page, so each part rises as it is uncovered; sends
-// "hero:introduced" once the headline is up, for its gradient wave. The masks
+// "hero:introduced" once the headline is up, for its accent's ink. The masks
 // clip only while the text rises. Only on a page load with the preloader.
 const DELAY = 0.5; // s after the curtain starts up (0.6 before the curtain was made quicker), as it uncovers the headline
 const TRANSITION_DELAY = 0.1; // s after a page transition starts showing the page

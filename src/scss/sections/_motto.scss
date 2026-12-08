@@ -178,16 +178,8 @@
   letter-spacing: -0.04em;
 }
 
-// The gradient (Figma, tidied). Scattered it is ink: the script fades the ink
-// off it (color), the gradient underneath shows.
-.motto__accent {
-  background-image: var(--motto-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  color: transparent;
-}
+// Grey while scattered, inking to the motto's black as the things are
+// tidied (user, 8 Dec 2026; was Figma's gradient): src/js/motto-scroll.js.
 
 // Things in rows, 24 apart (the ruler and the folder 32): wellmo, beyond, the
 // note | the ruler, the folder (breaks: .motto__break).
