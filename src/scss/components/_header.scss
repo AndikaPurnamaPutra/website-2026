@@ -309,6 +309,7 @@ main {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  flex-shrink: 0;
   align-self: stretch;
   width: fs(203);
   margin-right: fluid(125);
@@ -352,6 +353,7 @@ main {
   font-weight: 500;
   font-size: fs-text(14);
   line-height: normal;
+  white-space: nowrap;
 }
 
 .work-menu__count {
@@ -362,20 +364,25 @@ main {
   border-radius: 4px;
 }
 
+// When the room runs out (tablets, a larger browser font) the cards get
+// smaller rather than leave the panel.
 .work-menu__featured {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 // The sets lie on top of one another; the active one shows.
 .work-menu__sets {
   display: grid;
+  min-width: 0;
 }
 
 .work-menu__set {
   display: flex;
   gap: fluid(16);
+  min-width: 0;
   grid-area: 1 / 1;
   visibility: hidden;
   opacity: 0;
@@ -390,8 +397,9 @@ main {
 
 .work-menu__card {
   position: relative;
-  width: fluid(210);
-  height: fluid(160);
+  flex: 0 1 fluid(210);
+  min-width: 0;
+  aspect-ratio: 210 / 160;
   overflow: hidden;
   background: #e8e8e8;
   border-radius: 4px;
@@ -470,6 +478,52 @@ main {
 
 .mobile-menu {
   display: none;
+}
+
+// Work menu on tablets (user, 9 Dec 2026: at 768 the cards ran out of the
+// panel): no "Digital Expertise" column; the cards share what is left.
+@include tablet {
+  .work-menu__brand {
+    display: none;
+  }
+
+  .work-menu__links {
+    margin-right: fs(24);
+  }
+
+  .work-menu__featured,
+  .work-menu__sets {
+    flex: 1;
+  }
+
+  .work-menu__set {
+    justify-content: flex-end;
+  }
+
+  // As wide as the room allows, no wider than on laptops.
+  .work-menu__card {
+    flex: 1 1 0;
+    max-width: 210px;
+  }
+}
+
+// Tablets: the bar is narrow; with Figma's 35.5 at the sides the button
+// (171 at 768) ran into "Contact" (user, 9 Dec 2026). Still from padding.
+@include tablet {
+  .site-header__cta.button {
+    padding-inline: 1.25rem;
+  }
+
+  // With a larger browser font the links' gaps give way (at most 40, as
+  // now), so logo, links and button keep 1rem between them: 29.5rem is the
+  // logo, the links' words, the button and those two gaps.
+  .site-header__inner {
+    column-gap: 1rem;
+  }
+
+  .site-nav {
+    gap: clamp(0.75rem, (100vw - 2 * var(--page-gutter) - 29.5rem) / 4, 40px);
+  }
 }
 
 // Phones turned sideways: a smaller button, so the bar stays 72px high
