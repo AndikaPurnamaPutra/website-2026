@@ -42,8 +42,9 @@
   aspect-ratio: 1360 / 560;
   margin-top: fluid(55);
   overflow: hidden;
-  // Figma rounds only the left corners (4px).
-  border-radius: radius(4) 0 0 radius(4);
+  // Rounded 16 all round (Figma 2545:1207, 9 Dec 2026; was the left
+  // corners only, 4).
+  border-radius: radius(16);
 
   img {
     display: block;
@@ -64,19 +65,23 @@
   flex-direction: column;
   gap: fs(20);
   max-width: fs(1015);
+  font-family: var(--font-geist);
   font-weight: 500;
   letter-spacing: -0.02em;
   color: var(--color-text-secondary);
 }
 
+// Geist Medium 20 in ink, then 16 in grey (Figma 2545:1210 / 1211;
+// comments, 9 Dec 2026; were Inter 18 and 14, both grey).
 .about-intro__lead {
-  font-size: fs-text(18);
-  line-height: calc(29 / 18);
+  font-size: fs-text(20);
+  line-height: 1.6;
+  color: var(--color-ink);
 }
 
 .about-intro__note {
-  font-size: fs-text(14);
-  line-height: calc(22 / 14);
+  font-size: fs-text(16);
+  line-height: 1.6;
 }
 
 // Same as Contact: button, then "Free 15min call" 16px to its right.
@@ -86,11 +91,8 @@
   gap: fs(16);
 }
 
-.about-intro__cta .button {
-  border-radius: radius(4);
-}
-
 .about-intro__cta-caption {
+  font-family: var(--font-geist); // Figma 2545:4973
   font-weight: 500;
   font-size: fs-text(14);
   line-height: calc(24 / 14);
@@ -122,8 +124,11 @@
 .principles__text {
   display: flex;
   flex-direction: column;
-  gap: fs(124);
-  width: fs(600);
+  // Figma 2545:1218 (9 Dec 2026): 618 wide (was 600), 344 high with the
+  // intro at the top and the principle at the bottom: 106 between them
+  // with the larger type (was 124).
+  gap: fs(106);
+  width: fs(618);
   padding-top: fluid(38);
 }
 
@@ -166,7 +171,7 @@
 .principles__item {
   display: flex;
   flex-direction: column;
-  gap: fs(20);
+  gap: fs(16); // Figma 2545:4976 (was 20)
   grid-area: 1 / 1;
   visibility: hidden;
 
@@ -175,14 +180,18 @@
   }
 }
 
+// Geist Medium 20 and 16 (Figma 2545:1228 / 1229; comment, 9 Dec 2026;
+// were Inter 18 and 14). The numbers stay Inter 18.
 .principles__title {
-  font-size: fs-text(18);
-  line-height: calc(29 / 18);
+  font-family: var(--font-geist);
+  font-size: fs-text(20);
+  line-height: 1.6;
 }
 
 .principles__description {
-  font-size: fs-text(14);
-  line-height: calc(22 / 14);
+  font-family: var(--font-geist);
+  font-size: fs-text(16);
+  line-height: 1.6;
 }
 
 // Clips the illustration that settles from a little larger as it is revealed.
@@ -3862,6 +3871,7 @@
   margin: 0;
   // The picture moves inside it (src/js/about-gallery.js).
   overflow: hidden;
+  border-radius: radius(16); // Figma 2545:1408; comment, 9 Dec 2026 (was square)
 
   > img {
     display: block;
@@ -3894,10 +3904,12 @@
   letter-spacing: -0.02em;
 }
 
+// Geist Medium 20 (Figma 2545:1418; comment, 9 Dec 2026; was Inter 18).
 .about-team__lead {
   max-width: fs(900);
-  font-size: fs-text(18);
-  line-height: calc(29 / 18);
+  font-family: var(--font-geist);
+  font-size: fs-text(20);
+  line-height: 1.6;
   color: var(--color-text-secondary);
 }
 
@@ -3914,9 +3926,15 @@
   display: grid;
   grid-template-columns: fs(462) 1fr;
   padding-bottom: fs(16);
-  font-size: fs-text(14);
-  line-height: calc(22 / 14);
+  // 16 (Figma 2545:1420; comments, 9 Dec 2026; was 14): the name in Geist
+  // Medium, the role in Inter Medium.
+  font-size: fs-text(16);
+  line-height: 1.6;
   color: var(--color-ink);
+
+  span:first-child {
+    font-family: var(--font-geist);
+  }
 
   & + & {
     padding-top: fs(15);
@@ -4218,10 +4236,11 @@
   }
 }
 
-// Tablets and phones: the photo rounded all round, 8 (user, 9 Dec 2026:
-// Figma's 4 on the left only read square at this size).
+// Tablets and phones: the large pictures rounded 8 (user, 9 Dec 2026), as
+// on the other pages; Figma's 16 is for the desktop size.
 @include below-laptop {
-  .about-intro__photo {
+  .about-intro__photo,
+  .about-gallery__photo {
     border-radius: 8px;
   }
 }

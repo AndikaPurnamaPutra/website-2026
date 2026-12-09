@@ -60,6 +60,10 @@ $shadow-card: 0 0 fs(20) rgba(0, 0, 0, 0.05);
   position: relative;
   z-index: 1;
   overflow-x: clip;
+  // Its text in Geist (Figma 2545:140, comments of 9 Dec 2026: the body,
+  // the form's titles, its options, the office); the headings, the fields
+  // and the gallery titles name their own.
+  font-family: var(--font-geist);
   background: var(--color-white);
   // Content at 144px in Figma. main reserves 104px at the site's scale,
   // which is more than 104px on wide screens, so the page moves up by the
@@ -107,10 +111,11 @@ $shadow-card: 0 0 fs(20) rgba(0, 0, 0, 0.05);
   gap: fs(20);
 }
 
+// Figma 2545:187: Geist Medium 16 (was 14).
 .contact__lead {
   font-weight: 500;
-  font-size: fs-text(14);
-  line-height: calc(22 / 14);
+  font-size: fs-text(16);
+  line-height: 1.6;
   color: var(--color-text-secondary);
 }
 
@@ -120,21 +125,6 @@ $shadow-card: 0 0 fs(20) rgba(0, 0, 0, 0.05);
   gap: fs(16);
 }
 
-// As the other "Schedule a call" buttons (menu bar, homepage Story; Figma
-// 2425:559, 4 Dec 2026): 180 × 52, rounded 8, its text medium (user: at the
-// old 165 × 42 it looked small and long beside them).
-.contact__cta .button {
-  display: grid;
-  place-items: center;
-  min-width: fs(180);
-  height: fs(52);
-  padding: 0 fs(20);
-  font-weight: 500;
-  line-height: normal;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  border-radius: radius(8, fs);
-}
 
 .contact__cta-caption {
   font-weight: 500;
@@ -154,7 +144,7 @@ $shadow-card: 0 0 fs(20) rgba(0, 0, 0, 0.05);
   width: fs(210);
   height: fs(122);
   object-fit: cover;
-  border-radius: radius(4);
+  border-radius: radius(8); // Figma 2545:301
 }
 
 .contact__office-info {
@@ -169,8 +159,9 @@ $shadow-card: 0 0 fs(20) rgba(0, 0, 0, 0.05);
   gap: fs(8);
   align-self: flex-start;
   font-weight: 500;
-  font-size: fs-text(14);
-  line-height: calc(22 / 14);
+  // "Office HQ" 16 (Figma 2545:304; comment, 9 Dec 2026; was 14).
+  font-size: fs-text(16);
+  line-height: 1.6;
 }
 
 // Its hover (user): a line is drawn from the left under "Office HQ" (as the
@@ -263,13 +254,13 @@ $office-arrow-out: cubic-bezier(0.55, 0, 1, 0.45);
 
 .contact__address {
   font-size: fs-text(14);
-  line-height: calc(22 / 14);
+  line-height: 1.6;
   opacity: 0.6; // as .text-muted (contrast)
 }
 
 .contact__note {
-  font-size: fs-text(13);
-  line-height: calc(22 / 13);
+  font-size: fs-text(14); // Figma 2545:310 (was 13)
+  line-height: calc(24 / 14);
   color: $color-hint;
 
   // Underlined (Figma). On hover it dims to 60%, text and line, as the
@@ -293,7 +284,7 @@ $office-arrow-out: cubic-bezier(0.55, 0, 1, 0.45);
   width: fs(786);
   padding: fs(32);
   background: var(--color-white);
-  border-radius: radius(8);
+  border-radius: radius(16); // Figma 2545:199; comment, 9 Dec 2026 (was 8)
   box-shadow: $shadow-card;
 }
 
@@ -423,7 +414,7 @@ $office-arrow-out: cubic-bezier(0.55, 0, 1, 0.45);
     letter-spacing: -0.04em;
     white-space: nowrap;
     border: 1px solid $color-line;
-    border-radius: radius(4);
+    border-radius: radius(8); // comment, 9 Dec 2026 (was 4)
     // Chosen, its dark fill rises from the bottom (user: more feel; as the
     // site's pictures open), the text turning light as it passes.
     background: linear-gradient(var(--color-ink), var(--color-ink)) 0 100% / 100% 0% no-repeat;
@@ -655,7 +646,7 @@ $office-arrow-out: cubic-bezier(0.55, 0, 1, 0.45);
   padding: fs(20) fs(24);
   background: var(--color-surface-muted);
   border: 0.5px dashed $color-line;
-  border-radius: radius(4);
+  border-radius: radius(8); // Figma 2545:284 (was 4)
 }
 
 .contact-form__dropzone {
@@ -763,7 +754,7 @@ $office-arrow-out: cubic-bezier(0.55, 0, 1, 0.45);
 
 .contact-form__progress-value {
   flex-shrink: 0;
-  width: fs(37);
+  min-width: fs(37);
   font-weight: 500;
   font-size: fs-text(14);
   line-height: calc(20 / 14);
@@ -820,14 +811,17 @@ $office-arrow-out: cubic-bezier(0.55, 0, 1, 0.45);
   justify-content: center;
   gap: fs(10);
   flex-shrink: 0;
-  width: fs(156);
+  // Figma's 156 at least, wider if its label is (not a fixed width; user,
+  // 9 Dec 2026). Geist Medium 16, rounded 8 (Figma 2545:297; comments,
+  // 9 Dec 2026; was 18 and 4).
+  min-width: fs(156);
   padding: fs(10) fs(20);
   font-weight: 500;
-  font-size: fs-text(18);
+  font-size: fs-text(16);
   line-height: fs(22);
   color: var(--color-ink);
   border: 1px solid var(--color-ink);
-  border-radius: radius(4);
+  border-radius: radius(8);
 
   &::after {
     content: attr(data-label);
@@ -868,8 +862,8 @@ $office-arrow-out: cubic-bezier(0.55, 0, 1, 0.45);
 
 .contact-form__privacy {
   font-weight: 500;
-  font-size: fs-text(13);
-  line-height: calc(22 / 13);
+  font-size: fs-text(14); // Figma 2545:299 (was 13)
+  line-height: calc(24 / 14);
   color: $color-hint; // grey as the hints (was opacity, so the link can go dark)
 
   // Underlined (Figma). The text is grey already, so on hover the link turns
@@ -930,7 +924,7 @@ $office-arrow-out: cubic-bezier(0.55, 0, 1, 0.45);
 .contact-gallery__media {
   display: block;
   overflow: hidden;
-  border-radius: radius(4);
+  border-radius: radius(16); // Figma 2545:193; comment, 9 Dec 2026 (was 4)
 
   img {
     width: calc(var(--w) * #{$site-px});
