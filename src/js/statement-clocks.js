@@ -1,3 +1,5 @@
+import gsap from "gsap";
+
 // The clocks in section 2 (Figma Story 2425:132; user decision, 4 Dec
 // 2026: live): Yogyakarta (us) and the visitor's own city (you), from the
 // browser's time zone, each with what it is likely doing at that hour.
@@ -47,6 +49,7 @@ const youStatus = (hour) => (hour < 7 || hour >= 22 ? "Sleeping" : hour < 18 ? "
 export function initStatementClocks() {
   const card = document.querySelector("[data-clocks]");
   if (!card) return () => {};
+  const motion = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const usCard = card.querySelector("[data-city-card-us]");
   const youCard = card.querySelector("[data-city-card-you]");
   const usClock = card.querySelector("[data-clock-us]");
@@ -55,6 +58,11 @@ export function initStatementClocks() {
   const youCity = card.querySelector("[data-city-you]");
   const youClock = card.querySelector("[data-clock-you]");
   const youStatusEl = card.querySelector("[data-status-you]");
+  // The clocks tick (user, 9 Dec 2026): the colon blinks every second, and
+  // as a minute turns the figures that change rise out and the new ones
+  // rise in. Plain text with reduced motion.
+  const faces = motion ? [usClock, youClock].map(createClockFace) : null;
+  const setTime = (i, el, time) => (faces ? faces[i].set(time) : (el.textContent = time));
 
   let own = EXAMPLE;
   try {
@@ -68,14 +76,14 @@ export function initStatementClocks() {
 
     const us = parts(US, now);
     const working = !us.weekend && us.hour >= WORK_FROM && us.hour < WORK_TO;
-    usClock.textContent = us.time;
+    setTime(0, usClock, us.time);
     usText.textContent = working ? "Working now" : "Away";
     usStatus.toggleAttribute("data-away", !working);
     usCard.toggleAttribute("data-night", isNight(us.hour));
 
     const you = parts(own, now);
     youCity.textContent = city;
-    youClock.textContent = you.time;
+    setTime(1, youClock, you.time);
     youStatusEl.textContent = youStatus(you.hour);
     youCard.toggleAttribute("data-night", isNight(you.hour));
 
@@ -102,5 +110,80 @@ export function initStatementClocks() {
     clearTimeout(timer);
     clearTimeout(giveUp);
     request.abort();
+    faces?.forEach((face) => face.revert());
+  };
+}
+
+// A clock's face: each figure in a window one figure high, the colon
+// between (blinking, _statement.scss); the time read whole from a hidden
+// copy. A figure that changes rises out of its window as the new one rises
+// in after it.
+const TICK = 0.6; // s a figure takes to change
+const TICK_STAGGER = 0.06; // s between figures changing together
+
+function createClockFace(el) {
+  const reading = document.createElement("span");
+  reading.className = "visually-hidden";
+  const face = document.createElement("span");
+  face.className = "clock-face";
+  face.setAttribute("aria-hidden", "true");
+  el.replaceChildren(reading, face);
+
+  let time = "";
+  let shape = "";
+  let cells = [];
+  const figure = (value) => {
+    const span = document.createElement("span");
+    span.className = "clock-face__figure";
+    span.textContent = value;
+    return span;
+  };
+  const build = () => {
+    shape = time.replace(/\d/g, "0");
+    face.replaceChildren();
+    cells = [...time].flatMap((char) => {
+      if (!/\d/.test(char)) {
+        const colon = document.createElement("span");
+        colon.className = "clock-face__colon";
+        colon.textContent = char;
+        face.append(colon);
+        return [];
+      }
+      const cell = document.createElement("span");
+      cell.className = "clock-face__cell";
+      const sizer = document.createElement("span");
+      sizer.className = "clock-face__sizer";
+      sizer.textContent = "0";
+      const shown = figure(char);
+      cell.append(sizer, shown);
+      face.append(cell);
+      return [{ cell, shown, value: char }];
+    });
+  };
+  const change = (cell, value, delay) => {
+    const old = cell.shown;
+    const next = figure(value);
+    cell.cell.append(next);
+    cell.shown = next;
+    cell.value = value;
+    gsap.to(old, { yPercent: -100, duration: TICK, ease: "power3.inOut", delay, onComplete: () => old.remove() });
+    gsap.fromTo(next, { yPercent: 100 }, { yPercent: 0, duration: TICK, ease: "power3.inOut", delay });
+  };
+
+  return {
+    set: (next) => {
+      const first = !time;
+      time = next;
+      reading.textContent = next;
+      if (first || next.replace(/\d/g, "0") !== shape) return build();
+      let n = 0;
+      [...next].filter((char) => /\d/.test(char)).forEach((value, i) => {
+        if (value !== cells[i].value) change(cells[i], value, n++ * TICK_STAGGER);
+      });
+    },
+    revert: () => {
+      cells.forEach(({ cell }) => gsap.killTweensOf(cell.children));
+      el.textContent = time;
+    },
   };
 }

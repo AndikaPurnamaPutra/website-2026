@@ -121,8 +121,15 @@ export function initStatementInk() {
       // Well on the screen, so it is seen as it plays.
       start: "top 80%",
       once: true,
-      onEnter: () => buttonRise.play(),
-      onRefresh: (self) => self.progress > 0 && buttonRise.progress(1),
+      onEnter: () => {
+        buttonRise.play();
+        cardIn(card, "play");
+      },
+      onRefresh: (self) => {
+        if (self.progress <= 0) return;
+        buttonRise.progress(1);
+        cardIn(card, "instant");
+      },
     });
   const flight = card && createFlight(card);
 
@@ -202,10 +209,35 @@ const PLANE = { x: 275.07, y: 107.07 };
 // (its edge at 0.75) to just short of yours (2.39); seconds.
 const FLIGHT = { from: 0.72, to: 2.4, duration: 3.2, fade: 0.45, pause: 0.8 };
 
+// The card coming in (user, 9 Dec 2026): the dotted path draws itself from
+// us to you, the "Standby" pill comes as it is done, and then the plane
+// flies. Quick (user: slow and odd at first, the path drawn behind the
+// plane's own slow flight and the card lifting). "play" as it rises,
+// "instant" when the page is opened further down. Kept on the card as well,
+// for a script set up after it was sent.
+function cardIn(card, how) {
+  if (card.dataset.clocksIn) return;
+  card.dataset.clocksIn = how;
+  card.dispatchEvent(new CustomEvent("clocks:in", { detail: how }));
+}
+
+const DRAW = { at: 0.35, duration: 0.9 }; // s from the card's rise
+const PILL = 0.45; // s the pill takes
+const PILL_ALONE = 0.5; // s from the rise, without a path (phones)
+
 function createFlight(card) {
   const plane = card.querySelector(".statement__plane");
   const arc = card.querySelector(".statement__arc");
   if (!plane || !arc) return null;
+  const pill = card.querySelector(".statement__standby-pill");
+  const drawsArc = () => Boolean(arc.offsetParent);
+
+  let ready = false;
+  let inView = false;
+  const path = { share: 0 };
+  const showArc = () => {
+    arc.style.clipPath = path.share >= 1 ? "" : `inset(-10% ${((1 - path.share) * 100).toFixed(2)}% -10% -10%)`;
+  };
 
   const state = { t: FLIGHT.from };
   const place = () => {
@@ -221,26 +253,54 @@ function createFlight(card) {
     .fromTo(state, { t: FLIGHT.from }, { t: FLIGHT.to, duration: FLIGHT.duration, ease: "power1.inOut", onUpdate: place, immediateRender: false }, 0)
     .fromTo(plane, { autoAlpha: 0 }, { autoAlpha: 1, duration: FLIGHT.fade, ease: "none", immediateRender: false }, 0)
     .to(plane, { autoAlpha: 0, duration: FLIGHT.fade, ease: "none" }, FLIGHT.duration - FLIGHT.fade);
+  const run = () => (ready && inView && drawsArc() ? loop.play() : loop.pause());
 
-  // At its start, hidden, until it first flies (not where Figma rests it,
-  // which it would jump from).
-  if (arc.offsetParent) {
-    gsap.set(plane, { autoAlpha: 0 });
-    place();
-  }
+  // Until the card comes in: the plane hidden at its start, the path not
+  // drawn, the pill away.
+  gsap.set(plane, { autoAlpha: 0 });
+  if (pill) gsap.set(pill, { autoAlpha: 0 });
+  showArc();
+  place();
+
+  let intro;
+  const start = (how) => {
+    const done = () => {
+      ready = true;
+      run();
+    };
+    if (how === "instant") {
+      path.share = 1;
+      showArc();
+      gsap.set(pill, { autoAlpha: 1 });
+      return done();
+    }
+    // Phones (no path, no plane): the pill after the clocks.
+    const drawing = drawsArc() ? DRAW.duration : 0;
+    intro = gsap
+      .timeline({ delay: drawing ? DRAW.at : PILL_ALONE, onComplete: done })
+      .to(path, { share: 1, duration: drawing, ease: "power2.inOut", onUpdate: showArc })
+      .fromTo(pill, { autoAlpha: 0, y: 6, scale: 0.94 }, { autoAlpha: 1, y: 0, scale: 1, duration: PILL, ease: "back.out(1.6)", clearProps: "transform" }, drawing - 0.15);
+  };
+  const onIn = (event) => start(event.detail);
+  if (card.dataset.clocksIn) start(card.dataset.clocksIn);
+  else card.addEventListener("clocks:in", onIn, { once: true });
 
   // Plays while any of the card is on the screen and the arc is shown.
   const watch = new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting && arc.offsetParent) loop.play();
-    else loop.pause();
+    inView = entry.isIntersecting;
+    run();
   });
   watch.observe(card);
 
   return {
     revert: () => {
       watch.disconnect();
+      intro?.kill();
       loop.kill();
-      gsap.set(plane, { clearProps: "transform,opacity,visibility" });
+      card.removeEventListener("clocks:in", onIn);
+      delete card.dataset.clocksIn;
+      arc.style.clipPath = "";
+      gsap.set([plane, pill].filter(Boolean), { clearProps: "transform,opacity,visibility" });
     },
   };
 }

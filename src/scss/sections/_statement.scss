@@ -543,3 +543,59 @@ body.is-dark .statement__cta.button {
     }
   }
 }
+
+// The clocks ticking (src/js/statement-clocks.js; user, 9 Dec 2026): each
+// figure in a window one figure high (a "0" wide, as tabular figures), the
+// new one rising in as the old one rises out; the colon blinking softly
+// every second.
+.clock-face {
+  display: inline-flex;
+  vertical-align: top;
+}
+
+.clock-face__cell,
+.clock-face__colon {
+  display: inline-block;
+  height: 1em;
+}
+
+.clock-face__cell {
+  position: relative;
+  overflow: hidden;
+}
+
+.clock-face__sizer {
+  visibility: hidden;
+}
+
+.clock-face__figure {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+}
+
+.clock-face__colon {
+  animation: clock-blink 1s ease-in-out infinite;
+}
+
+@keyframes clock-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+
+  55%,
+  95% {
+    opacity: 0.25;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clock-face__colon {
+    animation: none;
+  }
+}
