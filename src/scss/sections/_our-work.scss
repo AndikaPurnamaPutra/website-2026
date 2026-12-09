@@ -121,7 +121,7 @@
   margin-bottom: calc((var(--cards) - 1 - var(--card)) * var(--stack-step));
   color: var(--color-ink);
   background: var(--color-white);
-  border-radius: fluid(16);
+  border-radius: radius(16);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   transform-origin: 50% 0;
 
@@ -270,7 +270,7 @@
   flex: 0 1 fluid(904);
   align-self: stretch;
   overflow: hidden;
-  border-radius: fluid(8);
+  border-radius: radius(8);
 }
 
 .our-work__image {
@@ -307,7 +307,7 @@
   font-size: fs-text(18);
   line-height: normal;
   letter-spacing: -0.02em;
-  border-radius: fs(8);
+  border-radius: radius(8, fs);
 
   .button__light,
   .button__ink {
@@ -357,7 +357,7 @@
   }
 
   .our-work__card {
-    border-radius: fluid(12);
+    border-radius: radius(12);
   }
 
   .our-work__link {

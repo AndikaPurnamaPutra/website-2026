@@ -131,7 +131,7 @@ $shadow-card: 0 0 fs(20) rgba(0, 0, 0, 0.05);
   line-height: normal;
   letter-spacing: -0.02em;
   white-space: nowrap;
-  border-radius: fs(8);
+  border-radius: radius(8, fs);
 }
 
 .contact__cta-caption {
@@ -152,7 +152,7 @@ $shadow-card: 0 0 fs(20) rgba(0, 0, 0, 0.05);
   width: fs(210);
   height: fs(122);
   object-fit: cover;
-  border-radius: fluid(4);
+  border-radius: radius(4);
 }
 
 .contact__office-info {
@@ -196,7 +196,7 @@ $shadow-card: 0 0 fs(20) rgba(0, 0, 0, 0.05);
   height: fs(20);
   overflow: hidden;
   background: var(--color-surface-muted);
-  border-radius: fluid(4);
+  border-radius: radius(4);
 
   img {
     width: fs(9.5);
@@ -291,7 +291,7 @@ $office-arrow-out: cubic-bezier(0.55, 0, 1, 0.45);
   width: fs(786);
   padding: fs(32);
   background: var(--color-white);
-  border-radius: fluid(8);
+  border-radius: radius(8);
   box-shadow: $shadow-card;
 }
 
@@ -421,7 +421,7 @@ $office-arrow-out: cubic-bezier(0.55, 0, 1, 0.45);
     letter-spacing: -0.04em;
     white-space: nowrap;
     border: 1px solid $color-line;
-    border-radius: fluid(4);
+    border-radius: radius(4);
     // Chosen, its dark fill rises from the bottom (user: more feel; as the
     // site's pictures open), the text turning light as it passes.
     background: linear-gradient(var(--color-ink), var(--color-ink)) 0 100% / 100% 0% no-repeat;
@@ -493,7 +493,7 @@ $office-arrow-out: cubic-bezier(0.55, 0, 1, 0.45);
   line-height: calc(18 / 12);
   color: var(--color-white);
   background: var(--color-ink);
-  border-radius: fluid(4);
+  border-radius: radius(4);
   opacity: 0;
   visibility: hidden;
   transform: translateX(-50%);
@@ -572,7 +572,7 @@ $office-arrow-out: cubic-bezier(0.55, 0, 1, 0.45);
   z-index: 2;
   padding: fs(16);
   background: var(--color-white);
-  border-radius: fluid(8);
+  border-radius: radius(8);
   box-shadow: $shadow-card;
   // Opens with a short drop and fade, and closes back (user: more feel);
   // shown and hidden with the hidden attribute (src/js/contact-form.js).
@@ -653,7 +653,7 @@ $office-arrow-out: cubic-bezier(0.55, 0, 1, 0.45);
   padding: fs(20) fs(24);
   background: var(--color-surface-muted);
   border: 0.5px dashed $color-line;
-  border-radius: fluid(4);
+  border-radius: radius(4);
 }
 
 .contact-form__dropzone {
@@ -825,7 +825,7 @@ $office-arrow-out: cubic-bezier(0.55, 0, 1, 0.45);
   line-height: fs(22);
   color: var(--color-ink);
   border: 1px solid var(--color-ink);
-  border-radius: fluid(4);
+  border-radius: radius(4);
 
   &::after {
     content: attr(data-label);
@@ -928,7 +928,7 @@ $office-arrow-out: cubic-bezier(0.55, 0, 1, 0.45);
 .contact-gallery__media {
   display: block;
   overflow: hidden;
-  border-radius: fluid(4);
+  border-radius: radius(4);
 
   img {
     width: calc(var(--w) * #{$site-px});
@@ -1110,5 +1110,14 @@ $office-arrow-out: cubic-bezier(0.55, 0, 1, 0.45);
 
   .contact-form__submit-row {
     flex-wrap: wrap;
+  }
+}
+
+// Tablets and phones: the pictures' corners 8 (user, 9 Dec 2026: Figma's 4
+// read square at this size).
+@include below-laptop {
+  .contact__office-image,
+  .contact-gallery__media {
+    border-radius: 8px;
   }
 }

@@ -112,7 +112,7 @@
   color: #101010;
   white-space: nowrap;
   background: var(--color-white);
-  border-radius: fs(8);
+  border-radius: radius(8, fs);
   transition: background-color 0.3s ease;
 
   &:hover,
@@ -301,7 +301,7 @@
   color: #101010;
   white-space: nowrap;
   background: var(--color-white);
-  border-radius: fs(8);
+  border-radius: radius(8, fs);
   opacity: 0;
   visibility: hidden;
   transform: translate(-50%, #{fs(8)});
@@ -343,7 +343,8 @@
   padding: cu(32) cu(24);
   color: #101010;
   background: var(--color-white);
-  border-radius: cu(8);
+  // Never under Figma's 8 (user, 9 Dec 2026).
+  border-radius: max(8px, #{cu(8)});
   box-shadow: cu(12) cu(17) cu(16) rgba(0, 0, 0, 0.2);
   transform: rotate(-12deg);
   cursor: grab;

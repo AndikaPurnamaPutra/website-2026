@@ -24,7 +24,9 @@
       margin-bottom: fluid(24);
       overflow: hidden;
       background: $background;
-      border-radius: var(--radius-sm);
+      // 12, as Selected Work's cards on phones (user, 8–9 Dec 2026: 4 read
+      // as square).
+      border-radius: 12px;
       transform-origin: 50% 0;
 
       // A light edge all round, over the darkening, so each panel behind

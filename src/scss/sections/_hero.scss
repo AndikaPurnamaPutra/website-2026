@@ -242,7 +242,7 @@
   height: 100%;
   max-width: none;
   object-fit: cover;
-  border-radius: fluid(16); // Figma 2425:113; hero-showreel.js uses the same 16
+  border-radius: radius(16); // Figma 2425:113; hero-showreel.js uses the same 16
   transform-origin: 50% 50%;
   will-change: transform, clip-path;
 }

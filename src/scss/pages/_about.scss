@@ -43,7 +43,7 @@
   margin-top: fluid(55);
   overflow: hidden;
   // Figma rounds only the left corners (4px).
-  border-radius: fluid(4) 0 0 fluid(4);
+  border-radius: radius(4) 0 0 radius(4);
 
   img {
     display: block;
@@ -87,7 +87,7 @@
 }
 
 .about-intro__cta .button {
-  border-radius: fluid(4);
+  border-radius: radius(4);
 }
 
 .about-intro__cta-caption {
@@ -4215,5 +4215,13 @@
       font-size: fs-text(12);
       color: var(--color-text-secondary);
     }
+  }
+}
+
+// Tablets and phones: the photo rounded all round, 8 (user, 9 Dec 2026:
+// Figma's 4 on the left only read square at this size).
+@include below-laptop {
+  .about-intro__photo {
+    border-radius: 8px;
   }
 }

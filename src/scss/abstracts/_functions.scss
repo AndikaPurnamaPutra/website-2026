@@ -30,3 +30,15 @@
 @function fs-text($value) {
   @return max(0.75rem, #{fs($value)});
 }
+
+// A corner's radius: scales as fluid() (or fs() with "fs"), never under
+// Figma's own value (user, 9 Dec 2026: on laptops, tablets and phones the
+// scaled corners went under it, 8 to 5.7, and looked square). Not the
+// About page's drawn mock-ups, Motto's things or Brief's envelope and card,
+// which scale as pictures.
+@function radius($value, $by: fluid) {
+  @if $by == fs {
+    @return max(#{$value}px, #{fs($value)});
+  }
+  @return max(#{$value}px, #{fluid($value)});
+}
