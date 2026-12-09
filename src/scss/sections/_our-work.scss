@@ -160,9 +160,15 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: fs(24);
+  // --fit: below 1 where the card is too short for its words
+  // (src/js/our-work-fit.js): the name, the subtitle and the room between
+  // them shrink by it.
+  gap: calc(#{fs(24)} * var(--fit, 1));
   flex-shrink: 0;
   width: fluid(340);
+  // Wider when a word of the name is (1024 with "Beyond Boundaries": its
+  // "Boundaries" ran 33px out; user, 9 Dec 2026).
+  min-width: min-content;
   height: calc(var(--card-h) - #{fluid(120)});
   padding-left: fluid(24);
 }
@@ -182,13 +188,13 @@
 .our-work__body {
   display: flex;
   flex-direction: column;
-  gap: fs(44);
+  gap: calc(#{fs(44)} * var(--fit, 1));
 }
 
 .our-work__name {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: fs-text(64);
+  font-size: calc(#{fs-text(64)} * var(--fit, 1));
   line-height: 1.2;
   letter-spacing: -0.04em;
 }
@@ -197,12 +203,12 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: fs(32);
+  gap: calc(#{fs(32)} * var(--fit, 1));
 }
 
 .our-work__subtitle {
   font-family: var(--font-display);
-  font-size: fs-text(22);
+  font-size: calc(#{fs-text(22)} * max(var(--fit, 1), 0.8));
   line-height: 1.2;
   letter-spacing: -0.04em;
   color: #999;
@@ -211,7 +217,7 @@
 .our-work__about {
   display: flex;
   flex-direction: column;
-  gap: fs(24);
+  gap: calc(#{fs(24)} * var(--fit, 1));
 }
 
 .our-work__text {
@@ -231,8 +237,9 @@
 .our-work__tag {
   display: inline-flex;
   align-items: center;
-  height: fs(27);
-  padding-inline: fs(12);
+  // 27 high by padding around the 14px line, not a fixed height (user,
+  // 9 Dec 2026).
+  padding: fs(5.5) fs(12);
   border: 1px solid var(--color-surface-soft);
   border-radius: var(--radius-pill);
   // Figma 2443:160: 14px (was 12), Geist.
@@ -291,7 +298,8 @@
   }
 }
 
-// "More Work" (Figma 2445:925): 180 × 52 with an arrow, the sweep of the
+// "More Work" (Figma 2445:925): 180 × 48 (as Figma 2545:7; user, 9 Dec
+// 2026; was 180 × 52, text 18) with an arrow, the sweep of the
 // plain button (.button, _cta-button.scss); the arrow in each copy of the
 // text, so it changes colour with it.
 .our-work__button.button {
@@ -299,15 +307,6 @@
   align-items: center;
   justify-content: center;
   gap: fs(10);
-  width: fs(180);
-  height: fs(52);
-  font-family: var(--font-geist);
-  padding: 0 fs(20);
-  font-weight: 500;
-  font-size: fs-text(18);
-  line-height: normal;
-  letter-spacing: -0.02em;
-  border-radius: radius(8, fs);
 
   .button__light,
   .button__ink {

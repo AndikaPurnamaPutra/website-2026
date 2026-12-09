@@ -13,6 +13,7 @@ import { initServicesScroll } from "./services-scroll.js";
 import { initInviewVideos } from "./inview-videos.js";
 import { initWorkCarousels } from "./work-carousel.js";
 import { initOurWorkIntro } from "./our-work-intro.js";
+import { initOurWorkFit } from "./our-work-fit.js";
 import { initWorkCursor } from "./work-cursor.js";
 import { initWorkDrag } from "./work-drag.js";
 import { initWorkTabs } from "./work-tabs.js";
@@ -66,6 +67,7 @@ function initPage(first) {
   cleanups.push(initStatementClocks());
   cleanups.push(initServicesScroll());
   cleanups.push(initWorkCarousels());
+  cleanups.push(initOurWorkFit());
   cleanups.push(initOurWorkIntro());
   cleanups.push(initWorkDrag());
   // Before the tabs: it decides which part of the page shows.
