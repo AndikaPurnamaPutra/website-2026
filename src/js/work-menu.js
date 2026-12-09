@@ -5,7 +5,8 @@ gsap.registerPlugin(SplitText);
 
 // Work mega menu (Figma "Dropdown - Expand" 1596:442; plan:
 // docs/implementation/18-work-mega-menu.md). Opens on hover over "Work", on a
-// click, or from the keyboard (Enter / Space; Esc closes). It drops in softly
+// first tap on touch screens, or from the keyboard (Space; Esc closes); a
+// click on "Work" goes to /work. It drops in softly
 // and its content follows one part after another (not in Figma, approved
 // proposal). The featured cards change set every few seconds while it is
 // open, and on a click on their dots; they hold while the pointer is over
@@ -219,12 +220,23 @@ export function initWorkMenu() {
   on(item, "pointerleave", (event) => {
     if (event.pointerType === "mouse") closeSoon();
   });
-  // The link is left out of the page transitions (data-barba-prevent): they
-  // went to /work on any click, so on touch screens (iPads at 1024) the
-  // panel never opened. Without scripts it still leads to /work.
+  // "Work" leads to /work (user, 9 Dec 2026): with a mouse (the panel opens
+  // on hover) and from the keyboard (Enter; Space opens the panel). A touch
+  // has no hover: the first tap opens the panel, the next goes to /work. The
+  // page transitions take a click from the document, so the tap that opens
+  // stops there.
+  let pointer = "";
+  on(trigger, "pointerdown", (event) => {
+    pointer = event.pointerType;
+  });
   on(trigger, "click", (event) => {
-    event.preventDefault();
-    setOpen(!open);
+    const touch = pointer === "touch" || pointer === "pen";
+    pointer = "";
+    if (touch && !open) {
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(true);
+    }
   });
   on(trigger, "keydown", (event) => {
     if (event.key === " ") {
