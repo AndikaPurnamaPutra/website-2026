@@ -75,9 +75,11 @@ $shadow-card: 0 0 fs(20) rgba(0, 0, 0, 0.05);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  // The column and the form no further apart than split-width() on wide
-  // screens (at this page's own type scale: Figma's 1360), centred.
-  max-width: calc(#{split-width()} + 2 * 40 * #{$site-px});
+  // Wider than Figma's 1360 on wide screens, by half of what the screen
+  // gains over 1440 (user, 9 Dec 2026: held to 1360 it read too narrow
+  // under the full-width menu bar; full width set the column and the form
+  // far apart), centred.
+  max-width: calc(1360px + max(0px, (100vw - 1440px) / 2) + 2 * 40 * #{$site-px});
   padding-inline: calc(40 * #{$site-px});
 }
 
