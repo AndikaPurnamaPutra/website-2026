@@ -437,8 +437,22 @@
   }
 }
 
+// Laptop screens too short for a card's words under the stuck head (user,
+// 9 Dec 2026; src/js/our-work-fit.js: is-compact): the head scrolls on and
+// the pile keeps its scroll, its cards taller (--bar 0).
+.our-work__stage.is-compact {
+  .our-work__header {
+    position: static;
+    margin-bottom: 0;
+  }
+
+  .our-work__cards {
+    margin-top: fluid(48);
+  }
+}
+
 // Short screens (height < 500), and laptop screens too short for a card's
-// words even at their smallest (src/js/our-work-fit.js: is-unpiled; user,
+// words even without the head over the pile (src/js/our-work-fit.js: is-unpiled; user,
 // 9 Dec 2026: at 1440 × 600 a card was 291 high and cut its words): no room
 // for a pile; the cards follow each other, as tall as their words.
 @mixin unpiled {

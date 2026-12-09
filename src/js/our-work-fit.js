@@ -26,13 +26,15 @@ export function initOurWorkFit() {
   // One value for all the cards, the one the fullest card needs, so the
   // names in the pile stay one size.
   const set = (value) => infos.forEach((info) => info.style.setProperty("--fit", value.toFixed(2)));
-  // Even at MIN_FIT too short (1440 × 600: a card 291 high): no pile, the
-  // cards follow each other as tall as their words (is-unpiled,
-  // _our-work.scss), as on screens under 500 high.
+  // Still too short at MIN_FIT (1440 × 600: a card 291 high; user, 9 Dec
+  // 2026: keep the pile's scroll): the head no longer sticks over the pile
+  // (is-compact, _our-work.scss), so a card takes nearly the whole screen,
+  // and the words are fitted again. Only if even that is too short are the
+  // cards unpiled (is-unpiled), as under 500 high.
   const stage = infos[0].closest(".our-work__stage");
   const head = stage?.querySelector(".our-work__header");
   // The head's bottom when it sticks, which the cards' height hangs on (as
-  // src/js/our-work-intro.js), set again as the pile comes or goes.
+  // src/js/our-work-intro.js), set again as the layout changes.
   const setBar = () => {
     if (!head) return;
     const style = getComputedStyle(head);
@@ -40,21 +42,29 @@ export function initOurWorkFit() {
     stage.style.setProperty("--bar", `${bar}px`);
   };
   const overflows = () => infos.some((info) => needed(info) > info.clientHeight + 0.5);
-  const fit = () => {
-    stage?.classList.remove("is-unpiled");
-    setBar();
-    infos.forEach((info) => info.style.removeProperty("--fit"));
-    if (!piled.matches) return;
+  const shrink = () => {
     let value = 1;
+    set(value);
     while (overflows() && value > MIN_FIT) {
       value = Math.max(MIN_FIT, value - STEP);
       set(value);
     }
-    if (overflows()) {
-      infos.forEach((info) => info.style.removeProperty("--fit"));
-      stage?.classList.add("is-unpiled");
-      setBar();
-    }
+    return !overflows();
+  };
+  const layout = (name) => {
+    stage?.classList.remove("is-compact", "is-unpiled");
+    if (name) stage?.classList.add(name);
+    setBar();
+  };
+  const fit = () => {
+    layout();
+    infos.forEach((info) => info.style.removeProperty("--fit"));
+    if (!piled.matches) return;
+    if (shrink()) return;
+    layout("is-compact");
+    if (shrink()) return;
+    infos.forEach((info) => info.style.removeProperty("--fit"));
+    layout("is-unpiled");
   };
 
   let frame = 0;
@@ -73,6 +83,6 @@ export function initOurWorkFit() {
     window.removeEventListener("resize", schedule);
     piled.removeEventListener("change", schedule);
     infos.forEach((info) => info.style.removeProperty("--fit"));
-    stage?.classList.remove("is-unpiled");
+    stage?.classList.remove("is-compact", "is-unpiled");
   };
 }
