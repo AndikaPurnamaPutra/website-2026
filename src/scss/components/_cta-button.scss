@@ -19,15 +19,30 @@ $button-sweep: 0.5s cubic-bezier(0.33, 1, 0.68, 1);
   transition: border-color 0.3s ease-out;
 }
 
-// .button is the same dark label used on its own ("More Work", Figma 1523:3389).
-.cta__label,
-.button {
+.cta__label {
   padding: fs(10) fs(20);
   // Figma text box is 22px ("normal" renders ~1px shorter in browsers).
   line-height: fs(22);
   color: var(--color-white);
   background: var(--color-ink);
   border-radius: var(--radius-sm);
+}
+
+// Every button's size (Figma 2545:7, 9 Dec 2026): Geist Medium 16, 180 × 48
+// for "Schedule a call". Sized by its padding around the text, not a fixed
+// width or height (user, 9 Dec 2026), so a longer label, a bigger browser
+// font size or a narrow screen never cuts its text: 13.5 above and below
+// the 21px line make 48, 35.5 at the sides make "Schedule a call" 180.
+.button {
+  padding: fs(13.5) fs(35.5);
+  font-family: var(--font-geist);
+  font-weight: 500;
+  font-size: fs-text(16);
+  line-height: calc(21 / 16);
+  letter-spacing: -0.02em;
+  text-align: center;
+  white-space: nowrap;
+  border-radius: radius(8, fs);
 }
 
 // On its own ("More Work", "Send email"): on hover it turns into an outline
@@ -100,12 +115,14 @@ $button-sweep: 0.5s cubic-bezier(0.33, 1, 0.68, 1);
 // Small variant: "Send email" in the footer (Figma 1574:1234, Inter Medium
 // 12px, text box 15px, button 101 × 35).
 .button--small {
+  padding: fs(10) fs(20);
   font-family: var(--font-body);
   font-weight: 500;
   font-size: fs-text(12);
   line-height: calc(15 / 12);
   letter-spacing: -0.02em;
   border: 0;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 

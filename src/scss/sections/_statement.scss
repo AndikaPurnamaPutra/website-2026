@@ -301,7 +301,9 @@ body.is-dark .statement__arc {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: fs(153);
+  // Figma's 153, wider if the text needs it (user, 9 Dec 2026).
+  width: max-content;
+  min-width: fs(153);
   margin-left: fs(3.5);
   transform: translateX(-50%);
 }
@@ -338,25 +340,11 @@ body.is-dark .statement__arc {
   line-height: 1.7;
 }
 
-// "Schedule a call" (Figma 2425:559): 180 × 52, as the menu bar's button,
-// with the "More Work" button's sweep on hover (.button, _cta-button.scss;
-// user, 4 Dec 2026).
+// "Schedule a call" (Figma 2545:7): the site's button, its size and the
+// "More Work" sweep on hover (.button, _cta-button.scss; user, 4 Dec 2026).
 .statement__cta.button {
   --button-fill: var(--color-ink);
   --button-on-fill: var(--color-white);
-
-  display: grid;
-  place-items: center;
-  width: fs(180);
-  height: fs(52);
-  padding: 0 fs(20);
-  font-family: var(--font-geist);
-  font-weight: 500;
-  font-size: fs-text(18);
-  line-height: normal;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  border-radius: radius(8, fs);
 }
 
 // The button turns over with the page theme (dark on light, light on dark)

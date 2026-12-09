@@ -69,7 +69,7 @@ const SIZES = { caseStudy: "(max-width: 743px) 90vw, (max-width: 1023px) 45vw, 3
             ))}
           </div>
           <div class="work-results__more" data-results-more={kind} hidden>
-            <button class="button text-18" type="button"><ButtonText text="Load more" /></button>
+            <button class="button" type="button"><ButtonText text="Load more" /></button>
             <p class="work-results__more-count" data-more-count></p>
           </div>
         </div>
@@ -93,7 +93,7 @@ const SIZES = { caseStudy: "(max-width: 743px) 90vw, (max-width: 1023px) 45vw, 3
           </li>
           {ordered[n + 1]?.project.kind !== project.kind && (
             <li class="work-list__more work-results__more" data-results-more={project.kind} hidden>
-              <button class="button text-18" type="button"><ButtonText text="Load more" /></button>
+              <button class="button" type="button"><ButtonText text="Load more" /></button>
               <p class="work-results__more-count" data-more-count></p>
             </li>
           )}
@@ -105,7 +105,7 @@ const SIZES = { caseStudy: "(max-width: 743px) 90vw, (max-width: 1023px) 45vw, 3
   <div class="container work-results__empty" data-results-empty hidden>
     <h2 class="work-results__empty-title">Nothing like “<span data-results-query></span>” yet.</h2>
     <p class="work-results__empty-text">{empty.text}</p>
-    <a class="button text-18" href={empty.href}><ButtonText text={empty.button} /></a>
+    <a class="button" href={empty.href}><ButtonText text={empty.button} /></a>
   </div>
   <script type="application/json" data-search-index set:html={JSON.stringify(index).replace(/</g, "\\u003c")}></script>
 </div>

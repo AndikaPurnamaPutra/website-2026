@@ -161,7 +161,9 @@
   flex-direction: column;
   gap: fs(32);
   flex: 0 0 fluid(400);
-  height: fluid(250);
+  // Figma's 250 at least, taller if its quote is (not a fixed height; user,
+  // 9 Dec 2026); the cards of a row keep one height (the row stretches them).
+  min-height: fluid(250);
   padding: fluid(28);
   color: var(--color-ink);
   background: var(--color-white);

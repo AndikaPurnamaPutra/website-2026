@@ -99,15 +99,16 @@
   display: none;
 }
 
+// "Email : …" (Figma 2478:352, 9 Dec 2026): white, Geist Medium 16 (was
+// 18); 48 high as the other buttons (user, 9 Dec 2026; Figma 52), by its
+// padding around the 21px line, not a fixed height (user).
 .brief__email {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: fs(52);
-  padding-inline: fs(24);
+  display: inline-block;
+  padding: fs(13.5) fs(24);
+  line-height: calc(21 / 16);
   font-family: var(--font-geist);
   font-weight: 500;
-  font-size: fs-text(18);
+  font-size: fs-text(16);
   letter-spacing: -0.02em;
   color: #101010;
   white-space: nowrap;
@@ -290,10 +291,9 @@
   z-index: 8;
   top: calc(100% + #{u(24)});
   left: 50%;
-  display: inline-flex;
-  align-items: center;
-  height: fs(44);
-  padding-inline: fs(20);
+  display: inline-block;
+  padding: fs(11.5) fs(20);
+  line-height: calc(21 / 16);
   font-family: var(--font-geist);
   font-weight: 500;
   font-size: fs-text(16);
