@@ -219,6 +219,9 @@ export function initWorkMenu() {
   on(item, "pointerleave", (event) => {
     if (event.pointerType === "mouse") closeSoon();
   });
+  // The link is left out of the page transitions (data-barba-prevent): they
+  // went to /work on any click, so on touch screens (iPads at 1024) the
+  // panel never opened. Without scripts it still leads to /work.
   on(trigger, "click", (event) => {
     event.preventDefault();
     setOpen(!open);
