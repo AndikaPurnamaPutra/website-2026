@@ -11,6 +11,7 @@
 // Without JS (or with reduced motion) both mottos show tidied, one under the
 // other.
 import { mottos } from "../../data/milestone-motto.js";
+import ButtonText from "../ButtonText.astro";
 
 const ticks = Array.from({ length: 10 }, (_, i) => i + 1);
 ---
@@ -62,6 +63,9 @@ const ticks = Array.from({ length: 10 }, (_, i) => i + 1);
             </Fragment>
           ))}
         </div>
+        {/* Under motto 2's things, once they are tidied (user, 9 Dec 2026):
+          the menu bar's "Schedule a call", which is away over Motto. */}
+        {index === mottos.length - 1 && <a class="motto__cta button" href="/contact" data-motto-cta><ButtonText text="Schedule a call" /></a>}
       </div>
     ))}
     <p class="motto__hint" data-motto-hint aria-hidden="true">

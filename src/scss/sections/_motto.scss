@@ -232,7 +232,8 @@
   width: u(240);
   height: u(206);
   background: var(--color-white);
-  border-radius: u(4);
+  // Never under Figma's 4 (user, 9 Dec 2026: 2.4 on phones read square).
+  border-radius: max(4px, #{u(4)});
 }
 
 .motto-thing__photo {
@@ -248,7 +249,7 @@
 // The train card is set apart in Figma: its picture rounded. Its caption is
 // as the others' (user, 8 Dec 2026; Figma had Inter Medium 14, #111).
 .motto-thing--train .motto-thing__photo {
-  border-radius: u(4);
+  border-radius: max(4px, #{u(4)});
 }
 
 .motto-thing__caption {
@@ -394,6 +395,29 @@
   filter: drop-shadow(0 #{u(4)} #{u(10)} rgba(0, 0, 0, 0.12));
 }
 
+// "Schedule a call" under motto 2's things (user, 9 Dec 2026), as the menu
+// bar's button (away over Motto) and Statement's: 180 × 52, dark, the sweep
+// on hover (.button, _cta-button.scss).
+.motto__cta.button {
+  --button-fill: var(--color-ink);
+  --button-on-fill: var(--color-white);
+
+  display: grid;
+  place-items: center;
+  width: fs(180);
+  height: fs(52);
+  // 40 under the things (the scene's gap is 80).
+  margin-top: calc(#{u(40)} - #{u(80)});
+  padding: 0 fs(20);
+  font-family: var(--font-geist);
+  font-weight: 500;
+  font-size: fs-text(18);
+  line-height: normal;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  border-radius: radius(8, fs);
+}
+
 // Hint at the bottom (Figma top 816 of 900): play, then once tidied "Scroll
 // down" (Figma 2478:762).
 .motto__hint {
@@ -436,6 +460,14 @@ body:has([data-motto]) .site-footer {
     z-index: 1;
     will-change: transform;
     transition: box-shadow 0.25s ease;
+  }
+
+  // Takes no room (the scene stays centred as before, motto 2 as high as
+  // motto 1); brought in once the things are tidied (src/js/motto-scroll.js).
+  .motto__cta {
+    position: relative;
+    z-index: 2;
+    margin-bottom: calc(-1 * (#{u(40)} + #{fs(52)}));
   }
 
   .motto__hint {

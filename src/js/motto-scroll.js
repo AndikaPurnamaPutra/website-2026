@@ -67,6 +67,10 @@ export function initMottoScroll() {
     // are half tidied, and goes back to grey if they are scattered again
     // (user, 8 Dec 2026; was Figma's gradient): src/js/text-ink.js.
     accents: [...el.querySelectorAll("[data-motto-accent]")].map(createTextInk),
+    // Motto 2's "Schedule a call": comes up with the scroll as its things
+    // close in (user, 9 Dec 2026: timed on its own it was out of step with
+    // the scene).
+    cta: el.querySelector("[data-motto-cta]"),
     loose: false,
     textShift: 0,
     things: [...el.querySelectorAll("[data-motto-thing]")].map((thing) => ({
@@ -177,6 +181,13 @@ export function initMottoScroll() {
       scene.accents.forEach((accent) => {
         if (tidy > 0.5 !== accent.shown) tidy > 0.5 ? accent.reveal() : accent.hide();
       });
+      if (scene.cta) {
+        // Over the last 45% of the tidying, rising 40 as it comes.
+        const ctaIn = clamp01((tidy - 0.55) / 0.45);
+        scene.cta.style.visibility = ctaIn > 0 ? "" : "hidden";
+        scene.cta.style.opacity = ctaIn.toFixed(3);
+        scene.cta.style.transform = ctaIn < 1 ? `translate3d(0, ${(40 * designPx() * (1 - ctaIn)).toFixed(2)}px, 0)` : "";
+      }
       scene.things.forEach((thing) => {
         // Coming in from outside the screen, along the line from the centre
         // to its place, turning as it comes.
@@ -477,6 +488,7 @@ export function initMottoScroll() {
       scene.el.classList.remove("is-loose");
       scene.text.removeAttribute("style");
       scene.accents.forEach((accent) => accent.revert());
+      scene.cta?.removeAttribute("style");
     });
     hint?.classList.remove("is-tidy");
     ctx.revert();
