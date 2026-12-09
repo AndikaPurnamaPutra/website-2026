@@ -64,8 +64,14 @@ const ticks = Array.from({ length: 10 }, (_, i) => i + 1);
           ))}
         </div>
         {/* Under motto 2's things, once they are tidied (user, 9 Dec 2026):
-          the menu bar's "Schedule a call", which is away over Motto. */}
-        {index === mottos.length - 1 && <a class="motto__cta button" href="/contact" data-motto-cta><ButtonText text="Schedule a call" /></a>}
+          the menu bar's "Schedule a call", which is away over Motto, and
+          "Free 15-minute call" under it (Figma 2545:2). */}
+        {index === mottos.length - 1 && (
+          <div class="motto__cta-group" data-motto-cta>
+            <a class="motto__cta button" href="/contact"><ButtonText text="Schedule a call" /></a>
+            <p class="motto__cta-note text-14 text-medium text-muted">Free 15-minute call</p>
+          </div>
+        )}
       </div>
     ))}
     <p class="motto__hint" data-motto-hint aria-hidden="true">

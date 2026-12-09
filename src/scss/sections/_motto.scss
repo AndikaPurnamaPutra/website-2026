@@ -294,9 +294,14 @@
   display: flex;
   flex-direction: column;
   gap: u(20);
-  width: u(200);
-  height: u(206);
-  padding: u(24) u(40) u(60) u(24);
+  // Figma's 200 × 206 at least, larger if its text is (on phones the list
+  // keeps 12px and ran out; user, 9 Dec 2026). Figma's text ran into its
+  // right and bottom padding (40, 60), so the padding is what it really
+  // leaves: 24 at the right, 4 under the list.
+  width: max-content;
+  min-width: u(200);
+  min-height: u(206);
+  padding: u(24) u(24) u(4) u(24);
   background: #ffe070;
   border-radius: u(8);
 }
@@ -395,27 +400,24 @@
   filter: drop-shadow(0 #{u(4)} #{u(10)} rgba(0, 0, 0, 0.12));
 }
 
-// "Schedule a call" under motto 2's things (user, 9 Dec 2026), as the menu
-// bar's button (away over Motto) and Statement's: 180 × 52, dark, the sweep
-// on hover (.button, _cta-button.scss).
+// "Schedule a call" and "Free 15-minute call" under motto 2's things, 80
+// under them (the scene's gap; Figma 2545:2, 9 Dec 2026), as Statement's:
+// the menu bar's button (away over Motto), dark, the sweep on hover
+// (.button, _cta-button.scss), the note 14 under it.
+.motto__cta-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: fs(14);
+}
+
 .motto__cta.button {
   --button-fill: var(--color-ink);
   --button-on-fill: var(--color-white);
+}
 
-  display: grid;
-  place-items: center;
-  width: fs(180);
-  height: fs(52);
-  // 40 under the things (the scene's gap is 80).
-  margin-top: calc(#{u(40)} - #{u(80)});
-  padding: 0 fs(20);
-  font-family: var(--font-geist);
-  font-weight: 500;
-  font-size: fs-text(18);
-  line-height: normal;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-  border-radius: radius(8, fs);
+.motto__cta-note {
+  line-height: 1.7;
 }
 
 // Hint at the bottom (Figma top 816 of 900): play, then once tidied "Scroll
@@ -450,24 +452,18 @@ body:has([data-motto]) .site-footer {
     justify-content: center;
   }
 
-  // Tidied, motto 2 starts as high as motto 1 (Figma: its eyebrow at 199
-  // in both): its block is 34 shorter.
-  .motto__scene--2 {
-    padding-bottom: u(34);
-  }
-
   .motto-thing {
     z-index: 1;
     will-change: transform;
     transition: box-shadow 0.25s ease;
   }
 
-  // Takes no room (the scene stays centred as before, motto 2 as high as
-  // motto 1); brought in once the things are tidied (src/js/motto-scroll.js).
-  .motto__cta {
+  // In motto 2's column, centred with it (Figma 2478:1174: its eyebrow at
+  // 134 of 900); brought in once the things are tidied
+  // (src/js/motto-scroll.js).
+  .motto__cta-group {
     position: relative;
     z-index: 2;
-    margin-bottom: calc(-1 * (#{u(40)} + #{fs(52)}));
   }
 
   .motto__hint {
