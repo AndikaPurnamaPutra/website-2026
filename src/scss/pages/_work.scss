@@ -62,9 +62,9 @@
 .work-hero__text {
   max-width: fs(439);
   color: var(--color-text-secondary);
-  font-family: var(--font-body);
+  font-family: var(--font-geist);
   font-weight: 500;
-  font-size: fs-text(14);
+  font-size: fs-text(16);
   line-height: 1.6;
   letter-spacing: -0.02em;
   // Line breaks typed in the Studio (Figma breaks after "a launch,").
@@ -150,8 +150,8 @@
   gap: fs(10);
   width: fluid(670);
   max-width: 100%;
-  padding: fs(8) fs(8) fs(8) fs(14);
-  border-radius: var(--radius-md);
+  padding: fs(8) fs(8) fs(8) fs(24);
+  border-radius: var(--radius-pill);
   background: var(--color-field);
   // No ring when the field is focused (user, 25 Nov 2026): the blinking
   // caret shows where typing goes. The buttons beside it keep theirs.
@@ -166,7 +166,7 @@
   border: 0;
   background: none;
   color: var(--color-ink);
-  font-family: var(--font-body);
+  font-family: var(--font-geist);
   // One step lighter than Figma's Medium (user, 25 Nov 2026).
   font-weight: 400;
   font-size: fs-text(14);
@@ -176,7 +176,7 @@
   outline: none;
 
   &::placeholder {
-    color: var(--color-text-secondary);
+    color: #a3a3a3; // Figma 2545:5004
     opacity: 1;
   }
 
@@ -193,9 +193,9 @@
   align-items: center;
   width: fs(55);
   padding: fs(10);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-white);
-  box-shadow: 0 fs(4) fs(5) rgba(0, 0, 0, 0.05);
+  box-shadow: 0 0 fs(3.5) rgba(0, 0, 0, 0.05);
   cursor: pointer;
 
   img {
@@ -222,7 +222,7 @@
   color: var(--color-text-secondary);
   font-family: var(--font-body);
   font-weight: 500;
-  font-size: fs-text(12);
+  font-size: fs-text(14);
   letter-spacing: -0.02em;
 }
 
@@ -245,7 +245,8 @@
 // Figma: 8 around the capital letters (text trimmed to them).
 .work-search__chip {
   display: block;
-  padding: fs(6.5) fs(8);
+  padding: fs(7) fs(15); // 8 / 16 with the 1px line (Figma 2545:5004)
+  font-family: var(--font-geist);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-pill);
   overflow: hidden;
@@ -313,9 +314,9 @@
 .work-section-text {
   max-width: fs(439);
   color: var(--color-text-secondary);
-  font-family: var(--font-body);
+  font-family: var(--font-geist);
   font-weight: 500;
-  font-size: fs-text(14);
+  font-size: fs-text(16);
   line-height: 1.6;
   letter-spacing: -0.02em;
 }
@@ -343,7 +344,7 @@
   width: 100%;
   aspect-ratio: var(--w) / var(--h);
   overflow: hidden;
-  border-radius: var(--radius-sm);
+  border-radius: radius(16); // Figma 2545:5004 (was 4)
   background: var(--color-surface-muted);
 }
 
@@ -461,6 +462,7 @@ a.project-card__body:hover .project-card__image {
 // than wrapping with a dot at the start of the next line.
 .project-card__meta {
   overflow: hidden;
+  font-family: var(--font-geist);
   font-size: fs-text(14);
   line-height: 1.7;
   white-space: nowrap;
@@ -486,6 +488,8 @@ a.project-card__body:hover .project-card__image {
   flex-direction: column;
   gap: fluid(40);
   padding-bottom: fluid(100);
+  // Figma 2553:6360: its last 251 fade from white to the field grey.
+  background: linear-gradient(to bottom, var(--color-white) calc(100% - #{fluid(251)}), var(--color-field));
 }
 
 // Moved by src/js/work-drag.js (transform, endless): no native scroll; the
@@ -657,6 +661,11 @@ a.project-card__body:hover .project-card__image {
     left: 0;
     height: var(--header-height);
     background: var(--color-white);
+    visibility: hidden;
+  }
+
+  &.is-stuck::before {
+    visibility: visible;
   }
 
   &::after {
@@ -695,7 +704,10 @@ body:has(.site-header.is-hidden):not(:has(.site-header :focus-visible, .site-nav
 .work-tabs__nav {
   display: flex;
   flex-shrink: 0;
-  gap: fs(16);
+  gap: fs(8);
+  padding: fs(8);
+  border-radius: var(--radius-pill);
+  background: var(--color-field);
   max-width: calc(100% - #{fs(200)} - #{fluid(40)});
   overflow-x: auto;
   scrollbar-width: none;
@@ -710,58 +722,49 @@ body:has(.site-header.is-hidden):not(:has(.site-header :focus-visible, .site-nav
   flex-shrink: 0;
   align-items: center;
   gap: fs(8);
-  padding: fs(8) fs(12);
-  border-radius: var(--radius-md);
+  padding: fs(8) fs(16);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-secondary);
   font-family: var(--font-body);
   font-weight: 500;
   font-size: fs-text(14);
   line-height: 1.2;
   letter-spacing: -0.02em;
   white-space: nowrap;
-  transition: background-color 0.25s;
+  transition: background-color 0.25s, color 0.25s, box-shadow 0.25s;
 
   &.is-active {
-    background: var(--color-field);
-
-    .work-tabs__count {
-      background: var(--color-white);
-      box-shadow: 0 fs(4) fs(2) rgba(0, 0, 0, 0.02);
-    }
+    background: var(--color-white);
+    color: var(--color-ink);
+    box-shadow: 0 fs(4) fs(2.5) rgba(0, 0, 0, 0.08);
   }
 
   @media (hover: hover) {
     &:not(.is-active):hover {
-      background: var(--color-surface-muted);
+      color: var(--color-ink);
     }
   }
 }
 
 // Figma 10px; at least 12 (fs-text), the smallest read without zoom.
+// Figma 2545:5004: the number as plain text, 12 grey.
 .work-tabs__count {
-  padding: fs(4) fs(10);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-muted);
-  font-size: fs-text(10);
+  color: var(--color-text-secondary);
+  font-size: fs-text(12);
   line-height: 1;
-  transition: background-color 0.25s;
 }
 
 // Smaller than the hero's (Figma 2351:1296): 460 × 50, button 40.
 .work-tabs__search {
-  flex: 0 1 fluid(460);
+  flex: 0 1 fluid(458);
   width: auto;
   min-width: 0;
   min-height: fs(50);
 
-  .work-search__submit {
-    width: fs(40);
-    padding: fs(7.27);
-    border-radius: radius(5.8, fs);
-
-    img {
-      width: fs(17.45);
-      height: fs(17.45);
-    }
+  // Figma 2545:5004: the hero's button, its icon 20.
+  .work-search__submit img {
+    width: fs(20);
+    height: fs(20);
   }
 }
 
@@ -896,10 +899,10 @@ body:has(.site-header.is-hidden):not(:has(.site-header :focus-visible, .site-nav
     padding-inline: 0;
   }
 
+  // The grey pill inside the page's margins; its tabs scroll within it.
   .work-tabs__nav {
-    gap: fs(8);
-    max-width: 100%;
-    padding-inline: var(--page-gutter);
+    max-width: calc(100% - 2 * var(--page-gutter));
+    margin-inline: var(--page-gutter);
   }
 
   .work-section {
@@ -1362,8 +1365,7 @@ body:has(.site-header.is-hidden):not(:has(.site-header :focus-visible, .site-nav
   }
 }
 
-// Tablets and phones: the pictures' corners 8 (user, 9 Dec 2026: Figma's 4
-// read square at this size).
+// Tablets and phones: the pictures' corners 8 (user, 9 Dec 2026).
 @include below-laptop {
   .project-card__media {
     border-radius: 8px;

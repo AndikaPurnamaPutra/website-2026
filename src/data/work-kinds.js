@@ -3,6 +3,7 @@
 // (/work?type=…).
 export const KINDS = [
   { kind: "caseStudy", id: "case-study" },
-  { kind: "live", id: "live-sites" },
+  // Figma 2545:5004 (9 Dec 2026): Design Showcase before Live Sites.
   { kind: "showcase", id: "design-showcase" },
+  { kind: "live", id: "live-sites" },
 ];

@@ -51,7 +51,7 @@ const rank = (i) => {
       </form>
       {suggestions.length > 0 && (
         <div class="work-search__recent">
-          <span class="work-search__recent-label">Most recent search&nbsp;&nbsp;:</span>
+          <span class="work-search__recent-label" data-search-label>Popular&nbsp;:</span>
           <ul class="work-search__chips" data-search-chips data-suggestions={JSON.stringify(suggestions)}>
             {suggestions.map((word) => <li><a class="work-search__chip" href={`/work?q=${encodeURIComponent(word)}`} data-barba-prevent data-search-link>{word}</a></li>)}
           </ul>

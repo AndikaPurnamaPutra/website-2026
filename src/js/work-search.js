@@ -138,7 +138,12 @@ export function initWorkSearch() {
   const showChips = () => {
     if (!chips) return;
     const recent = read(RECENT_KEY);
-    const list = Array.isArray(recent) && recent.length ? recent : JSON.parse(chips.dataset.suggestions || "[]");
+    const hasRecent = Array.isArray(recent) && recent.length > 0;
+    const list = hasRecent ? recent : JSON.parse(chips.dataset.suggestions || "[]");
+    // Figma 2545:5004 says "Popular :" for the suggestions; once the visitor
+    // has searched, the chips are their own searches.
+    const label = document.querySelector("[data-search-label]");
+    if (label) label.textContent = hasRecent ? "Recent\u00a0:" : "Popular\u00a0:";
     chips.replaceChildren(
       ...list.map((word) => {
         const item = document.createElement("li");

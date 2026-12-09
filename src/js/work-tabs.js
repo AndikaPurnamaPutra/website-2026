@@ -39,6 +39,9 @@ export function initWorkTabs() {
   // The bar's bottom edge, where it sits once stuck.
   const line = () => bar.getBoundingClientRect().bottom;
   const update = () => {
+    // Stuck under the header: only then does its white reach up behind the
+    // header (before, it would hide the end of Selected Work's grey fade).
+    bar.classList.toggle("is-stuck", bar.getBoundingClientRect().top <= parseFloat(getComputedStyle(bar).top) + 1);
     const edge = line() + 1;
     let index = tabs.findIndex((tab) => target(tab));
     tabs.forEach((tab, i) => {
