@@ -260,14 +260,19 @@ const IN_AT = 0.4; // share of the opening after which the picture comes in
 function createGap(group, contents) {
   const parent = group.parentElement;
   // Closed: no width, and the words either side one word space apart (in
-  // the laptop's line, a flex box, its gap taken back down to one).
+  // the laptop's line, a flex box, its gap taken back down to one). Only in
+  // the laptop's fixed lines: in the paragraph of tablets and phones the
+  // gap opening moved words from line to line and the paragraph grew a
+  // line, pushing the card and the button down (user, 9 Dec 2026); there
+  // the picture's room is kept from the start and only the picture comes
+  // in (null: no gap).
   const closed = () => {
     const style = getComputedStyle(parent);
+    if (!style.display.includes("flex")) return null;
     const space = 0.25 * parseFloat(style.fontSize);
-    return style.display.includes("flex")
-      ? { width: 0, marginLeft: 0, marginRight: space - parseFloat(style.columnGap || 0) * 2 }
-      : { width: 0, marginLeft: 0, marginRight: space };
+    return { width: 0, marginLeft: 0, marginRight: space - parseFloat(style.columnGap || 0) * 2 };
   };
+  const unset = () => gsap.set(group, { clearProps: "width,marginLeft,marginRight" });
   // Open: as the stylesheet has it, read with the gap's own styles off.
   const open = () => {
     const now = { width: group.style.width, marginLeft: group.style.marginLeft, marginRight: group.style.marginRight };
@@ -285,32 +290,34 @@ function createGap(group, contents) {
   return {
     play: () => {
       stop();
+      if (!closed()) {
+        unset();
+        move = gsap.timeline().add(contents.show(), 0);
+        return;
+      }
       move = gsap
         .timeline()
-        .to(group, { ...open(), duration: OPEN, ease: EASE, onComplete: () => gsap.set(group, { clearProps: "width,marginLeft,marginRight" }) })
+        .to(group, { ...open(), duration: OPEN, ease: EASE, onComplete: unset })
         .add(contents.show(), OPEN * IN_AT);
     },
     reverse: () => {
       stop();
-      move = gsap
-        .timeline()
-        .add(contents.hide(), 0)
-        .to(group, { ...closed(), duration: SHUT, ease: EASE }, 0.12);
+      const shut = closed();
+      move = gsap.timeline().add(contents.hide(), 0);
+      if (shut) move.to(group, { ...shut, duration: SHUT, ease: EASE }, 0.12);
     },
     // At once: open (1) or closed (0).
     progress: (value) => {
       stop();
-      if (value) {
-        gsap.set(group, { clearProps: "width,marginLeft,marginRight" });
-        contents.shown();
-      } else {
-        gsap.set(group, closed());
-        contents.hidden();
-      }
+      const shut = !value && closed();
+      if (shut) gsap.set(group, shut);
+      else unset();
+      if (value) contents.shown();
+      else contents.hidden();
     },
     revert: () => {
       stop();
-      gsap.set(group, { clearProps: "width,marginLeft,marginRight" });
+      unset();
       gsap.set(contents.targets, { clearProps: "all" });
     },
   };
