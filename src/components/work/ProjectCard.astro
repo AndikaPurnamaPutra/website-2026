@@ -16,10 +16,12 @@
 const { project, width, height, sizes, badge = null, playVideo = false } = Astro.props;
 const { title, href, meta, image, video, focus, kind } = project;
 const style = focus && `object-position: ${focus}`;
+// Smaller titles on the small cards and Live Sites' (Figma 2545:5004).
+const small = width < 350 || kind === "live";
 const Tag = href ? "a" : "div";
 const link = href ? { href, target: "_blank", rel: "noopener" } : {};
 ---
-<article class="project-card">
+<article class:list={["project-card", { "project-card--small": small }]}>
   <Tag class="project-card__body" {...link}>
     <span class="project-card__media">
       {playVideo && video ? (

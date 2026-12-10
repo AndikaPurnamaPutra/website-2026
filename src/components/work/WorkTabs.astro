@@ -3,22 +3,23 @@
 // 4): a tab per section with its number of projects (all of that kind, not
 // only those shown), and the search box. It sticks under the header once
 // it reaches it; the tab of the section under it is lit (src/js/work-
-// tabs.js), a tab scrolls to its section. Phones: the tabs alone (the
+// tabs.js), a tab scrolls to its section. A new kind shows "New" in place
+// of its count (Figma 2545:5004), its number again while searching. Phones: the tabs alone (the
 // hero's search box is the one there).
 import { workPage } from "../../data/cms.js";
 import { KINDS } from "../../data/work-kinds.js";
 
 const { kinds, projects, searchPlaceholder } = workPage;
 // Only the sections there are (a kind with no project has none).
-const tabs = KINDS.map(({ kind, id }) => ({ id, title: kinds[kind], count: projects.filter((project) => project.kind === kind).length })).filter(({ count }) => count > 0);
+const tabs = KINDS.map(({ kind, id, isNew }) => ({ id, isNew, title: kinds[kind], count: projects.filter((project) => project.kind === kind).length })).filter(({ count }) => count > 0);
 ---
 <div class="work-tabs" data-work-tabs>
   <div class="container work-tabs__inner">
     <nav class="work-tabs__nav" aria-label="Work sections">
-      {tabs.map(({ id, title, count }, i) => (
+      {tabs.map(({ id, title, count, isNew }, i) => (
         <a class:list={["work-tabs__tab", { "is-active": i === 0 }]} href={`#${id}`} data-barba-prevent aria-current={i === 0 ? "true" : undefined}>
           <span>{title}</span>
-          <span class="work-tabs__count">{count}</span>
+          <span class:list={["work-tabs__count", { "work-tabs__count--new": isNew }]}>{isNew ? "New" : count}</span>
         </a>
       ))}
     </nav>

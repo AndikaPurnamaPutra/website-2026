@@ -25,9 +25,27 @@ export function initWorkTabs() {
   let holding = false;
   let release = 0;
 
+  // One white pill under the tabs, slid to the lit one (_work.scss).
+  const pill = document.createElement("span");
+  pill.className = "work-tabs__pill";
+  pill.setAttribute("aria-hidden", "true");
+  nav.prepend(pill);
+  nav.classList.add("has-pill");
+  // `still`: put there at once (at the start, on a resize).
+  const placePill = (still) => {
+    const tab = tabs[current];
+    pill.classList.toggle("is-off", !tab);
+    if (!tab) return;
+    pill.classList.toggle("is-moving", !still);
+    pill.style.setProperty("--pill-a", `${tab.offsetLeft}px`);
+    pill.style.setProperty("--pill-b", `${tab.offsetLeft + tab.offsetWidth}px`);
+  };
+
   const light = (index) => {
     if (index === current) return;
+    const first = current === null;
     current = index;
+    placePill(first);
     tabs.forEach((tab, i) => {
       tab.classList.toggle("is-active", i === index);
       if (i === index) tab.setAttribute("aria-current", "true");
@@ -98,10 +116,16 @@ export function initWorkTabs() {
 
   window.addEventListener("scroll", update, { passive: true, signal: events.signal });
   window.addEventListener("resize", update, { passive: true, signal: events.signal });
+  // The tabs' widths change with the size and once the font is in.
+  const sizes = new ResizeObserver(() => placePill(true));
+  tabs.forEach((tab) => sizes.observe(tab));
   update();
 
   return () => {
     clearTimeout(release);
     events.abort();
+    sizes.disconnect();
+    pill.remove();
+    nav.classList.remove("has-pill");
   };
 }

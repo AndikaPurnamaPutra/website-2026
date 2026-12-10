@@ -91,7 +91,11 @@ export function initWorkSearch() {
   const chips = document.querySelector("[data-search-chips]");
   const kindTitle = Object.fromEntries(groups.map((group) => [group.dataset.resultsGroup, group.querySelector(".work-section-title").textContent]));
   // Each tab: its section id, its count and the count of the whole page.
-  const tabInfo = tabs.map((tab) => ({ tab, id: tab.hash.slice(1), count: tab.querySelector(".work-tabs__count"), total: tab.querySelector(".work-tabs__count").textContent }));
+  // A new kind's tab shows "New" there until a search counts it.
+  const tabInfo = tabs.map((tab) => {
+    const count = tab.querySelector(".work-tabs__count");
+    return { tab, id: tab.hash.slice(1), count, total: count.textContent, isNew: count.classList.contains("work-tabs__count--new") };
+  });
   const groupKind = Object.fromEntries(groups.map((group) => [group.id.replace(/^results-/, ""), group.dataset.resultsGroup]));
   const events = new AbortController();
   const on = (target, type, handler, options = {}) => target?.addEventListener(type, handler, { ...options, signal: events.signal });
@@ -167,10 +171,11 @@ export function initWorkSearch() {
   // The tabs lead to the results' groups (grid) or first rows (list); a kind
   // without results is dimmed and does nothing.
   const pointTabs = (counts) => {
-    tabInfo.forEach(({ tab, id, count, total }) => {
+    tabInfo.forEach(({ tab, id, count, total, isNew }) => {
       const kind = groupKind[id];
       const n = counts ? counts[kind] : null;
       count.textContent = counts ? n : total;
+      count.classList.toggle("work-tabs__count--new", isNew && !counts);
       const off = counts !== null && n === 0;
       tab.classList.toggle("is-empty", off);
       if (off) tab.setAttribute("aria-disabled", "true");

@@ -198,9 +198,10 @@
   box-shadow: 0 0 fs(3.5) rgba(0, 0, 0, 0.05);
   cursor: pointer;
 
+  // Figma 2545:5004: icons 20, the field 56 high.
   img {
-    width: fs(24);
-    height: fs(24);
+    width: fs(20);
+    height: fs(20);
     transition: rotate 0.45s cubic-bezier(0.33, 1, 0.68, 1);
   }
 
@@ -456,6 +457,11 @@ a.project-card__body:hover .project-card__image {
   line-height: 1.7;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+
+  // Figma 2545:5004: 14 on the small cards (325 wide) and Live Sites.
+  .project-card--small & {
+    font-size: fs-text(14);
+  }
 }
 
 // One line: a line too long for a small card (phones) ends in "…" rather
@@ -702,10 +708,11 @@ body:has(.site-header.is-hidden):not(:has(.site-header :focus-visible, .site-nav
 // The tabs keep their width and the search box gives way (tablet), down to
 // 200; past that (the longest titles) the tabs scroll sideways.
 .work-tabs__nav {
+  position: relative;
   display: flex;
   flex-shrink: 0;
   gap: fs(8);
-  padding: fs(8);
+  padding: fs(6);
   border-radius: var(--radius-pill);
   background: var(--color-field);
   max-width: calc(100% - #{fs(200)} - #{fluid(40)});
@@ -717,6 +724,8 @@ body:has(.site-header.is-hidden):not(:has(.site-header :focus-visible, .site-nav
   }
 }
 
+// A little lower than Figma's 40 / 56 (user, 10 Dec 2026): about 37 /
+// 49, by their padding only, so they still grow with their text.
 .work-tabs__tab {
   display: flex;
   flex-shrink: 0;
@@ -746,6 +755,70 @@ body:has(.site-header.is-hidden):not(:has(.site-header :focus-visible, .site-nav
   }
 }
 
+// The lit tab's white pill glides to the tab chosen as in iOS's segmented
+// control (user, 10 Dec 2026: switching in place was too abrupt; a plain
+// slide too plain, a liquid stretch not liked): whole, taking the new
+// tab's width, easing out as the rest of the site, the texts' colours
+// crossfading over the same time. Its edges are registered
+// (--pill-a, --pill-b) so they transition; set by src/js/work-tabs.js.
+// Without the script each tab lights its own background, as above; where
+// @property is not known the pill jumps.
+@property --pill-a {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --pill-b {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+// The site's own ease-out (the bar following the header, the list's
+// pictures), no spring (user, 10 Dec 2026: the bounce was out of keeping).
+$pill-glide: 0.5s cubic-bezier(0.33, 1, 0.68, 1);
+
+.work-tabs__pill {
+  position: absolute;
+  top: fs(8);
+  bottom: fs(8);
+  left: var(--pill-a);
+  width: calc(var(--pill-b) - var(--pill-a));
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+  box-shadow: 0 fs(4) fs(2.5) rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+
+  &.is-moving {
+    transition:
+      --pill-a $pill-glide,
+      --pill-b $pill-glide,
+      opacity 0.25s;
+  }
+
+  &.is-off {
+    opacity: 0;
+  }
+}
+
+.work-tabs__nav.has-pill .work-tabs__tab {
+  position: relative;
+  z-index: 1;
+  transition: color 0.4s ease;
+
+  &.is-active {
+    background: none;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-tabs__pill.is-moving {
+    transition: none;
+  }
+}
+
 // Figma 10px; at least 12 (fs-text), the smallest read without zoom.
 // Figma 2545:5004: the number as plain text, 12 grey.
 .work-tabs__count {
@@ -754,17 +827,32 @@ body:has(.site-header.is-hidden):not(:has(.site-header :focus-visible, .site-nav
   line-height: 1;
 }
 
-// Smaller than the hero's (Figma 2351:1296): 460 × 50, button 40.
+// "New" in place of the count (Figma 2553:6346): a white pill, dark text;
+// grey on the lit tab, whose own pill is white.
+.work-tabs__count--new {
+  padding: fs(3) fs(8);
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+  color: var(--color-ink);
+  line-height: 1.25;
+  transition: background-color 0.4s ease;
+
+  .is-active > & {
+    background: var(--color-field);
+  }
+}
+
+// Lower than the hero's, as the tabs (user, 10 Dec 2026): 458 wide, about
+// 48 high, button 36; by padding, not a height.
 .work-tabs__search {
   flex: 0 1 fluid(458);
   width: auto;
   min-width: 0;
-  min-height: fs(50);
+  padding-block: fs(6);
+  padding-right: fs(6);
 
-  // Figma 2545:5004: the hero's button, its icon 20.
-  .work-search__submit img {
-    width: fs(20);
-    height: fs(20);
+  .work-search__submit {
+    padding: fs(8);
   }
 }
 
