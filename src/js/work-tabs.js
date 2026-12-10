@@ -20,6 +20,10 @@ export function initWorkTabs() {
   const nav = bar.querySelector(".work-tabs__nav");
   const events = new AbortController();
   let current = null; // none set yet (the markup lights the first)
+  // The tab clicked stays lit while the page scrolls to its section, not
+  // the ones it passes (user, 10 Dec 2026: the tab seemed not to change).
+  let holding = false;
+  let release = 0;
 
   const light = (index) => {
     if (index === current) return;
@@ -36,9 +40,18 @@ export function initWorkTabs() {
     }
   };
 
-  // The bar's bottom edge, where it sits once stuck.
-  const line = () => bar.getBoundingClientRect().bottom;
+  // Where the bar's bottom edge rests once stuck: under the header, or at
+  // the top of the screen while the header is slid away (scrolling down;
+  // src/js/header.js, the bar follows it: _work.scss).
+  const stuckTop = () => parseFloat(getComputedStyle(bar).top);
+  const restingBottom = (headerAway) => (headerAway ? -1 : stuckTop()) + bar.offsetHeight;
+  // A section counts as reached once it is under the bar wherever the bar
+  // is (user, 10 Dec 2026: with the header slid away the bar rose 65 above
+  // where the section had been brought to, so the tab clicked stayed unlit
+  // and the one before it stayed lit).
+  const line = () => Math.max(bar.getBoundingClientRect().bottom, restingBottom(false));
   const update = () => {
+    if (holding) return;
     // Stuck under the header: only then does its white reach up behind the
     // header (before, it would hide the end of Selected Work's grey fade).
     bar.classList.toggle("is-stuck", bar.getBoundingClientRect().top <= parseFloat(getComputedStyle(bar).top) + 1);
@@ -58,14 +71,26 @@ export function initWorkTabs() {
         event.preventDefault();
         const section = target(tab);
         if (!section) return;
-        // Where the bar will be once stuck: under the header, its own height.
-        const offset = parseFloat(getComputedStyle(bar).top) + bar.offsetHeight;
-        const top = section.getBoundingClientRect().top + window.scrollY - offset + 1;
+        // Where the bar will be once there: scrolling down the header slides
+        // away and the bar rises to the top of the screen; up, it comes back.
+        const down = section.getBoundingClientRect().top > restingBottom(false);
+        const top = section.getBoundingClientRect().top + window.scrollY - restingBottom(down) + 1;
         const lenis = getSmoothScroll();
-        if (lenis) lenis.scrollTo(top, { duration: 1.2 });
-        else window.scrollTo({ top, behavior: "instant" });
-        history.replaceState(history.state, "", tab.hash);
         light(i);
+        history.replaceState(history.state, "", tab.hash);
+        const done = () => {
+          clearTimeout(release);
+          holding = false;
+          update();
+        };
+        if (lenis) {
+          holding = true;
+          // A wheel or a key stopping the glide does not complete it: let go
+          // after its length anyway.
+          clearTimeout(release);
+          release = setTimeout(done, 1400);
+          lenis.scrollTo(top, { duration: 1.2, onComplete: done });
+        } else window.scrollTo({ top, behavior: "instant" });
       },
       { signal: events.signal },
     );
@@ -75,5 +100,8 @@ export function initWorkTabs() {
   window.addEventListener("resize", update, { passive: true, signal: events.signal });
   update();
 
-  return () => events.abort();
+  return () => {
+    clearTimeout(release);
+    events.abort();
+  };
 }
