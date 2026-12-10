@@ -402,13 +402,28 @@ export function mountCoin(anchors, fallback) {
     return raycaster.intersectObject(model, true).length > 0;
   };
   const root = document.documentElement;
+  // <html>'s class and the stage's opacity set only when they change (user,
+  // 10 Dec 2026): set on every frame and every mouse move, even unchanged,
+  // each was a change to the page's root, its styles worked out again for
+  // the whole page, and the browser's inspector, refreshing its panels for
+  // it all the time, flickered and jumped as an element was picked.
+  const setGrab = (on) => {
+    if (root.classList.contains("is-coin-grab") !== on) root.classList.toggle("is-coin-grab", on);
+  };
+  let stageOpacity = null;
+  const setStageOpacity = (value) => {
+    const text = String(value);
+    if (text === stageOpacity) return;
+    stageOpacity = text;
+    stage.style.opacity = text;
+  };
   let hoverPending = null;
   const onHover = (event) => {
     if (drag.on || event.pointerType === "touch") return;
     if (hoverPending) return;
     hoverPending = requestAnimationFrame(() => {
       hoverPending = null;
-      root.classList.toggle("is-coin-grab", onCoin(event));
+      setGrab(onCoin(event));
     });
   };
   const onDown = (event) => {
@@ -477,10 +492,10 @@ export function mountCoin(anchors, fallback) {
       p = pose(window.scrollY, intro);
     }
     const shown = p && p.opacity > 0.001 && p.y > -window.innerHeight * 0.4 && p.y < window.innerHeight * 1.4;
-    stage.style.opacity = shown ? p.opacity : 0;
+    setStageOpacity(shown ? Number(p.opacity.toFixed(3)) : 0);
     // Only a coin in full view can be taken (not while it comes or goes).
     coinShown = Boolean(shown && p.opacity > 0.9);
-    if (!coinShown && !drag.on) root.classList.remove("is-coin-grab");
+    if (!coinShown && !drag.on) setGrab(false);
     if (!shown) return;
 
     idle += 0.15 * dt; // very slow turn on its own face

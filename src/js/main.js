@@ -36,12 +36,12 @@ import { initMobileMenu } from "./mobile-menu.js";
 import { initFooterForm } from "./footer-form.js";
 import { initFooterReveal } from "./footer-reveal.js";
 import { initSkeleton } from "./skeleton.js";
-import { initSmoothScroll } from "./smooth-scroll.js";
+import { initSmoothScroll, getSmoothScroll } from "./smooth-scroll.js";
 import { initBackLink } from "./back-link.js";
 import { initContactForm } from "./contact-form.js";
 import { initContactIntro } from "./contact-intro.js";
 import { initContactOffice } from "./contact-office.js";
-import { initScrollMemory } from "./scroll-memory.js";
+import { initScrollMemory, initResizeScrollKeeper } from "./scroll-memory.js";
 import { initPageTransitions } from "./page-transition.js";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -116,5 +116,6 @@ function destroyPage() {
 }
 
 initSmoothScroll();
+initResizeScrollKeeper(getSmoothScroll);
 initPage(true);
 initPageTransitions({ setUp: () => initPage(false), tearDown: destroyPage });

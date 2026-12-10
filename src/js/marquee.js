@@ -72,7 +72,18 @@ function initMarquee(marquee) {
   let lastScroll = window.scrollY;
   const setX = gsap.quickSetter(track, "x", "px");
 
+  // Only on the screen (user, 10 Dec 2026): moved on every frame wherever
+  // the page was, its style rewritten for nothing, and kept the browser's
+  // inspector busy. It goes on from where it stopped.
+  let visible = true;
+  const view = new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), { rootMargin: "100px 0px" });
+  view.observe(marquee);
+
   const tick = (time, deltaMs) => {
+    if (!visible) {
+      lastScroll = window.scrollY;
+      return;
+    }
     const dt = Math.min(deltaMs / 1000, 0.1);
     checkHeld();
     const scroll = window.scrollY;
@@ -111,6 +122,7 @@ function initMarquee(marquee) {
 
   return () => {
     events.abort();
+    view.disconnect();
     gsap.ticker.remove(tick);
     gsap.set(track, { clearProps: "transform" });
     track.querySelectorAll("[aria-hidden='true']").forEach((clone) => clone.remove());
