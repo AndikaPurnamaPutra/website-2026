@@ -5,6 +5,17 @@
 .work {
   position: relative;
   z-index: 1;
+  // At least a screen high (user, 10 Dec 2026): a search with few results,
+  // or none, still covers the whole footer, which comes up from behind it
+  // only when scrolled to (src/js/footer-reveal.js). lvh: the tallest the
+  // screen gets once a phone's bars slide away. It also takes the header's
+  // room above it (main's padding, _header.scss), so its white is under the
+  // header too: the coin coming down to the footer (src/js/coin-scene.js)
+  // showed there, over a short page.
+  min-height: 100vh;
+  min-height: 100lvh;
+  margin-top: calc(-1 * #{fluid(104)});
+  padding-top: fluid(104);
   background: var(--color-white);
 }
 
@@ -1276,8 +1287,9 @@ $pill-glide: 0.5s cubic-bezier(0.33, 1, 0.68, 1);
 // under each; title Geist Medium 18 at 16 (was Inter Medium 20), the kind
 // and the line in Geist Regular 14 (were Inter), the kind at 690, the line
 // right aligned to 1344. On
-// hover (2361:2586) the row greys and a 140 × 78 picture opens at its left,
-// pushing the title to 170.
+// hover (2545:6026) the row greys and a 140 × 78 picture opens at its left,
+// pushing the title to 172. The row keeps its 95 (Figma: 110), so the rows
+// below do not move.
 .work-list {
   // 40 under the summary (Figma 2545:5880, 10 Dec 2026; was 60).
   margin-top: fluid(40);
@@ -1299,13 +1311,15 @@ $pill-glide: 0.5s cubic-bezier(0.33, 1, 0.68, 1);
   transition: background-color 0.3s;
 }
 
+// The picture's styling as Figma 2545:6026 (user, 10 Dec 2026): 140 × 78,
+// corners 8, 16 from the row's edge and from the title; its motion as
+// before (opening from the left, the grey fading in).
 .work-list__thumb {
   display: block;
   width: 0;
   height: fs(78);
-  margin-left: fluid(-6);
   overflow: hidden;
-  border-radius: radius(1.3, fs);
+  border-radius: radius(8, fs);
   transition:
     width 0.45s cubic-bezier(0.33, 1, 0.68, 1),
     margin 0.45s cubic-bezier(0.33, 1, 0.68, 1);
@@ -1348,7 +1362,7 @@ $pill-glide: 0.5s cubic-bezier(0.33, 1, 0.68, 1);
 
     .work-list__thumb {
       width: fs(140);
-      margin-right: fs(20);
+      margin-right: fs(16);
     }
   }
 }
