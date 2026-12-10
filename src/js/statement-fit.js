@@ -5,9 +5,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 // (src/js/statement-ink.js), so its words, card and button have to fit the
 // screen: at 1440 × 600 they were 632 high, the eyebrow off the top and
 // "Free 15-minute call" off the bottom. --fit (_statement.scss) shrinks them
-// together, just as much as needed, down to MIN_FIT; a screen they fit
+// together, just as much as needed, down to MIN_FIT (0.4: a phone turned
+// sideways, 740 × 360, needs 0.42; its text stays at 12); a screen they fit
 // keeps 1, Figma's sizes.
-const MIN_FIT = 0.6;
+const MIN_FIT = 0.4;
 const STEP = 0.02;
 const MARGIN = 24; // kept clear above the eyebrow and below the note
 

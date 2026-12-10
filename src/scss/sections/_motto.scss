@@ -436,6 +436,10 @@ body:has([data-motto]) .site-footer {
 // With JS -----------------------------------------------------------------
 
 .motto.is-enhanced {
+  // The section's scales, for its scenes to shrink by --fit.
+  --motto-mu: var(--mu);
+  --motto-type-px: var(--type-px);
+
   height: 100vh;
   padding-block: 0;
 
@@ -445,8 +449,16 @@ body:has([data-motto]) .site-footer {
     display: block;
   }
 
-  // Both mottos fill the screen, centred, one over the other.
+  // Both mottos fill the screen, centred, one over the other. On a short
+  // screen --fit (below 1 only where a tidied motto is taller than the room
+  // above the hint; src/js/motto-scroll.js) shrinks its text, things and
+  // button together (user, 10 Dec 2026); text never under 12.
   .motto__scene {
+    // Not under 0.34 of Figma: below it the things' 12px text no longer
+    // fits them (the note's lines ran into each other at 740 × 360).
+    --mu: max(calc(var(--motto-mu) * var(--fit, 1)), min(var(--motto-mu), 0.34px));
+    --type-px: calc(var(--motto-type-px) * var(--fit, 1));
+
     position: absolute;
     inset: 0;
     justify-content: center;
@@ -578,8 +590,11 @@ body:has([data-motto]) .site-footer {
 // Tablets and phones (no Figma): smaller things, the motto wrapped; on phones
 // the note and the folder share a row, the ruler under them.
 @include below-laptop {
+  // Held down on a short screen as on the desktop (a phone turned
+  // sideways, 844 × 390: the tidied motto ran off the top and bottom;
+  // user, 10 Dec 2026).
   .motto {
-    --mu: calc(100vw / 834 * 0.85);
+    --mu: min(calc(100vw / 834 * 0.85), calc(100vh / 860));
   }
 
   .motto__line {
@@ -593,7 +608,7 @@ body:has([data-motto]) .site-footer {
 
 @include mobile {
   .motto {
-    --mu: calc(min(100vw, 480px) / 390 * 0.6);
+    --mu: min(calc(min(100vw, 480px) / 390 * 0.6), calc(100vh / 860));
   }
 
   .motto__scene {

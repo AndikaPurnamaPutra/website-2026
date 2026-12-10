@@ -100,12 +100,41 @@ export function initMottoScroll() {
 
   let width = 0;
   let height = 0;
+  // Short screens (user, 10 Dec 2026): a tidied motto is centred on the
+  // screen, so where it is taller than the room between the top and the hint
+  // (844 × 390, 740 × 360, 1280 × 480: motto 2's eyebrow went off the top,
+  // "Scroll down" over its button) --fit (_motto.scss) shrinks its text,
+  // things and button together, just as much as needed, down to FIT_MIN.
+  // Laid-out boxes, read before the things are measured.
+  const FIT_MIN = 0.6;
+  const FIT_STEP = 0.02;
+  const FIT_MARGIN = 16;
+  const fitScenes = () => {
+    const below = hint ? height - hint.offsetTop + FIT_MARGIN : FIT_MARGIN;
+    // Centred: the room is twice the smaller half.
+    const room = 2 * Math.min(height / 2 - FIT_MARGIN, height / 2 - below);
+    scenes.forEach(({ el }) => {
+      el.style.removeProperty("--fit");
+      const tall = () => {
+        const kids = [...el.children];
+        const top = Math.min(...kids.map((kid) => kid.offsetTop));
+        const bottom = Math.max(...kids.map((kid) => kid.offsetTop + kid.offsetHeight));
+        return bottom - top > room;
+      };
+      let fit = 1;
+      while (tall() && fit > FIT_MIN) {
+        fit = Math.max(FIT_MIN, fit - FIT_STEP);
+        el.style.setProperty("--fit", fit.toFixed(2));
+      }
+    });
+  };
   // Each thing's tidy place (the layout in CSS) and scattered place (data,
   // % of the screen), and the motto's place scattered: centred on the screen.
   const measure = () => {
     const box = section.getBoundingClientRect();
     width = box.width;
     height = box.height;
+    fitScenes();
     const set = width / height < TALL ? "tall" : "wide";
     scenes.forEach((scene) => {
       const transforms = [scene.el, scene.text, ...scene.things.map((t) => t.el)].map((el) => el.style.transform);
