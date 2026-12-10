@@ -52,8 +52,10 @@
 
   // Fonts
   --font-display: "General Sans", sans-serif;
-  --font-body: "Inter", sans-serif;
-  // Geist (7 Dec 2026): only the texts Figma sets in Geist (Hero, Story).
+  // Geist for the body text too (user, 10 Dec 2026: Inter replaced by
+  // Geist; Figma 2545:5880). Inter stays only in the About page's drawn
+  // mock-ups, which name it.
+  --font-body: "Geist", sans-serif;
   --font-geist: "Geist", sans-serif;
 
   // Spacing

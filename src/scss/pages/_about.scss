@@ -181,7 +181,7 @@
 }
 
 // Geist Medium 20 and 16 (Figma 2545:1228 / 1229; comment, 9 Dec 2026;
-// were Inter 18 and 14). The numbers stay Inter 18.
+// were Inter 18 and 14). The numbers 18 in the body font (Geist since 10 Dec 2026).
 .principles__title {
   font-family: var(--font-geist);
   font-size: fs-text(20);
@@ -1052,7 +1052,7 @@
   left: 64em;
   width: 542em;
   height: calc(var(--wh) * 1em);
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-geist);
   background: #000;
   border: 1.321em solid transparent;
   border-radius: 20em;
@@ -1343,7 +1343,7 @@
   color: #858585;
 }
 
-// Headlines: Inter 24, -0.72 apart.
+// Headlines: body font (Geist; Inter in Figma) 24, -0.72 apart.
 .ds-title {
   position: absolute;
   margin: 0;
@@ -1548,7 +1548,7 @@
   width: 178em;
   height: 44em;
   padding: 0 10.6em;
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-geist);
   background: rgba(0, 0, 0, 0.25);
   border: 0.696em solid rgba(255, 255, 255, 0.3);
   border-radius: 16em;
@@ -1579,7 +1579,7 @@
   left: calc(var(--x, 0) * 1em);
   width: 16em;
   height: 16em;
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-geist);
   opacity: 0;
 
   img {
@@ -1645,11 +1645,12 @@
   opacity: 1;
 }
 
-// Every text in Inter, trimmed to its capitals and baseline, as in Figma.
+// Every text in Geist (Inter in Figma; user, 10 Dec 2026: Inter gave way to
+// Geist everywhere), trimmed to its capitals and baseline.
 .cm-tag,
 .cm-box,
 .cm-card {
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-geist);
   font-weight: 500;
   line-height: normal;
 
@@ -2269,7 +2270,7 @@
 .tl-list,
 .tl-box,
 .tl-task {
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-geist);
   font-weight: 500;
   line-height: normal;
 
@@ -2951,7 +2952,7 @@
 .sy-box,
 .sy-dev,
 .sy-token {
-  font-family: "Inter", sans-serif;
+  font-family: var(--font-geist);
   font-weight: 500;
   line-height: normal;
 
@@ -3402,7 +3403,7 @@
 }
 
 // Two lines, trimmed to the first's capitals and the last's baseline, as
-// in Figma (so "Inter Display" sits level with them).
+// in Figma (so the font's name sits level with them).
 .sy-box .sy-type__sample {
   display: block;
   width: 60em;
@@ -3927,7 +3928,7 @@
   grid-template-columns: fs(462) 1fr;
   padding-bottom: fs(16);
   // 16 (Figma 2545:1420; comments, 9 Dec 2026; was 14): the name in Geist
-  // Medium, the role in Inter Medium.
+  // Medium, the role in the body font, Medium (Geist).
   font-size: fs-text(16);
   line-height: 1.6;
   color: var(--color-ink);

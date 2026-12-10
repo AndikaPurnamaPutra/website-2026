@@ -957,13 +957,14 @@ body:has(.site-header.is-hidden):not(:has(.site-header :focus-visible, .site-nav
   font-weight: 500;
 }
 
+// Geist Medium 14, as the typed word (Figma 2572:8093; was Inter 12).
 .work-search__clear-text {
   position: relative;
   flex-shrink: 0;
   color: var(--color-text-secondary);
-  font-family: var(--font-body);
+  font-family: var(--font-geist);
   font-weight: 500;
-  font-size: fs-text(12);
+  font-size: fs-text(14);
   line-height: 1.6;
   letter-spacing: -0.02em;
   text-decoration: underline;
@@ -1014,7 +1015,10 @@ body:has(.site-header.is-hidden):not(:has(.site-header :focus-visible, .site-nav
   letter-spacing: -0.02em;
 }
 
+// "Showing : 10 Result • …" in Geist Medium (Figma 2572:8100, 10 Dec 2026;
+// was Inter); View mode Geist too, since Inter gave way to it (user).
 .work-results__summary {
+  font-family: var(--font-geist);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1204,8 +1208,10 @@ body:has(.site-header.is-hidden):not(:has(.site-header :focus-visible, .site-nav
   object-position: 50% 0;
 }
 
-// List (Figma 2351:2330): rows 98 high, a line under each; title Inter
-// Medium 20 at 16, the kind at 690, the line right aligned to 1344. On
+// List (Figma 2351:2330; type 2545:5880, 10 Dec 2026): rows 95 high, a line
+// under each; title Geist Medium 18 at 16 (was Inter Medium 20), the kind
+// and the line in Geist Regular 14 (were Inter), the kind at 690, the line
+// right aligned to 1344. On
 // hover (2361:2586) the row greys and a 140 × 78 picture opens at its left,
 // pushing the title to 170.
 .work-list {
@@ -1220,7 +1226,7 @@ body:has(.site-header.is-hidden):not(:has(.site-header :focus-visible, .site-nav
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) fluid(329) fluid(325);
   align-items: center;
-  min-height: fs(98);
+  min-height: fs(95);
   padding: fs(10) fluid(16);
   border-bottom: 1px solid var(--color-line);
   transition: background-color 0.3s;
@@ -1247,9 +1253,9 @@ body:has(.site-header.is-hidden):not(:has(.site-header :focus-visible, .site-nav
 
 .work-list__title {
   overflow: hidden;
-  font-family: var(--font-body);
+  font-family: var(--font-geist);
   font-weight: 500;
-  font-size: fs-text(20);
+  font-size: fs-text(18);
   line-height: 1.7;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -1258,7 +1264,8 @@ body:has(.site-header.is-hidden):not(:has(.site-header :focus-visible, .site-nav
 
 .work-list__kind,
 .work-list__meta {
-  font-family: var(--font-body);
+  font-family: var(--font-geist);
+  font-weight: 400;
   font-size: fs-text(14);
   line-height: 1.7;
   letter-spacing: -0.02em;
@@ -1354,10 +1361,6 @@ body:has(.site-header.is-hidden):not(:has(.site-header :focus-visible, .site-nav
   // The summary wraps under the count: no dot left at a line's end.
   .work-results__dot {
     display: none;
-  }
-
-  .work-list__title {
-    font-size: fs-text(18);
   }
 
   .work-results__empty-title {
