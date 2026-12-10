@@ -12,12 +12,11 @@
 // section and the results: a project's video, when it has one, plays in the
 // frame instead of the cover, muted and looping, while in view
 // (src/js/inview-videos.js); the cover is its poster. Selected Work keeps
-// the cover.)
-const { project, width, height, sizes, badge = null, playVideo = false } = Astro.props;
+// the cover.) small: a 14 title in place of 16 (Figma 2545:5004: Design
+// Showcase, Live Sites and Selected Work's small cards; Case Study keeps 16).
+const { project, width, height, sizes, badge = null, playVideo = false, small = false } = Astro.props;
 const { title, href, meta, image, video, focus, kind } = project;
 const style = focus && `object-position: ${focus}`;
-// Smaller titles on the small cards and Live Sites' (Figma 2545:5004).
-const small = width < 350 || kind === "live";
 const Tag = href ? "a" : "div";
 const link = href ? { href, target: "_blank", rel: "noopener" } : {};
 ---

@@ -31,7 +31,7 @@ const SIZES = [
           const [size, width, height, sizes] = SIZES[i % SIZES.length];
           return (
             <div class={`work-selected__item work-selected__item--${size}`}>
-              <ProjectCard project={project} width={width} height={height} sizes={sizes} badge="dark" />
+              <ProjectCard project={project} width={width} height={height} sizes={sizes} badge="dark" small={width < 350} />
             </div>
           );
         })}
