@@ -3,7 +3,20 @@
 @use "../abstracts/functions" as *;
 @use "../abstracts/breakpoints" as *;
 
+// Short screens (user, 10 Dec 2026): the section is held with its content
+// centred on the screen, so where the content is taller than the screen
+// (1440 × 600, 1280 × 520, 1920 × 700) the eyebrow went off the top and
+// "Free 15-minute call" off the bottom. --fit (below 1 only there;
+// src/js/statement-fit.js) shrinks all of it together, the text, the
+// pictures, the card, the button and the room between them, through the
+// type scale; text never under 12 (fs-text). Tall screens keep 1.
+.statement {
+  --statement-type-px: var(--type-px);
+}
+
 .statement__inner {
+  --type-px: calc(var(--statement-type-px) * var(--fit, 1));
+
   display: flex;
   flex-direction: column;
   align-items: center;

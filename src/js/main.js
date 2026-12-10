@@ -7,6 +7,7 @@ import { initHeroHighlight } from "./hero-highlight.js";
 import { initHeroShowreel } from "./hero-showreel.js";
 import { initStatementInk } from "./statement-ink.js";
 import { initStatementClocks } from "./statement-clocks.js";
+import { initStatementFit } from "./statement-fit.js";
 import { initPageTheme } from "./page-theme.js";
 import { initCoin3d } from "./coin-3d.js";
 import { initServicesScroll } from "./services-scroll.js";
@@ -63,6 +64,8 @@ function initPage(first) {
   cleanups.push(initHeroHighlight());
   cleanups.push(initHeroShowreel());
   cleanups.push(initCoin3d());
+  // Before the ink: its hold measures the section at its fitted size.
+  cleanups.push(initStatementFit());
   cleanups.push(initStatementInk());
   cleanups.push(initStatementClocks());
   cleanups.push(initServicesScroll());
