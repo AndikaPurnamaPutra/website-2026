@@ -26,6 +26,8 @@ const MEDIA = "src/assets/images/cms";
 // the projects switched on, in drag order, at most 10. Drafts are not
 // published content, so the public API never returns them.
 const PROJECT_FIELDS = `title, "slug": slug.current, "cover": cover{ hotspot, "url": asset->url, "id": asset->_id }`;
+// A picture with its size (the project page sets each one's shape from it).
+const PICTURE = `"url": asset->url, "id": asset->_id, "w": asset->metadata.dimensions.width, "h": asset->metadata.dimensions.height`;
 // Trusted: logos (first 20) and testimonials (first 8), each published and
 // not switched off, in drag order.
 const QUERY = `{
@@ -51,7 +53,10 @@ const QUERY = `{
     "projects": *[_type == "project" && defined(kind) && defined(cover.asset)] | order(orderRank) {
       ${PROJECT_FIELDS}, kind, liveUrl, keywords, selected, publishedAt,
       "video": video{ "url": asset->url, "id": asset->_id },
-      "categories": categories[]->title, "format": format->title
+      "categories": categories[]->title, "format": format->title,
+      tags, tools,
+      "headerImage": headerImage{ hotspot, ${PICTURE} },
+      "body": body[]{ _type, _key, heading, text, width, alt, "image": image{ ${PICTURE} } }
     }
   },
   "trusted": *[_id == "trustedSection"][0]{
@@ -211,6 +216,53 @@ const trusted = async (section) => {
   return { eyebrow: section.eyebrow, heading: section.heading, more: section.more, clients, testimonials };
 };
 
+// A project page block's text (Studio: paragraphs, bullet lists, bold) as
+// HTML: consecutive bullet items in one list.
+const richHtml = (blocks) => {
+  let html = "";
+  let inList = false;
+  for (const block of blocks ?? []) {
+    const line = (block.children ?? [])
+      .map((span) => {
+        const text = escape(span.text ?? "");
+        return span.marks?.includes("strong") ? `<strong>${text}</strong>` : text;
+      })
+      .join("");
+    const item = block.listItem === "bullet";
+    if (item && !inList) html += "<ul>";
+    if (!item && inList) html += "</ul>";
+    inList = item;
+    html += item ? `<li>${line}</li>` : line.trim() ? `<p>${line}</p>` : "";
+  }
+  return inList ? `${html}</ul>` : html;
+};
+
+// The project page (/work/<slug>, Figma 2577:8874): its chips, the large
+// picture (the cover when none) and its blocks. Pictures under
+// detail/<slug>/ (scripts/images.mjs sizes them by width: a whole website
+// can be very long).
+const projectDetail = async (project, name, slug) => {
+  let header = null;
+  if (project.headerImage?.url) {
+    await download(project.headerImage, `${name}-header.png`);
+    header = { image: `cms/${name}-header`, focus: focus(project.headerImage.hotspot) };
+  }
+  const blocks = [];
+  for (const [i, block] of (project.body ?? []).entries()) {
+    if (block._type === "detailText") {
+      blocks.push({ type: "text", heading: block.heading, html: richHtml(block.text) });
+      continue;
+    }
+    if (!block.image?.url) continue;
+    const file = `detail/${slug}/${i + 1}`;
+    await download(block.image, `${file}.png`);
+    const picture = { image: `cms/${file}`, w: block.image.w, h: block.image.h, alt: block.alt || "" };
+    if (block._type === "detailImage") blocks.push({ type: "image", width: block.width === "wide" ? "wide" : "text", ...picture });
+    if (block._type === "detailTablet") blocks.push({ type: "tablet", ...picture });
+  }
+  return { tags: project.tags ?? [], tools: project.tools ?? [], header, blocks };
+};
+
 // Work page (/work, docs/implementation/42-work-page.md): its texts, the
 // hero's collage pictures and every project with a kind, in drag order (the
 // sections and the search take theirs from it). A card's line: first
@@ -218,15 +270,18 @@ const trusted = async (section) => {
 // A Case Study may have a video (work/<slug>.mp4) that its card plays over
 // the cover (the cover stays: the video's poster, the homepage, Selected Work).
 const workProject = async (project) => {
-  const name = `work/${project.slug || slugify(project.title)}`;
+  const slug = project.slug || slugify(project.title);
+  const name = `work/${slug}`;
   await download(project.cover, `${name}.png`);
   const video = project.kind === "caseStudy" && project.video?.url;
   if (video) await download(project.video, `${name}.mp4`);
   return {
     title: project.title,
-    slug: project.slug,
+    slug,
     kind: project.kind,
-    href: project.kind === "live" && project.liveUrl ? project.liveUrl : null,
+    // The project's own page; its live site, if any, from there ("Visit").
+    href: `/work/${slug}`,
+    liveUrl: project.liveUrl || null,
     meta: [project.categories?.[0], project.format, project.publishedAt?.slice(0, 4)].filter(Boolean),
     categories: project.categories ?? [],
     format: project.format ?? null,
@@ -235,6 +290,7 @@ const workProject = async (project) => {
     image: `cms/${name}`,
     video: video ? `cms/${name}` : null,
     focus: focus(project.cover.hotspot),
+    detail: await projectDetail(project, name, slug),
   };
 };
 
@@ -282,7 +338,7 @@ const prune = async () => {
     const base = file.replace(/\.[^.]+$/, "");
     // Only a picture has WebP copies; a video (work/<slug>.mp4) shares its
     // name with the cover, whose copies stay.
-    const copies = /\.(png|jpe?g)$/i.test(file) ? [file, `${base}.webp`, `${base}-800.webp`] : [file];
+    const copies = /\.(png|jpe?g)$/i.test(file) ? [file, `${base}.webp`, `${base}-800.webp`, `${base}-1400.webp`] : [file];
     await Promise.all([rm(`${MEDIA}/${file}`, { force: true }), ...copies.map((copy) => rm(`public/assets/images/cms/${copy}`, { force: true }))]);
     delete manifest[file];
     console.log(`cms: removed ${file}`);

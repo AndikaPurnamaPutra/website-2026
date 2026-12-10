@@ -1,0 +1,41 @@
+---
+// "More <kind>" (Figma 2587:10942): the other projects of the same kind, in
+// the Work page's order, at most 10, as covers only (each a link to its
+// page). The Work page's endless row dragged by hand (src/js/work-drag.js,
+// with its "← Drag →" circle); card sizes repeat Figma's six (_detail.scss).
+import { workPage } from "../../data/cms.js";
+
+const { project, kindTitle } = Astro.props;
+const seen = new Set([project.slug]);
+const others = workPage.projects
+  .filter((other) => other.kind === project.kind && !seen.has(other.slug) && seen.add(other.slug))
+  .slice(0, 10);
+// [width, height in Figma px].
+const SIZES = [
+  [210, 281],
+  [210, 229],
+  [440, 480],
+  [325, 200],
+  [210, 229],
+  [210, 168],
+];
+---
+{others.length > 0 && (
+  <section class="detail-more" aria-labelledby="detail-more-title">
+    <div class="container">
+      <h2 class="detail-more__title" id="detail-more-title">More {kindTitle}</h2>
+    </div>
+    <div class="detail-more__viewport" data-drag tabindex="0" role="region" aria-labelledby="detail-more-title">
+      <div class="detail-more__track" data-drag-track>
+        {others.map((other, i) => {
+          const [width, height] = SIZES[i % SIZES.length];
+          return (
+            <a class="detail-more__card" href={other.href} style={`--w: ${width}; --h: ${height}`} aria-label={other.title}>
+              <img src={`/assets/images/${other.image}-800.webp`} width={width} height={height} alt="" loading="lazy" decoding="async" draggable="false" style={other.focus && `object-position: ${other.focus}`}>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+)}

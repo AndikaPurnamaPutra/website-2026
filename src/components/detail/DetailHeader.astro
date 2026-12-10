@@ -1,0 +1,62 @@
+---
+// The project page's header (Figma 2577:9140) and its picture (2577:9012):
+// "Work > <kind>" (links to the Work page and to that kind's list), the
+// title, the tags and tools (Studio, "Page" tab; the tags fall back to the
+// card's category and format), Share, Visit (only with a live address,
+// opened in a new tab) and the card's line. Likes and Views are left out
+// for now (user, 10 Dec 2026). The picture: the Studio's header picture,
+// or the cover.
+import { KINDS } from "../../data/work-kinds.js";
+
+const { project, detail, kindTitle } = Astro.props;
+const kindId = KINDS.find(({ kind }) => kind === project.kind)?.id;
+const tags = detail.tags.length ? detail.tags : [...project.categories, project.format].filter(Boolean);
+const TOOLS = {
+  figma: ["Figma", "/assets/icons/figma.svg"],
+  framer: ["Framer"],
+  webflow: ["Webflow"],
+  illustrator: ["Illustrator"],
+  photoshop: ["Photoshop"],
+  "after-effects": ["After Effects"],
+  blender: ["Blender"],
+  spline: ["Spline"],
+};
+const tools = detail.tools.map((tool) => TOOLS[tool]).filter(Boolean);
+const header = detail.header ?? { image: project.image, focus: project.focus };
+const style = header.focus && `object-position: ${header.focus}`;
+---
+<header class="detail-header">
+  <div class="detail-header__info">
+    <nav class="detail-crumbs" aria-label="Breadcrumb">
+      <a class="detail-crumbs__link" href="/work">Work</a>
+      <img src="/assets/icons/caret-right-small.svg" width="12" height="12" alt="">
+      <a class="detail-crumbs__link detail-crumbs__link--current" href={kindId ? `/work?type=${kindId}` : "/work"}>{kindTitle}</a>
+    </nav>
+    <h1 class="detail-header__title">{project.title}</h1>
+    {(tags.length > 0 || tools.length > 0) && (
+      <ul class="detail-chips">
+        {tags.map((tag) => <li class="detail-chip">{tag}</li>)}
+        {tools.map(([name, icon]) => (
+          <li class="detail-chip">{icon && <img src={icon} width="8" height="12" alt="">}{name}</li>
+        ))}
+      </ul>
+    )}
+  </div>
+  <div class="detail-header__side">
+    <div class="detail-header__actions">
+      <button class="detail-share" type="button" aria-label="Share this project" data-detail-share data-title={project.title}>
+        <img src="/assets/icons/share.svg" width="16" height="16" alt="">
+        <span class="detail-share__note" role="status" data-detail-share-note></span>
+      </button>
+      {project.liveUrl && (
+        <a class="detail-visit" href={project.liveUrl} target="_blank" rel="noopener">
+          Visit<img src="/assets/icons/arrow-up-right-white.svg" width="16" height="16" alt="">
+        </a>
+      )}
+    </div>
+    {project.meta.length > 0 && <p class="detail-header__meta">{project.meta.map((word) => <span>{word}</span>)}</p>}
+  </div>
+</header>
+<div class="detail-cover">
+  <img class="detail-cover__image" src={`/assets/images/${header.image}.webp`} srcset={`/assets/images/${header.image}-800.webp 800w, /assets/images/${header.image}.webp 2000w`} sizes="(max-width: 1023px) 92vw, 79vw" width="1130" height="680" alt="" fetchpriority="high" style={style}>
+</div>

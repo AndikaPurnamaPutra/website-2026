@@ -8,17 +8,102 @@
 // Sites, Design Showcase); the card's line reads first category · format ·
 // year (of "Tanggal publish"); search looks in title, categories, format and
 // keywords.
-import { defineField, defineType } from "sanity";
+// Project page (/work/<slug>, Figma 2577:8874, 10 Dec 2026): its own tab
+// "Halaman detail": the chips under the title (tags and tools), the large
+// picture under the header and the page's blocks in any order (text, a
+// picture as wide as the text or wider, a website in a tablet). Without
+// blocks the page shows the header and the picture only.
+import { defineArrayMember, defineField, defineType } from "sanity";
 import { orderRankField, orderRankOrdering } from "@sanity/orderable-document-list";
 
 const KINDS = { caseStudy: "Case Study", live: "Live Sites", showcase: "Design Showcase" };
+
+// Tools with their own icon on the site (public/assets/icons/<value>.svg);
+// others show as text.
+const TOOLS = [
+  { title: "Figma", value: "figma" },
+  { title: "Framer", value: "framer" },
+  { title: "Webflow", value: "webflow" },
+  { title: "Adobe Illustrator", value: "illustrator" },
+  { title: "Adobe Photoshop", value: "photoshop" },
+  { title: "After Effects", value: "after-effects" },
+  { title: "Blender", value: "blender" },
+  { title: "Spline", value: "spline" },
+];
+
+// A block's text: paragraphs and bullet lists, bold for a lead-in (Figma's
+// "The Approach").
+const richText = defineField({
+  name: "text",
+  title: "Isi",
+  type: "array",
+  of: [
+    defineArrayMember({
+      type: "block",
+      styles: [{ title: "Normal", value: "normal" }],
+      lists: [{ title: "Bullet", value: "bullet" }],
+      marks: { decorators: [{ title: "Tebal", value: "strong" }], annotations: [] },
+    }),
+  ],
+  validation: (rule) => rule.required(),
+});
+
+const picture = (name, title, description) =>
+  defineField({ name, title, type: "image", description, options: { hotspot: false }, validation: (rule) => rule.required() });
+
+const BLOCKS = [
+  defineArrayMember({
+    name: "detailText",
+    title: "Teks",
+    type: "object",
+    fields: [
+      defineField({ name: "heading", title: "Judul", type: "string", description: "Mis. Description, The Challenge. Maksimal 60 karakter.", validation: (rule) => rule.required().max(60) }),
+      richText,
+    ],
+    preview: { select: { title: "heading" }, prepare: ({ title }) => ({ title, subtitle: "Teks" }) },
+  }),
+  defineArrayMember({
+    name: "detailImage",
+    title: "Gambar",
+    type: "object",
+    fields: [
+      picture("image", "Gambar", "Selebar teks: lebar minimal 1340px. Lebar: lebar minimal 2260px. Boleh sangat panjang (mis. satu halaman website utuh)."),
+      defineField({
+        name: "width",
+        title: "Lebar",
+        type: "string",
+        options: { list: [{ title: "Selebar teks (670)", value: "text" }, { title: "Lebar (1130)", value: "wide" }], layout: "radio", direction: "horizontal" },
+        initialValue: "text",
+        validation: (rule) => rule.required(),
+      }),
+      defineField({ name: "alt", title: "Keterangan gambar (untuk pembaca layar)", type: "string", validation: (rule) => rule.max(140) }),
+    ],
+    preview: { select: { media: "image", width: "width", alt: "alt" }, prepare: ({ media, width, alt }) => ({ media, title: alt || "Gambar", subtitle: width === "wide" ? "Gambar · lebar" : "Gambar · selebar teks" }) },
+  }),
+  defineArrayMember({
+    name: "detailTablet",
+    title: "Website di tablet",
+    type: "object",
+    fields: [
+      picture("image", "Tangkapan halaman website", "Satu halaman website utuh dari atas ke bawah, lebar minimal 2230px. Isinya bergulir di layar tablet saat halaman di-scroll."),
+      defineField({ name: "alt", title: "Keterangan gambar (untuk pembaca layar)", type: "string", validation: (rule) => rule.max(140) }),
+    ],
+    preview: { select: { media: "image", alt: "alt" }, prepare: ({ media, alt }) => ({ media, title: alt || "Website di tablet", subtitle: "Tablet" }) },
+  }),
+];
 
 export const project = defineType({
   name: "project",
   title: "Project",
   type: "document",
   orderings: [orderRankOrdering, { title: "Tanggal publish (terbaru)", name: "publishedAtDesc", by: [{ field: "publishedAt", direction: "desc" }] }],
+  groups: [
+    { name: "card", title: "Kartu", default: true },
+    { name: "detail", title: "Halaman detail" },
+  ],
   fields: [
+    // The card (Homepage, Work page): the first tab.
+    ...[
     orderRankField({ type: "project", newItemPosition: "after" }),
     defineField({
       name: "title",
@@ -31,7 +116,7 @@ export const project = defineType({
       name: "slug",
       title: "Slug",
       type: "slug",
-      description: "Untuk alamat halaman project nanti. Klik Generate.",
+      description: "Alamat halaman project: /work/<slug>. Klik Generate. Jangan diubah setelah dibagikan (alamat lama tidak berlaku lagi).",
       options: { source: "title", maxLength: 80 },
       validation: (rule) => rule.required(),
     }),
@@ -115,6 +200,43 @@ export const project = defineType({
       type: "boolean",
       description: "Di homepage dan halaman Work. Urutannya mengikuti urutan (drag) di daftar Projects. Tampil 4–10 project.",
       initialValue: false,
+    }),
+    ].map((field) => ({ group: "card", ...field })),
+    defineField({
+      name: "tags",
+      title: "Tag",
+      type: "array",
+      of: [{ type: "string", validation: (rule) => rule.max(24) }],
+      options: { layout: "tags" },
+      description: "Kapsul di bawah judul, mis. Banking, Landing Page. Maks. 4.",
+      group: "detail",
+      validation: (rule) => rule.max(4).unique(),
+    }),
+    defineField({
+      name: "tools",
+      title: "Tools",
+      type: "array",
+      of: [{ type: "string" }],
+      options: { list: TOOLS },
+      description: "Tampil sesudah tag, dengan ikonnya. Maks. 3.",
+      group: "detail",
+      validation: (rule) => rule.max(3).unique(),
+    }),
+    defineField({
+      name: "headerImage",
+      title: "Gambar besar",
+      type: "image",
+      options: { hotspot: true },
+      description: "Di bawah judul, 1130 × 680 (5:3), lebar minimal 2260px. Kosong: memakai cover.",
+      group: "detail",
+    }),
+    defineField({
+      name: "body",
+      title: "Isi halaman",
+      type: "array",
+      of: BLOCKS,
+      description: "Blok-blok halaman, urutannya bisa di-drag. Teks dan gambar selebar teks yang berurutan tampil sebagai satu kolom.",
+      group: "detail",
     }),
   ],
   preview: {

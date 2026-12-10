@@ -6,7 +6,7 @@
 // 2026). paymongo, LABEL and demostack are raster in Figma; replace them with
 // designer SVGs when available. Good at Numbers and Kaam Care are one SVG each
 // (plan 41, decision 4: made from how the site drew them, a masked raster mark
-// + text and a flipped SVG). logo / avatar: paths under assets/images/
+// + text and a flipped SVG). logo / avatar: paths under /assets/images/
 // without extension. quote: HTML (a link in one of them).
 const link = (href, text) => `<a class="testimonial-card__link" href="${href}" target="_blank" rel="noopener">${text}</a>`;
 

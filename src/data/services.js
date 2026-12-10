@@ -1,5 +1,5 @@
 // Services (Figma 1523:3292; src/components/home/Services.astro). image or
-// video: a file name under assets/images/services/. Used when the CMS has
+// video: a file name under /assets/images/services/. Used when the CMS has
 // no content (src/data/cms.js); the CMS import (studio/scripts/
 // seed-services.mjs) started from it.
 export const servicesEyebrow = "(What we do)";

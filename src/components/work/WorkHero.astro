@@ -30,7 +30,7 @@ const rank = (i) => {
       <div class="work-collage__wheel" style={`--count: ${cards.length}; --loop: ${collage.length}`}>
         {cards.map(({ image, focus }, i) => (
           <div class="work-collage__arm" style={`--i: ${i}; z-index: ${rank(i) + cards.length}`}>
-            <img class="work-collage__card" src={`assets/images/${image}-800.webp`} width="353" height="220" alt="" decoding="async" style={focus && `object-position: ${focus}`}>
+            <img class="work-collage__card" src={`/assets/images/${image}-800.webp`} width="353" height="220" alt="" decoding="async" style={focus && `object-position: ${focus}`}>
           </div>
         ))}
       </div>
@@ -46,7 +46,7 @@ const rank = (i) => {
         <label class="work-search__title" for="work-search-input">{searchTitle}</label>
         <div class="work-search__field">
           <input class="work-search__input" id="work-search-input" type="search" name="q" placeholder={searchPlaceholder} autocomplete="off" enterkeyhint="search">
-          <button class="work-search__submit" type="submit" aria-label="Search"><img src="assets/icons/search.svg" width="24" height="24" alt=""></button>
+          <button class="work-search__submit" type="submit" aria-label="Search"><img src="/assets/icons/search.svg" width="24" height="24" alt=""></button>
         </div>
       </form>
       {suggestions.length > 0 && (

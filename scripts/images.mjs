@@ -34,11 +34,23 @@ const imageWidths = (name) =>
   IMAGE_WIDTHS[name] ??
   (/^(cms\/)?services\/[^/]+(?<!-poster)\.(jpe?g|png)$/i.test(name)
     ? [800, 1400]
-    : /^(about\/gallery-\d+|selected\/[^/]+)\.(jpe?g|png)$/i.test(name)
+    : /^(about\/gallery-\d+|selected\/[^/]+|cms\/work\/[^/]+-header)\.(jpe?g|png)$/i.test(name)
       ? [800, 1400]
       : /^(cms\/(work-page\/collage-\d+|work\/[^/]+)|work\/[^/]+|menu\/[^/]+)\.(jpe?g|png)$/i.test(name)
         ? [800]
-        : []);
+        : /^cms\/detail\/|^detail\//i.test(name)
+          ? [800, 1400]
+          : []);
+// Project detail pictures (/work/<slug>, 10 Dec 2026) may be whole page
+// screenshots, far taller than wide: sized by their width (the widest box is
+// 1130 on a 1440 screen, ×2), not their longer side, and never taller than
+// WebP allows.
+const DETAIL_WIDTH = 2260;
+const WEBP_MAX = 16383;
+const detailSize = async (file) => {
+  const { width, height } = await sharp(file).metadata();
+  return { width: Math.min(DETAIL_WIDTH, width, Math.floor((WEBP_MAX * width) / height)) };
+};
 const IMAGE_STRETCH = { "hero/coin.png": [1024, 960] };
 
 const newer = async (from, to) => {
@@ -62,11 +74,14 @@ for await (const file of glob(`${SRC}/**/*.*`)) {
   const webp = out.replace(/\.(jpe?g|png)$/i, ".webp");
   if (await newer(file, webp)) {
     const stretch = IMAGE_STRETCH[name];
-    await sharp(file)
+    const detail = /^cms\/detail\/|^detail\//i.test(name);
+    await sharp(file, { limitInputPixels: false })
       .resize(
         stretch
           ? { width: stretch[0], height: stretch[1], fit: "fill" }
-          : { width: IMAGE_MAX, height: IMAGE_MAX, fit: "inside", withoutEnlargement: true },
+          : detail
+            ? await detailSize(file)
+            : { width: IMAGE_MAX, height: IMAGE_MAX, fit: "inside", withoutEnlargement: true },
       )
       .webp({ quality: 80 })
       .toFile(webp);
@@ -77,7 +92,7 @@ for await (const file of glob(`${SRC}/**/*.*`)) {
   for (const width of imageWidths(name)) {
     const copy = webp.replace(/\.webp$/, `-${width}.webp`);
     if (!(await newer(file, copy))) continue;
-    await sharp(file).resize({ width, withoutEnlargement: true }).webp({ quality: 80 }).toFile(copy);
+    await sharp(file, { limitInputPixels: false }).resize({ width, withoutEnlargement: true }).webp({ quality: 80 }).toFile(copy);
     written++;
   }
 }

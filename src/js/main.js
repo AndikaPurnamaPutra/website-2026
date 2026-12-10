@@ -21,6 +21,7 @@ import { initWorkTabs } from "./work-tabs.js";
 import { initWorkSearch } from "./work-search.js";
 import { initWorkIntro } from "./work-intro.js";
 import { initWorkCollage } from "./work-collage.js";
+import { initDetailPage } from "./detail-page.js";
 import { initMarquees } from "./marquee.js";
 import { initTrustedIntro } from "./trusted-intro.js";
 import { initMilestoneReceipt } from "./milestone-receipt.js";
@@ -80,6 +81,7 @@ function initPage(first) {
   cleanups.push(initWorkCollage());
   cleanups.push(initWorkTabs());
   cleanups.push(initWorkCursor());
+  cleanups.push(initDetailPage());
   cleanups.push(initMarquees());
   cleanups.push(initTrustedIntro());
   cleanups.push(initMilestoneReceipt());

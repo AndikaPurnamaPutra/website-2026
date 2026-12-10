@@ -80,12 +80,12 @@ const SIZES = "(max-width: 743px) 90vw, (max-width: 1023px) 45vw, 23vw";
     <ul class="work-list">
       {ordered.map(({ project, i }, n) => {
         const Tag = project.href ? "a" : "div";
-        const link = project.href ? { href: project.href, target: "_blank", rel: "noopener" } : {};
+        const link = project.href ? { href: project.href } : {};
         return (
           <>
           <li class="work-list__item" data-result={i} data-kind={project.kind}>
             <Tag class="work-list__row" {...link}>
-              <span class="work-list__thumb"><img src={`assets/images/${project.image}-800.webp`} width="140" height="78" alt="" loading="lazy" decoding="async" style={project.focus && `object-position: ${project.focus}`}></span>
+              <span class="work-list__thumb"><img src={`/assets/images/${project.image}-800.webp`} width="140" height="78" alt="" loading="lazy" decoding="async" style={project.focus && `object-position: ${project.focus}`}></span>
               <span class="work-list__title">{project.title}</span>
               <span class="work-list__kind text-muted">{kinds[project.kind]}</span>
               <span class="work-list__meta project-card__meta text-muted">{project.meta.map((word) => <span>{word}</span>)}</span>

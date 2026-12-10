@@ -8,7 +8,7 @@ import { workPage as workPageFallback } from "./work-page.js";
 
 const cms = import.meta.glob("./cms/*.json", { eager: true, import: "default" });
 
-// Picture and video names are paths under assets/images/ (without extension).
+// Picture and video names are paths under /assets/images/ (without extension).
 export const servicesSection = cms["./cms/services.json"] ?? {
   eyebrow: servicesEyebrow,
   note: servicesNote,

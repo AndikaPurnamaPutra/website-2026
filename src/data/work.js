@@ -1,7 +1,7 @@
 // Our Work (src/components/home/OurWork.astro), used when the CMS has no
 // content (src/data/cms.js); the CMS import (studio/scripts/seed-work.mjs)
 // started from it. Captions are written exactly as in Figma (user decision,
-// 23 Oct 2026). image: a path under assets/images/ without extension. Each
+// 23 Oct 2026). image: a path under /assets/images/ without extension. Each
 // card is one 4:3 frame filled by the picture (plan 41, decision 1; Figma's
 // per-card crops removed).
 export const ourWork = {

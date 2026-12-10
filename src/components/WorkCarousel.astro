@@ -1,6 +1,6 @@
 ---
 // Project carousel from Figma (Our Work 1523:3330 / 1523:3359).
-// Each item: { title, image, focus? }. image: a path under assets/images/
+// Each item: { title, image, focus? }. image: a path under /assets/images/
 // without extension; the card is one 4:3 frame the picture fills (plan 41,
 // decision 1), focus (the Studio's hotspot) its object-position.
 const { title, items } = Astro.props;
@@ -9,14 +9,14 @@ const { title, items } = Astro.props;
   <div class="container work-carousel__header">
     <h3 class="work-carousel__title text-heading-28">{title}</h3>
     <div class="work-carousel__nav">
-      <button class="work-carousel__arrow work-carousel__arrow--prev" type="button" aria-label={`Previous ${title}`} data-work-prev><img src="assets/icons/caret-right.svg" width="24" height="24" alt=""></button>
-      <button class="work-carousel__arrow" type="button" aria-label={`Next ${title}`} data-work-next><img src="assets/icons/caret-right.svg" width="24" height="24" alt=""></button>
+      <button class="work-carousel__arrow work-carousel__arrow--prev" type="button" aria-label={`Previous ${title}`} data-work-prev><img src="/assets/icons/caret-right.svg" width="24" height="24" alt=""></button>
+      <button class="work-carousel__arrow" type="button" aria-label={`Next ${title}`} data-work-next><img src="/assets/icons/caret-right.svg" width="24" height="24" alt=""></button>
     </div>
   </div>
   <div class="work-carousel__viewport" data-work-viewport>
     <ul class="work-carousel__track">
       {items.map((item) => (
-        <li class="work-card"><a class="work-card__link" href="#"><span class="work-card__media"><img class="work-card__image" src={`assets/images/${item.image}-800.webp`} srcset={`assets/images/${item.image}-800.webp 800w, assets/images/${item.image}.webp 2000w`} sizes="(max-width: 743.98px) 72vw, (max-width: 1023.98px) 39vw, 23vw" alt="" loading="lazy" decoding="async" style={item.focus && `object-position: ${item.focus}`}></span><span class="work-card__title text-13">{item.title}</span></a></li>
+        <li class="work-card"><a class="work-card__link" href="#"><span class="work-card__media"><img class="work-card__image" src={`/assets/images/${item.image}-800.webp`} srcset={`/assets/images/${item.image}-800.webp 800w, /assets/images/${item.image}.webp 2000w`} sizes="(max-width: 743.98px) 72vw, (max-width: 1023.98px) 39vw, 23vw" alt="" loading="lazy" decoding="async" style={item.focus && `object-position: ${item.focus}`}></span><span class="work-card__title text-13">{item.title}</span></a></li>
       ))}
     </ul>
   </div>

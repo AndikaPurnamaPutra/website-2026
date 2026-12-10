@@ -1,0 +1,40 @@
+---
+// A project's own page, /work/<slug> (Figma "Work - Design Showcase -
+// Goobly" 2577:8874; docs/implementation/45-project-detail.md): every kind
+// has one (user, 10 Dec 2026). The header, the header picture, the blocks
+// written in the Studio (text, picture, tablet), "More <kind>" and the
+// scroll menu at the right.
+import Default from "../../layouts/Default.astro";
+import PageMeta from "../../components/PageMeta.astro";
+import DetailHeader from "../../components/detail/DetailHeader.astro";
+import DetailBlocks from "../../components/detail/DetailBlocks.astro";
+import DetailMore from "../../components/detail/DetailMore.astro";
+import { workPage } from "../../data/cms.js";
+
+export function getStaticPaths() {
+  // One page a slug (the load test's copies share their original's).
+  const seen = new Set();
+  return workPage.projects
+    .filter(({ slug }) => slug && !seen.has(slug) && seen.add(slug))
+    .map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const detail = project.detail ?? { tags: [], tools: [], header: null, blocks: [] };
+const kindTitle = workPage.kinds[project.kind];
+const description = detail.blocks.find((block) => block.type === "text")?.html?.replace(/<[^>]+>/g, "").slice(0, 160)
+  || `${project.title}: ${project.meta.join(" · ")}, by One Week Wonders Studio™.`;
+---
+<Default namespace="detail">
+  <PageMeta slot="meta" title={`${project.title} — OWW`} description={description} path={`work/${project.slug}`} />
+  <article class="detail">
+    <DetailHeader project={project} detail={detail} kindTitle={kindTitle} />
+    <DetailBlocks project={project} detail={detail} />
+    <DetailMore project={project} kindTitle={kindTitle} />
+    <nav class="detail-progress" aria-label="Page position" data-detail-progress>
+      {Array.from({ length: 9 }, (_, i) => (
+        <button class="detail-progress__tick" type="button" aria-label={`Go to ${Math.round((i / 8) * 100)}% of the page`} data-detail-tick={i}></button>
+      ))}
+    </nav>
+  </article>
+</Default>

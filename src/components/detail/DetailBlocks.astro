@@ -1,0 +1,54 @@
+---
+// The project page's blocks, in the Studio's order (Figma 2587:9748 to
+// 2587:10545): text (a heading and paragraphs or a list), a picture as wide
+// as the text (670) or wider (1130), and a tablet whose screen scrolls the
+// picture as the page passes it (src/js/detail-tablet.js). Text and
+// text-wide pictures next to each other make one column (52 apart); each
+// column, wide picture and tablet is 100 from the next.
+const { project, detail } = Astro.props;
+
+const groups = [];
+for (const block of detail.blocks) {
+  const flow = block.type === "text" || (block.type === "image" && block.width === "text");
+  const last = groups.at(-1);
+  if (flow && last?.type === "column") last.blocks.push(block);
+  else groups.push(flow ? { type: "column", blocks: [block] } : block);
+}
+const src = (image) => `/assets/images/${image}`;
+const srcset = (image) => `${src(image)}-800.webp 800w, ${src(image)}-1400.webp 1400w, ${src(image)}.webp 2260w`;
+---
+{groups.length > 0 && (
+  <div class="detail-blocks">
+    {groups.map((group) => {
+      if (group.type === "column") {
+        return (
+          <div class="detail-column">
+            {group.blocks.map((block) =>
+              block.type === "text" ? (
+                <section class="detail-text">
+                  {block.heading && <h2 class="detail-text__heading">{block.heading}</h2>}
+                  {block.html && <div class="detail-text__body" set:html={block.html} />}
+                </section>
+              ) : (
+                <img class="detail-image" src={`${src(block.image)}-1400.webp`} srcset={srcset(block.image)} sizes="(max-width: 743px) 92vw, 670px" width={block.w} height={block.h} alt={block.alt} loading="lazy" decoding="async">
+              ),
+            )}
+          </div>
+        );
+      }
+      if (group.type === "image") {
+        return <img class="detail-image detail-image--wide" src={`${src(group.image)}-1400.webp`} srcset={srcset(group.image)} sizes="(max-width: 1023px) 92vw, 79vw" width={group.w} height={group.h} alt={group.alt} loading="lazy" decoding="async">;
+      }
+      return (
+        <section class="detail-tablet" aria-label={group.alt || `${project.title} on a tablet`} data-detail-tablet data-header-hide="through">
+          <div class="detail-tablet__stage">
+            <img class="detail-tablet__device" src="/assets/images/detail/tablet.webp" srcset="/assets/images/detail/tablet-800.webp 800w, /assets/images/detail/tablet-1400.webp 1400w, /assets/images/detail/tablet.webp 1820w" sizes="88vw" width="1820" height="1284" alt="" loading="lazy" decoding="async">
+            <div class="detail-tablet__screen">
+              <img class="detail-tablet__page" src={`${src(group.image)}-1400.webp`} srcset={srcset(group.image)} sizes="78vw" width={group.w} height={group.h} alt={group.alt} loading="lazy" decoding="async" data-detail-tablet-page>
+            </div>
+          </div>
+        </section>
+      );
+    })}
+  </div>
+)}

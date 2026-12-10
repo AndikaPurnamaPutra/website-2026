@@ -16,7 +16,7 @@ import { photos, team } from "../data/about.js";
             The picture is taller than the frame (more of Figma's original
             photo above Figma's crop), so it can move in it as the page
             scrolls. */}
-        <div class="about-intro__photo"><img src="assets/images/about/team.webp" srcset="assets/images/about/team-800.webp 800w, assets/images/about/team-1400.webp 1400w, assets/images/about/team.webp 2000w" sizes="100vw" width="1360" height="728" fetchpriority="high" alt="The One Week Wonders team together outdoors"></div>
+        <div class="about-intro__photo"><img src="/assets/images/about/team.webp" srcset="/assets/images/about/team-800.webp 800w, /assets/images/about/team-1400.webp 1400w, /assets/images/about/team.webp 2000w" sizes="100vw" width="1360" height="728" fetchpriority="high" alt="The One Week Wonders team together outdoors"></div>
         <div class="about-intro__body">
           <div class="about-intro__text">
             <p class="about-intro__lead">One Week Wonders is a fast-moving creative team built to eliminate the long meetings and endless alignment meeting that keep great ideas grounded.</p>
@@ -38,7 +38,7 @@ import { photos, team } from "../data/about.js";
       <div class="container">
         <div class="about-gallery__photos">
           {photos.map(([file, [x, y, w, h], alt], i) => (
-            <figure class="about-gallery__photo" style={`--x: ${x}; --y: ${y}; --w: ${w}; --h: ${h}`}><img src={`assets/images/about/${file.replace(/\.webp$/, "-800.webp")}`} srcset={`assets/images/about/${file.replace(/\.webp$/, "-800.webp")} 800w, assets/images/about/${file.replace(/\.webp$/, "-1400.webp")} 1400w, assets/images/about/${file} 2000w`} sizes={`(max-width: 743.98px) 90vw, ${Math.round((w / 1440) * 100)}vw`} width={w} height={h} alt={alt} loading="lazy">{i === 0 && <span class="about-gallery__play glass-button"><span class="text-14 text-medium">Play Video</span><img src="assets/icons/play.svg" width="16" height="16" alt=""></span>}
+            <figure class="about-gallery__photo" style={`--x: ${x}; --y: ${y}; --w: ${w}; --h: ${h}`}><img src={`/assets/images/about/${file.replace(/\.webp$/, "-800.webp")}`} srcset={`/assets/images/about/${file.replace(/\.webp$/, "-800.webp")} 800w, /assets/images/about/${file.replace(/\.webp$/, "-1400.webp")} 1400w, /assets/images/about/${file} 2000w`} sizes={`(max-width: 743.98px) 90vw, ${Math.round((w / 1440) * 100)}vw`} width={w} height={h} alt={alt} loading="lazy">{i === 0 && <span class="about-gallery__play glass-button"><span class="text-14 text-medium">Play Video</span><img src="/assets/icons/play.svg" width="16" height="16" alt=""></span>}
             </figure>
           ))}
         </div>

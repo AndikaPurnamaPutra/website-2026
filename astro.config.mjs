@@ -17,8 +17,8 @@ export default defineConfig({
   build: {
     // dist/about.html, not about/index.html: Vercel serves it at /about
     // (vercel.json cleanUrls; /about.html redirects there), and links use
-    // /about. No trailing slash: at /about/ the pages' relative asset paths
-    // (assets/…) would point into /about/assets/.
+    // /about. Asset paths start at the site's root (/assets/…, since 10 Dec
+    // 2026), so pages one folder down (/work/<slug>) find them too.
     format: "file",
     // One stylesheet, not inlined into the page.
     inlineStylesheets: "never",
