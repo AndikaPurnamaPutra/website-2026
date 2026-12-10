@@ -62,7 +62,7 @@ export function initWorkTabs() {
   // the top of the screen while the header is slid away (scrolling down;
   // src/js/header.js, the bar follows it: _work.scss).
   const stuckTop = () => parseFloat(getComputedStyle(bar).top);
-  const restingBottom = (headerAway) => (headerAway ? -1 : stuckTop()) + bar.offsetHeight;
+  const restingBottom = (headerAway) => (headerAway ? 0 : stuckTop()) + bar.offsetHeight;
   // A section counts as reached once it is under the bar wherever the bar
   // is (user, 10 Dec 2026: with the header slid away the bar rose 65 above
   // where the section had been brought to, so the tab clicked stayed unlit

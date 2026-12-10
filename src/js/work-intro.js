@@ -31,7 +31,6 @@ const COLLAGE_TURN = 36; // ° it rolls in from (about 2 pictures, 15° apart)
 const COLLAGE_FADE = 0.9; // s the collage takes to fade in
 const WAIT = 1500; // ms at most for the collage's pictures before it plays
 const SELECTED_AFTER = 0.6; // s after the hero starts, at the earliest
-const LINE_IN = 1.2; // s the bar's lines take to draw (as the Services lines)
 const START = "top 85%";
 
 // rise(), openCards() and clearCards(): src/js/work-motion.js.
@@ -207,8 +206,8 @@ function setUpSelected(plays) {
 }
 
 // The bar and the three sections (Case Study, Live Sites, Design Showcase).
-// The bar: its lines drawn from the left (_work.scss: --work-tabs-line),
-// then the tabs and the search box rise. Each section: its title and "See
+// The bar: the tabs and the search box rise (no lines since 10 Dec 2026,
+// as Figma 2545:5004). Each section: its title and "See
 // all" rise, then its cards row by row as each row comes up the screen
 // (a whole section at once was slow to fill a long grid).
 function setUpBrowse(plays) {
@@ -222,8 +221,7 @@ function setUpBrowse(plays) {
       bar,
       gsap
         .timeline({ onComplete: () => gsap.set(parts, { clearProps: "transform,clipPath" }) })
-        .fromTo(bar, { "--work-tabs-line": 0 }, { "--work-tabs-line": 1, duration: LINE_IN, ease: "power3.inOut" }, 0)
-        .add(rise(parts, { stagger: PART_GAP }, PART_RISE), 0.15),
+        .add(rise(parts, { stagger: PART_GAP }, PART_RISE), 0),
     );
   }
 
@@ -258,7 +256,6 @@ function setUpBrowse(plays) {
 
   return () => {
     if (bar) {
-      gsap.set(bar, { clearProps: "--work-tabs-line" });
       gsap.set(bar.querySelectorAll(".work-tabs__tab, .work-tabs__search"), { clearProps: "transform,clipPath" });
     }
     sections.forEach((section) => {
