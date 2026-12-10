@@ -276,9 +276,10 @@
     list-style: disc;
   }
 
+  // Figma 2587:9754: Geist Bold, the same grey; the site has Geist up to
+  // SemiBold (a faked bold looks smeared).
   strong {
     font-weight: 600;
-    color: var(--color-ink-2);
   }
 }
 
