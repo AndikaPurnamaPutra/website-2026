@@ -20,9 +20,9 @@ const index = projects.map((project) => ({
   kind: project.kind,
   words: [project.title, ...project.categories, project.format, ...project.keywords, kinds[project.kind], project.meta.at(-1)].filter(Boolean).join(" "),
 }));
-// Cards: Case Study and Live in three columns, Showcase in four (Figma).
-const CELL = { caseStudy: [440, 244], live: [440, 244], showcase: [325, 244] };
-const SIZES = { caseStudy: "(max-width: 743px) 90vw, (max-width: 1023px) 45vw, 31vw", live: "(max-width: 743px) 90vw, (max-width: 1023px) 45vw, 31vw", showcase: "(max-width: 743px) 90vw, (max-width: 1023px) 45vw, 23vw" };
+// Cards: every kind in four columns, 325 × 244, titles 16 (Figma 2545:5682).
+const CELL = [325, 244];
+const SIZES = "(max-width: 743px) 90vw, (max-width: 1023px) 45vw, 23vw";
 ---
 <div class="work-results" data-work-results hidden>
   <div class="container work-results__bar">
@@ -35,7 +35,7 @@ const SIZES = { caseStudy: "(max-width: 743px) 90vw, (max-width: 1023px) 45vw, 3
     {/* View mode: a dropdown of our own (user, 25 Nov 2026), as Contact's
         Turnaround: a button and a list that drops below it; work-search.js. */}
     <div class="work-results__view">
-      <span class="work-results__label" id="results-view-label">View mode</span>
+      <span class="work-results__label" id="results-view-label">View mode :</span>
       <div class="work-view" data-results-view>
         <button class="work-view__button" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="results-view-label results-view-value">
           <span id="results-view-value" data-view-value>Grid</span>
@@ -63,8 +63,8 @@ const SIZES = { caseStudy: "(max-width: 743px) 90vw, (max-width: 1023px) 45vw, 3
           </div>
           <div class={`work-results__cards work-results__cards--${kind}`}>
             {projects.map((project, i) => project.kind === kind && (
-              <div class="work-results__item" data-result={i} style={`--w: ${CELL[kind][0]}; --h: ${CELL[kind][1]}`}>
-                <ProjectCard project={project} width={CELL[kind][0]} height={CELL[kind][1]} sizes={SIZES[kind]} badge={kind === "live" ? "light" : null} small={kind !== "caseStudy"} playVideo />
+              <div class="work-results__item" data-result={i} style={`--w: ${CELL[0]}; --h: ${CELL[1]}`}>
+                <ProjectCard project={project} width={CELL[0]} height={CELL[1]} sizes={SIZES} badge={kind === "live" ? "light" : null} playVideo />
               </div>
             ))}
           </div>

@@ -202,17 +202,9 @@
   img {
     width: fs(20);
     height: fs(20);
-    transition: rotate 0.45s cubic-bezier(0.33, 1, 0.68, 1);
   }
 
-  // Pointed at (user, 25 Nov 2026): both stay white (as the search, user:
-  // the same); only the ✕ turns a quarter. Pressed: both go down and spring
-  // back (src/js/work-search.js).
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    &[data-search-clear]:hover img {
-      rotate: 90deg;
-    }
-  }
+  // Pressed: it goes down and springs back (src/js/work-search.js).
 }
 
 .work-search__recent {
@@ -1060,7 +1052,6 @@ $pill-glide: 0.5s cubic-bezier(0.33, 1, 0.68, 1);
   }
 }
 
-.work-search__submit[hidden],
 .work-search__clear-text[hidden] {
   display: none;
 }
@@ -1239,15 +1230,13 @@ $pill-glide: 0.5s cubic-bezier(0.33, 1, 0.68, 1);
   border-top: 1px solid var(--color-divider);
 }
 
+// Every kind in four columns, 325 × 244 (Figma 2545:5682, 10 Dec 2026;
+// Case Study and Live were three).
 .work-results__cards {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   align-items: start;
   gap: fluid(32) var(--grid-gutter);
-}
-
-.work-results__cards--showcase {
-  grid-template-columns: repeat(4, 1fr);
 }
 
 // "Load more" (user, 25 Nov 2026): the site's button, centred under the
@@ -1290,7 +1279,8 @@ $pill-glide: 0.5s cubic-bezier(0.33, 1, 0.68, 1);
 // hover (2361:2586) the row greys and a 140 × 78 picture opens at its left,
 // pushing the title to 170.
 .work-list {
-  margin-top: fluid(60);
+  // 40 under the summary (Figma 2545:5880, 10 Dec 2026; was 60).
+  margin-top: fluid(40);
   // 120 under the last row before the footer, as the grid's groups
   // (.work-section) end (user, 25 Nov 2026: it had none).
   padding-bottom: fluid(120);
@@ -1301,9 +1291,11 @@ $pill-glide: 0.5s cubic-bezier(0.33, 1, 0.68, 1);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) fluid(329) fluid(325);
   align-items: center;
+  // 95 with its line, as Figma: the 78 picture and 8 above and below.
   min-height: fs(95);
-  padding: fs(10) fluid(16);
-  border-bottom: 1px solid var(--color-line);
+  padding: fs(8) fluid(16);
+  // #f3f3f3 as Figma (user, 10 Dec 2026; was #cacaca).
+  border-bottom: 1px solid var(--color-field);
   transition: background-color 0.3s;
 }
 
@@ -1395,8 +1387,7 @@ $pill-glide: 0.5s cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 @include below-laptop {
-  .work-results__cards,
-  .work-results__cards--showcase {
+  .work-results__cards {
     grid-template-columns: repeat(2, 1fr);
   }
 
@@ -1428,8 +1419,7 @@ $pill-glide: 0.5s cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 @include mobile {
-  .work-results__cards,
-  .work-results__cards--showcase {
+  .work-results__cards {
     grid-template-columns: 1fr;
   }
 

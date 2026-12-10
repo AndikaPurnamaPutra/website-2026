@@ -86,7 +86,6 @@ export function initWorkSearch() {
   const viewOptions = [...viewList.children];
   const tabs = [...document.querySelectorAll(".work-tabs__tab")];
   const tabsInput = document.querySelector(".work-tabs__search .work-search__input");
-  const submit = document.querySelector("[data-search-submit]");
   const clears = [...document.querySelectorAll("[data-search-clear]")];
   const chips = document.querySelector("[data-search-chips]");
   const kindTitle = Object.fromEntries(groups.map((group) => [group.dataset.resultsGroup, group.querySelector(".work-section-title").textContent]));
@@ -219,7 +218,6 @@ export function initWorkSearch() {
     results.hidden = !active;
     browse.forEach((part) => (part.hidden = active));
     clears.forEach((button) => (button.hidden = !active));
-    if (submit) submit.hidden = active;
     if (tabsInput) tabsInput.value = query;
     document.querySelectorAll(".work-search__form .work-search__input").forEach((input) => (input.value = query));
     if (!active) {
@@ -254,8 +252,8 @@ export function initWorkSearch() {
     results.querySelector("[data-results-count]").textContent = `${total} ${total === 1 ? "Result" : "Results"}`;
     results.querySelector("[data-results-summary]").textContent = `${Object.entries(counts)
       .filter(([kind, n]) => !typeKind || kind === typeKind || n > 0)
-      .map(([kind, n]) => `${n} ${kindTitle[kind]}`)
-      .join(", ")}.`;
+      .map(([kind, n]) => `${n} ${kindTitle[kind].toLowerCase()}`)
+      .join(", ")}`;
     results.querySelector("[data-results-query]").textContent = query || kindTitle[typeKind];
     empty.hidden = total > 0;
     gridView.hidden = total === 0 || view() !== "grid";
@@ -388,9 +386,7 @@ export function initWorkSearch() {
   });
   clears.forEach((button) =>
     on(button, "click", () => {
-      // The ✕ (a white button) presses as the search does; "Clear search" (text) does not.
-      const after = button.classList.contains("work-search__submit") && pressButton(button) ? PRESS : 0;
-      go("/work", { after });
+      go("/work");
     }),
   );
   // "Load more": PAGE more of its kind, in place; the first new one takes
