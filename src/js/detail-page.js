@@ -8,7 +8,7 @@ import { getSmoothScroll } from "./smooth-scroll.js";
 export function initDetailPage() {
   const page = document.querySelector(".detail");
   if (!page) return () => {};
-  const cleanups = [initShare(page), initTablets(page), initProgress(page)];
+  const cleanups = [initShare(page), initLike(page), initTablets(page), initProgress(page)];
   return () => cleanups.forEach((cleanup) => cleanup());
 }
 
@@ -43,6 +43,111 @@ function initShare(page) {
   return () => {
     clearTimeout(timer);
     button.removeEventListener("click", onClick);
+  };
+}
+
+// Like (placeholder, user 11 Dec 2026): filled and one more while pressed,
+// remembered in this browser only (nothing is counted anywhere yet).
+function initLike(page) {
+  const button = page.querySelector("[data-detail-like]");
+  if (!button) return () => {};
+  const key = `oww-like-${button.dataset.detailLike}`;
+  const count = button.querySelector("[data-detail-like-count]");
+  const base = Number(button.dataset.count) || 0;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // The number rolls digit by digit, as an odometer (user, 11 Dec 2026):
+  // only the digits that change move (10 → 11: the last one), the old one
+  // sliding up and out, the new one in from below (the other way when
+  // unliked). Each digit has its own window (_detail.scss); one more or
+  // fewer digit (9 → 10) rolls in or out at the front.
+  const timing = { duration: 320, easing: "cubic-bezier(0.33, 1, 0.68, 1)" };
+  const rollDigit = (slot, digit, up) => {
+    const old = slot.lastElementChild;
+    if (old && old.textContent === digit) return;
+    slot.querySelectorAll("[data-leaving]").forEach((number) => number.remove());
+    const next = document.createElement("span");
+    next.textContent = digit;
+    slot.append(next);
+    if (!old) return;
+    old.dataset.leaving = "";
+    const out = up ? "-100%" : "100%";
+    const done = () => old.remove();
+    old.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: `translateY(${out})`, opacity: 0 }], timing).finished.then(done, done);
+    next.animate([{ transform: `translateY(${up ? "100%" : "-100%"})`, opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], timing);
+  };
+  const newSlot = () => {
+    const slot = document.createElement("span");
+    slot.className = "detail-like__digit";
+    return slot;
+  };
+  const roll = (value, up) => {
+    const digits = String(value).split("");
+    const slots = [...count.children];
+    if (still || !count.animate) {
+      count.replaceChildren(...digits.map((digit) => {
+        const slot = newSlot();
+        slot.append(Object.assign(document.createElement("span"), { textContent: digit }));
+        return slot;
+      }));
+      return;
+    }
+    while (slots.length < digits.length) {
+      const slot = newSlot();
+      count.prepend(slot);
+      slots.unshift(slot);
+    }
+    // Digits no longer needed at the front roll out, then go.
+    slots.slice(0, slots.length - digits.length).forEach((slot) => {
+      const old = slot.lastElementChild;
+      const done = () => slot.remove();
+      if (!old) return done();
+      old.animate([{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: `translateY(${up ? "-100%" : "100%"})` }], timing).finished.then(done, done);
+    });
+    slots.slice(slots.length - digits.length).forEach((slot, i) => rollDigit(slot, digits[i], up));
+  };
+  const show = (liked, animate = false) => {
+    button.setAttribute("aria-pressed", String(liked));
+    const value = base + (liked ? 1 : 0);
+    if (animate) roll(value, liked);
+    else if (count.textContent !== String(value)) {
+      count.replaceChildren(...String(value).split("").map((digit) => {
+        const slot = newSlot();
+        slot.append(Object.assign(document.createElement("span"), { textContent: digit }));
+        return slot;
+      }));
+    }
+  };
+  let liked = false;
+  try {
+    liked = localStorage.getItem(key) === "1";
+  } catch {
+    // Storage blocked: starts unliked.
+  }
+  show(liked);
+  const onClick = () => {
+    liked = !liked;
+    show(liked, true);
+    // The pop and burst (_detail.scss), played again on each like.
+    button.classList.remove("is-popping");
+    if (liked) {
+      void button.offsetWidth;
+      button.classList.add("is-popping");
+    }
+    try {
+      if (liked) localStorage.setItem(key, "1");
+      else localStorage.removeItem(key);
+    } catch {
+      // Not remembered.
+    }
+  };
+  const onEnd = (event) => {
+    if (event.animationName === "like-pop") button.classList.remove("is-popping");
+  };
+  button.addEventListener("click", onClick);
+  button.addEventListener("animationend", onEnd);
+  return () => {
+    button.removeEventListener("click", onClick);
+    button.removeEventListener("animationend", onEnd);
   };
 }
 
@@ -128,8 +233,22 @@ function initProgress(page) {
     if (lenis) lenis.scrollTo(target);
     else window.scrollTo({ top: target, behavior: "smooth" });
   };
+  // Dark over the tablet's section (Figma 2587:15200): while the section,
+  // or its pin (the held stretch), is behind the menu, in the window's
+  // middle.
+  const darks = [...page.querySelectorAll("[data-detail-tablet]")].map((section) => {
+    const area = section.parentElement?.classList.contains("pin-spacer") ? section.parentElement : section;
+    return ScrollTrigger.create({
+      trigger: area,
+      start: "top center",
+      end: "bottom center",
+      onToggle: (self) => menu.classList.toggle("is-on-dark", self.isActive),
+    });
+  });
   menu.addEventListener("click", onClick);
   return () => {
+    darks.forEach((dark) => dark.kill());
+    menu.classList.remove("is-on-dark");
     menu.removeEventListener("click", onClick);
     ScrollTrigger.removeEventListener("refresh", update);
     trigger.kill();

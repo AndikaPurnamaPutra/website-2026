@@ -3,8 +3,11 @@
 // "Work > <kind>" (links to the Work page and to that kind's list), the
 // title, the tags and tools (Studio, "Page" tab; the tags fall back to the
 // card's category and format), Share, Visit (only with a live address,
-// opened in a new tab) and the card's line. Likes and Views are left out
-// for now (user, 10 Dec 2026). The picture: the Studio's header picture,
+// opened in a new tab) and the card's line. Likes, Views and Visit as in
+// Figma (user, 11 Dec 2026): Likes and Views are placeholder numbers for now
+// (no counting yet); Like can be clicked (remembered in this browser only,
+// src/js/detail-page.js). Visit always shows, dimmed and not a link while
+// the project has no live address. The picture: the Studio's header picture,
 // or the cover.
 import { KINDS } from "../../data/work-kinds.js";
 
@@ -22,6 +25,9 @@ const TOOLS = {
   spline: ["Spline"],
 };
 const tools = detail.tools.map((tool) => TOOLS[tool]).filter(Boolean);
+// Placeholder numbers (user, 11 Dec 2026: "dummy dulu").
+const LIKES = 10;
+const VIEWS = 20;
 const header = detail.header ?? { image: project.image, focus: project.focus };
 const style = header.focus && `object-position: ${header.focus}`;
 ---
@@ -44,14 +50,27 @@ const style = header.focus && `object-position: ${header.focus}`;
   </div>
   <div class="detail-header__side">
     <div class="detail-header__actions">
-      <button class="detail-share" type="button" aria-label="Share this project" data-detail-share data-title={project.title}>
+      <button class="detail-pill detail-like" type="button" aria-pressed="false" data-detail-like={project.slug} data-count={LIKES}>
+        <span class="detail-like__icon"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14C8 14 1.5 10.5 1.5 6.375C1.5 5.48 1.856 4.621 2.489 3.989C3.121 3.356 3.98 3 4.875 3C6.287 3 7.496 3.769 8 5C8.504 3.769 9.713 3 11.125 3C12.02 3 12.879 3.356 13.512 3.989C14.144 4.621 14.5 5.48 14.5 6.375C14.5 10.5 8 14 8 14Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span><span class="detail-like__count" data-detail-like-count>{String(LIKES).split("").map((digit) => <span class="detail-like__digit"><span>{digit}</span></span>)}</span> Likes</span>
+      </button>
+      <span class="detail-pill">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 13.25V6.25M8 13.25V2.75M11 13.25V6.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        {VIEWS} Views
+      </span>
+      <span class="detail-header__divider" aria-hidden="true"></span>
+      <button class="detail-pill detail-share" type="button" aria-label="Share this project" data-detail-share data-title={project.title}>
         <img src="/assets/icons/share.svg" width="16" height="16" alt="">
         <span class="detail-share__note" role="status" data-detail-share-note></span>
       </button>
-      {project.liveUrl && (
+      {project.liveUrl ? (
         <a class="detail-visit" href={project.liveUrl} target="_blank" rel="noopener">
           Visit<img src="/assets/icons/arrow-up-right-white.svg" width="16" height="16" alt="">
         </a>
+      ) : (
+        <span class="detail-visit detail-visit--off" aria-disabled="true">
+          Visit<img src="/assets/icons/arrow-up-right-white.svg" width="16" height="16" alt="">
+        </span>
       )}
     </div>
     {project.meta.length > 0 && <p class="detail-header__meta">{project.meta.map((word) => <span>{word}</span>)}</p>}

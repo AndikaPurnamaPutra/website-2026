@@ -111,11 +111,12 @@
 .detail-header__actions {
   display: flex;
   align-items: center;
-  gap: fs(8);
+  gap: fs(10);
 }
 
-// Share (an outline circle) and Visit (dark): 35 high in Figma.
-.detail-share,
+// Likes, Views, Share (outline pills) and Visit (dark): 35 high in Figma
+// (2587:14319), the icon 16, 8 to the text.
+.detail-pill,
 .detail-visit {
   display: flex;
   align-items: center;
@@ -127,24 +128,103 @@
   font-size: fs-text(12);
   line-height: 1;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 
-  img {
+  img,
+  svg {
+    flex-shrink: 0;
     width: fs(16);
     height: fs(16);
   }
 }
 
-.detail-share {
+// With its line, 35 high (Share alone 50 × 35).
+.detail-pill {
   position: relative;
-  padding-inline: fs(13);
+  padding-block: fs(8.5);
+  color: var(--color-text-secondary);
   background: var(--color-white);
   border: 1px solid var(--color-line);
+
+  svg {
+    fill: none;
+  }
+}
+
+.detail-like,
+.detail-share {
   cursor: pointer;
   transition: border-color 0.3s ease-out;
 
   &:hover {
     border-color: var(--color-ink);
   }
+}
+
+// Liked (user, 11 Dec 2026): the heart turns pink and, on the click,
+// swells a little and settles (.is-popping, src/js/detail-page.js); the
+// pill stays as it is (a pink pill, as on Dribbble, and a ring and dots
+// bursting out were both too much; user). Unliked: back to an outline.
+// Reduced motion: the colour only.
+$like-pink: #ff3d7f;
+
+.detail-like__icon {
+  display: flex;
+  width: fs(16);
+  height: fs(16);
+
+  svg {
+    transition:
+      fill 0.3s ease-out,
+      color 0.3s ease-out;
+  }
+}
+
+.detail-like[aria-pressed="true"] .detail-like__icon svg {
+  color: $like-pink;
+  fill: $like-pink;
+}
+
+.detail-like.is-popping .detail-like__icon svg {
+  animation: like-pop 0.35s ease-out;
+}
+
+@keyframes like-pop {
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+// The number: each digit in its own window, where the old and new digit
+// share one cell while one rolls out and the other in
+// (src/js/detail-page.js), cut at its edges.
+.detail-like__count {
+  display: inline-flex;
+  vertical-align: bottom;
+  // Digits of one width, so the pill does not change size as 10 becomes 11.
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-like__digit {
+  display: inline-grid;
+  overflow: hidden;
+
+  > span {
+    grid-area: 1 / 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-like.is-popping .detail-like__icon svg {
+    animation: none;
+  }
+}
+
+// Between Views and Share: a line 8 high (Figma 2587:14331).
+.detail-header__divider {
+  width: 1px;
+  height: fs(8);
+  background: var(--color-line);
 }
 
 // "Link copied", under the button for a moment (src/js/detail-share.js).
@@ -180,14 +260,25 @@
   }
 }
 
+// No live address yet: shown as in Figma, dimmed, not a link.
+.detail-visit--off {
+  opacity: 0.35;
+  cursor: not-allowed;
+
+  &:hover {
+    background: var(--color-ink);
+  }
+}
+
 .detail-header__meta {
   display: flex;
   align-items: center;
-  gap: fs(8);
+  gap: fs(6);
   margin: 0;
   font-family: var(--font-body);
   font-size: fs-text(14);
-  line-height: calc(18 / 14);
+  // Figma 2587:14342: 170% lines (24 high), 6 between words and dots.
+  line-height: 1.7;
   letter-spacing: -0.02em;
   color: var(--color-text-secondary);
 
@@ -196,17 +287,18 @@
     display: inline-block;
     width: 4px;
     height: 4px;
-    margin-right: fs(8);
+    margin-right: fs(6);
     vertical-align: middle;
     background: currentColor;
     border-radius: 50%;
   }
 }
 
-// Header picture (2577:9012): 1130 × 680, 44 below the header.
+// Header picture (2577:9012): 1130 × 680, 44 below the header, whose
+// padding is 32 at the bottom (Figma 2584:9369: the picture at y 334).
 .detail-cover {
   width: fluid(1130);
-  margin: fluid(44) auto 0;
+  margin: calc(#{fluid(32)} + #{fluid(44)}) auto 0;
   overflow: hidden;
   border-radius: radius(16);
   background: var(--color-surface-muted);
@@ -418,7 +510,13 @@
 // Scroll menu (2577:9341): fixed at the right, nine ticks 8 apart; the one
 // for where the page is now longer and dark (src/js/detail-progress.js).
 // Click a tick to go there. Desktop only.
+// Over the white page no background (2577:9341); over the tablet's dark
+// section (2587:15974, .is-on-dark, src/js/detail-page.js) a faint light
+// pill and white ticks, the others at half.
 .detail-progress {
+  --tick: var(--color-line);
+  --tick-active: var(--color-ink);
+
   position: fixed;
   top: 50%;
   right: fluid(28);
@@ -426,9 +524,17 @@
   display: flex;
   flex-direction: column;
   padding: fs(16) fs(4);
-  background: var(--color-white);
+  background: transparent;
   border-radius: 999px;
   transform: translateY(-50%);
+  transition: background-color 0.3s ease-out;
+
+  &.is-on-dark {
+    --tick: rgba(255, 255, 255, 0.5);
+    --tick-active: var(--color-white);
+
+    background: rgba(238, 238, 238, 0.1);
+  }
 }
 
 .detail-progress__tick {
@@ -446,19 +552,19 @@
     align-self: center;
     width: 50%;
     height: 1px;
-    background: var(--color-line);
+    background: var(--tick);
     transition:
       width 0.3s ease-out,
       background-color 0.3s ease-out;
   }
 
   &:hover::before {
-    background: var(--color-ink);
+    background: var(--tick-active);
   }
 
   &.is-active::before {
     width: 100%;
-    background: var(--color-ink);
+    background: var(--tick-active);
   }
 }
 
@@ -495,6 +601,11 @@
 
   .detail-header__info {
     max-width: none;
+  }
+
+  // Likes to Visit are wider than a phone: onto a second line there.
+  .detail-header__actions {
+    flex-wrap: wrap;
   }
 
   .detail-cover {

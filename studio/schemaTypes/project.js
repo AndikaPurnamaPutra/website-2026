@@ -155,8 +155,9 @@ export const project = defineType({
       name: "liveUrl",
       title: "Alamat website live",
       type: "url",
-      description: "Tombol Visit di halaman project membuka alamat ini di tab baru.",
-      hidden: ({ parent }) => parent?.kind !== "live",
+      // Every kind (user, 11 Dec 2026): a Design Showcase or Case Study may
+      // have a live site too; required only for Live Sites.
+      description: "Tombol Visit di halaman project membuka alamat ini di tab baru. Wajib untuk Live Sites; boleh kosong untuk jenis lain (tombol Visit tidak tampil).",
       validation: (rule) =>
         rule.uri({ scheme: ["https", "http"] }).custom((value, { parent }) => (parent?.kind === "live" && !value ? "Wajib untuk Live Sites." : true)),
     }),
