@@ -1,7 +1,8 @@
 // Figma: Menu Bar 2425:119 (4 Dec 2026; was 1611:6986): the logo on the
 // left, the links in the middle, the button on the right; its texts in
-// Geist Medium (7 Dec 2026). Fixed bar: 20px padding at the top (Figma
-// 24px), 10px once scrolled (user, 7 Dec 2026). Transparent, without Figma's white
+// Geist Medium (7 Dec 2026). Fixed bar: 10px above and below (Figma 24px),
+// at the top as once scrolled (user, 11 Dec 2026; it was 20 at the top,
+// 10 scrolled since 7 Dec 2026). Transparent, without Figma's white
 // background and shadow, as on leoparpeix.com and jasminegunarto.com (user
 // decision): only the logo and links float over the page. Logo, text and
 // paddings keep Figma's size at every viewport width (not fluid), in rem so
@@ -16,16 +17,14 @@
   right: 0;
   left: 0;
   z-index: 100;
-  padding-block: 1.25rem; // 20px (Figma 24px; user)
+  padding-block: 0.625rem; // 10px, at the top and scrolled alike (user)
   // Inverts whatever lies behind it, as on leoparpeix.com (user decision):
   // white logo and links, blended by difference, read dark on white, light
   // on dark and in opposite colours over pictures.
   color: var(--color-white);
   mix-blend-mode: difference;
-  // Slides away (src/js/header.js); slimmer once scrolled (below).
-  transition:
-    transform 0.8s cubic-bezier(0.33, 1, 0.68, 1),
-    padding 0.4s cubic-bezier(0.33, 1, 0.68, 1);
+  // Slides away (src/js/header.js).
+  transition: transform 0.8s cubic-bezier(0.33, 1, 0.68, 1);
 
   // 1px extra so no hairline stays at a fractional height (browser zoom).
   &.is-hidden:not(:has(:focus-visible, .site-nav__item--work.is-shown)) {
@@ -85,11 +84,8 @@
 }
 
 // .is-dark too: it only says what lies behind the bar, now covered.
-// Slimmer while scrolled: 10px above and below instead of 20 (user, 7 Dec
-// 2026: the glass bar looked too tall).
 .site-header.is-scrolled:not(.is-menu-open),
 .site-header.is-scrolled.is-dark:not(.is-menu-open) {
-  padding-block: 0.625rem;
   color: var(--theme-fg);
   mix-blend-mode: normal;
 
