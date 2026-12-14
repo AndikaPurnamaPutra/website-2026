@@ -391,8 +391,9 @@ $like-pink: #ff3d7f;
 // stage. The section is never taller than the screen (user, 10 Dec 2026:
 // held in place, the tablet was cut at the top on a 900 high window); a
 // shorter one keeps the gradient across the full width and the stage, still
-// 4:3, in its middle. The screen runs on past the device to the section's
-// bottom; the page in it moves up while the section is held
+// 4:3, in its middle. The screen stays inside the device's frame (user,
+// 11 Dec 2026; Figma runs it on past the device to the section's bottom);
+// the page in it moves up while the section is held
 // (src/js/detail-page.js). The navbar hides over it (data-header-hide).
 .detail-tablet {
   position: relative;
@@ -423,12 +424,14 @@ $like-pink: #ff3d7f;
 .detail-tablet__screen {
   position: absolute;
   top: calc(100.98 / 1080 * 100%);
-  bottom: 0;
+  // The frame's inner bottom edge, measured on the device picture
+  // (detail/tablet.png: 1205 of its 1284 px, at 875.8 of the 1080).
+  bottom: calc((1080 - 875.8) / 1080 * 100%);
   left: calc(162.92 / 1440 * 100%);
   width: calc(1114.18 / 1440 * 100%);
   overflow: hidden;
   background: var(--color-white);
-  border-radius: calc(22.56 / 1440 * 100cqw) calc(22.56 / 1440 * 100cqw) 0 0;
+  border-radius: calc(22.56 / 1440 * 100cqw);
 }
 
 .detail-tablet__page {
