@@ -86,7 +86,7 @@ const TESTIMONIALS = [
     name: "Maker Athian",
     role: "Founder",
   },
-  { company: "BOWT", logo: "src/assets/images/testimonials/bowt.svg", height: 18, noise: true, quote: "“Great project management from Izet and a dedicated team that delivered a really good result—I’ll definitely choose OWW again.”", name: "Jelmer Stelpstra", role: "Owner" },
+  { company: "BOWT", logo: "src/assets/images/testimonials/bowt.svg", height: 18, quote: "“Great project management from Izet and a dedicated team that delivered a really good result—I’ll definitely choose OWW again.”", name: "Jelmer Stelpstra", role: "Owner" },
   { company: "bunny.net", logo: "src/assets/images/testimonials/bunny-light.svg", height: 24, quote: "“It’s been a pleasure working with such a talented team over the years—thank you for turning every crazy idea into amazing graphics!”", name: "Jure Anzelj", role: "Head of Marketing" },
   { company: "Kaam Care", logo: "src/assets/images/testimonials/kaam-care.svg", height: 24, quote: "“Highly recommend working with them. They have a great communication skills and complete projects fast with excellent results.”", name: "Assad Qureshi", role: "Founder" },
 ];
@@ -125,7 +125,6 @@ for (const [i, item] of TESTIMONIALS.entries()) {
       name: item.name,
       role: item.role,
       avatar: await upload("images", `src/assets/images/testimonials/avatar-${i + 1}.png`, "image/png"),
-      noise: Boolean(item.noise),
     },
   });
 }

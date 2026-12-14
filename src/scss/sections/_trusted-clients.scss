@@ -170,12 +170,6 @@
   border-radius: radius(8);
 }
 
-// Figma "Noise" effect (black 20% grain), only on the BOWT card.
-.testimonial-card--noise {
-  background-image: url("/assets/images/testimonials/noise.svg");
-  background-size: 100% 100%;
-}
-
 .testimonial-card__logo {
   align-self: flex-start;
   width: calc(var(--w) * var(--px));

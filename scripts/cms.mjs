@@ -65,7 +65,7 @@ const QUERY = `{
       name, logoHeight, href, "logo": logo{ "url": asset->url, "id": asset->_id }
     },
     "testimonials": *[_type == "testimonial" && show != false && defined(logo.asset) && defined(avatar.asset)] | order(orderRank) [0...8] {
-      company, logoHeight, quote, name, role, noise,
+      company, logoHeight, quote, name, role,
       "logo": logo{ "url": asset->url, "id": asset->_id },
       "avatar": avatar{ hotspot, "url": asset->url, "id": asset->_id }
     }
@@ -210,7 +210,6 @@ const trusted = async (section) => {
       role: item.role,
       avatar: `cms/${name}-avatar`,
       avatarFocus: focus(item.avatar.hotspot),
-      noise: Boolean(item.noise),
     });
   }
   return { eyebrow: section.eyebrow, heading: section.heading, more: section.more, clients, testimonials };

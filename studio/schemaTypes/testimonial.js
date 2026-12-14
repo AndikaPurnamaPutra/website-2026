@@ -78,13 +78,6 @@ export const testimonial = defineType({
       description: "Ditampilkan bulat, 34px. Persegi, minimal 68px (lebih besar lebih baik). Klik wajahnya (titik fokus).",
       validation: (rule) => rule.required(),
     }),
-    defineField({
-      name: "noise",
-      title: "Kartu bertekstur (noise)",
-      type: "boolean",
-      description: "Latar kartu berbintik halus, seperti kartu BOWT.",
-      initialValue: false,
-    }),
   ],
   preview: {
     select: { title: "company", subtitle: "name", media: "avatar", show: "show" },

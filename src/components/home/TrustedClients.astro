@@ -28,7 +28,7 @@ const { eyebrow, heading, clients, testimonials } = trustedSection;
   <div class="trusted__marquee" data-marquee="" data-marquee-speed="55">
     <ul class="trusted__track" data-marquee-track style={`--count: ${testimonials.length};`}>
       {testimonials.map((item) => (
-        <li class:list={["testimonial-card", item.noise && "testimonial-card--noise"]}>
+        <li class="testimonial-card">
           <img class="testimonial-card__logo" src={`/assets/images/${item.logo}.svg`} alt={item.company} loading="lazy" style={`--w: ${item.w}; --h: ${item.h};`}>
           <p class="testimonial-card__quote" set:html={item.quote}></p>
           <div class="testimonial-card__author"><img class="testimonial-card__avatar" src={`/assets/images/${item.avatar}.webp`} alt="" loading="lazy" style={item.avatarFocus && `object-position: ${item.avatarFocus}`}><span class="testimonial-card__person"><span class="testimonial-card__name">{item.name}</span><span class="testimonial-card__role">{item.role}</span></span></div>
