@@ -511,7 +511,8 @@ $like-pink: #ff3d7f;
 }
 
 // Scroll menu (2577:9341): fixed at the right, nine ticks 8 apart; the one
-// for where the page is now longer and dark (src/js/detail-progress.js).
+// for where the page is now longer and dark, sliding between ticks with the
+// scroll (src/js/detail-page.js).
 // Click a tick to go there. Desktop only.
 // Over the white page no background (2577:9341); over the tablet's dark
 // section (2587:15974, .is-on-dark, src/js/detail-page.js) a faint light
@@ -550,23 +551,21 @@ $like-pink: #ff3d7f;
   border: 0;
   cursor: pointer;
 
+  // --on (0 to 1, src/js/detail-page.js) follows the scroll: a tick grows
+  // from half to full and turns from --tick to --tick-active as the page
+  // passes its place, so the mark slides between ticks.
+  --on: 0;
+
   &::before {
     content: "";
     align-self: center;
-    width: 50%;
+    width: calc(50% + 50% * var(--on));
     height: 1px;
-    background: var(--tick);
-    transition:
-      width 0.3s ease-out,
-      background-color 0.3s ease-out;
+    background: color-mix(in srgb, var(--tick-active) calc(var(--on) * 100%), var(--tick));
+    transition: background-color 0.3s ease-out;
   }
 
   &:hover::before {
-    background: var(--tick-active);
-  }
-
-  &.is-active::before {
-    width: 100%;
     background: var(--tick-active);
   }
 }

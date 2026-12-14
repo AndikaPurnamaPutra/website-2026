@@ -193,7 +193,8 @@ function initTablets(page) {
   };
 }
 
-// Scroll menu: nine ticks for the page from its top to its bottom; the
+// Scroll menu: nine ticks for the page from its top to the end of the scroll
+// (the footer included); the
 // nearest to where it is now is marked, and a click goes to its place.
 function initProgress(page) {
   const menu = page.querySelector("[data-detail-progress]");
@@ -202,7 +203,14 @@ function initProgress(page) {
   const last = ticks.length - 1;
   let active = -1;
   const mark = (progress) => {
-    const index = Math.round(progress * last);
+    // Each tick grows and darkens as the page nears its place and shrinks
+    // as it leaves (--on, 0 to 1), so the mark flows from tick to tick with
+    // the scroll instead of jumping (user, 14 Dec 2026: it felt stiff).
+    const at = progress * last;
+    ticks.forEach((tick, i) => {
+      tick.style.setProperty("--on", Math.max(0, 1 - Math.abs(at - i)).toFixed(3));
+    });
+    const index = Math.round(at);
     if (index === active) return;
     ticks[active]?.classList.remove("is-active");
     ticks[index].classList.add("is-active");
@@ -220,7 +228,10 @@ function initProgress(page) {
   const trigger = ScrollTrigger.create({
     trigger: page,
     start: "top top",
-    end: "bottom bottom",
+    // To the very end of the scroll, the footer included: ended at the
+    // article's bottom, the last tick was reached with the footer still to
+    // come (user, 14 Dec 2026).
+    end: "max",
     onUpdate: update,
   });
   ScrollTrigger.addEventListener("refresh", update);
