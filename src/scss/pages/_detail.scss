@@ -359,7 +359,10 @@ $like-pink: #ff3d7f;
     margin: 0;
   }
 
-  > * + * {
+  // 16 between paragraphs and lists. :not(:first-child), not "* + *": the
+  // universal selector weighs nothing, so "p { margin: 0 }" above won and
+  // the paragraphs touched (user, 15 Dec 2026).
+  > :not(:first-child) {
     margin-top: fs(16);
   }
 
