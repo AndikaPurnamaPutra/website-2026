@@ -1074,7 +1074,9 @@ $pill-glide: 0.5s cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 // "Showing : 5 Results • 1 Case Study, …" and View mode (Figma 2361:2718):
-// 32 under the bar; the results 60 under it (their first group's top).
+// 42 from the search box (Figma 2574:8788 to 2553:6587: the header's 32
+// and the summary's 10; the bar's own 16 below it, so 26 here; was 32,
+// user, 15 Dec 2026); the results 60 under it (their first group's top).
 .work-results__bar {
   // Above the cards below it, for the View mode list.
   position: relative;
@@ -1084,7 +1086,7 @@ $pill-glide: 0.5s cubic-bezier(0.33, 1, 0.68, 1);
   justify-content: space-between;
   align-items: center;
   gap: fs(12) fluid(40);
-  padding-top: fluid(32);
+  padding-top: fluid(26);
   font-family: var(--font-body);
   font-weight: 500;
   font-size: fs-text(14);
