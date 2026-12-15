@@ -17,8 +17,8 @@ Figma: "Work - Design Showcase - Goobly - Finance Landing Page" 2577:8874 (10 De
 - `src/components/detail/`: `DetailHeader` (breadcrumbs, title, tags/tools, Share, Visit, card
   line, header picture), `DetailBlocks` (columns of text and text-width pictures 52 apart; each
   column, wide picture and tablet 100 apart), `DetailMore` (the Work page's endless drag row).
-- `src/scss/pages/_detail.scss`; `src/js/detail-page.js` (Share, the tablet held in place while its screen scrolls (user),
-  the scroll menu at the right).
+- `src/scss/pages/_detail.scss`; `src/js/detail-page.js` (Share, Like, the scroll menu at the right; the tablet is static,
+  no longer moved by the scroll, user 15 Dec 2026).
 - Studio (`studio/schemaTypes/project.js`): a "Page" tab with `tags`, `tools`, `headerImage`
   (the cover when empty) and `body` (the blocks).
 - `scripts/cms.mjs`: the project's `detail` (block pictures to `cms/detail/<slug>/<n>.png`),

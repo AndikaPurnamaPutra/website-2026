@@ -3,12 +3,13 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { getSmoothScroll } from "./smooth-scroll.js";
 
 // The project page's moving parts (/work/<slug>, src/pages/work/[slug].astro):
-// Share, the tablets' screens and the scroll menu. "More <kind>" is the Work
+// Share, Like and the scroll menu. The tablets are static (user, 15 Dec
+// 2026: no longer moved by the scroll). "More <kind>" is the Work
 // page's drag row (src/js/work-drag.js).
 export function initDetailPage() {
   const page = document.querySelector(".detail");
   if (!page) return () => {};
-  const cleanups = [initShare(page), initLike(page), initTablets(page), initProgress(page)];
+  const cleanups = [initShare(page), initLike(page), initProgress(page)];
   return () => cleanups.forEach((cleanup) => cleanup());
 }
 
@@ -151,48 +152,6 @@ function initLike(page) {
   };
 }
 
-// Tablet (user, 10 Dec 2026): the section stops in the window first (pinned,
-// its middle at the window's middle), the page on its screen scrolls from
-// its top to its bottom, one px of the screen per px scrolled, and only then
-// the page goes on. Reduced motion: no pin, the screen stays at its top.
-function initTablets(page) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
-  const tweens = [...page.querySelectorAll("[data-detail-tablet]")].map((section) => {
-    const picture = section.querySelector("[data-detail-tablet-page]");
-    const screen = picture.parentElement;
-    const travel = () => Math.max(0, picture.offsetHeight - screen.clientHeight);
-    return gsap.to(picture, {
-      y: () => -travel(),
-      ease: "none",
-      scrollTrigger: {
-        trigger: section,
-        // A section taller than the window stops with its middle at the
-        // window's; a shorter one too (so it sits in the middle).
-        start: "center center",
-        end: () => `+=${travel()}`,
-        pin: true,
-        // The blocks are a flex column, where ScrollTrigger adds no room
-        // for the hold by default: the sections below then slid under the
-        // tablet (user, 10 Dec 2026).
-        pinSpacing: true,
-        scrub: true,
-        invalidateOnRefresh: true,
-      },
-    });
-  });
-  // The pictures load lazily: measure again once each has its height.
-  const refresh = () => ScrollTrigger.refresh();
-  const pictures = [...page.querySelectorAll("[data-detail-tablet-page]")].filter((img) => !img.complete);
-  pictures.forEach((img) => img.addEventListener("load", refresh, { once: true }));
-  return () => {
-    pictures.forEach((img) => img.removeEventListener("load", refresh));
-    tweens.forEach((tween) => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
-    });
-  };
-}
-
 // Scroll menu: nine ticks for the page from its top to the end of the scroll
 // (the footer included); the
 // nearest to where it is now is marked, and a click goes to its place.
@@ -244,13 +203,11 @@ function initProgress(page) {
     if (lenis) lenis.scrollTo(target);
     else window.scrollTo({ top: target, behavior: "smooth" });
   };
-  // Dark over the tablet's section (Figma 2587:15200): while the section,
-  // or its pin (the held stretch), is behind the menu, in the window's
-  // middle.
+  // Dark over the tablet's section (Figma 2587:15200): while the section is
+  // behind the menu, in the window's middle.
   const darks = [...page.querySelectorAll("[data-detail-tablet]")].map((section) => {
-    const area = section.parentElement?.classList.contains("pin-spacer") ? section.parentElement : section;
     return ScrollTrigger.create({
-      trigger: area,
+      trigger: section,
       start: "top center",
       end: "bottom center",
       onToggle: (self) => menu.classList.toggle("is-on-dark", self.isActive),
