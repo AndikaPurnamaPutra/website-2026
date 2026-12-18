@@ -11,6 +11,7 @@ import { initStatementFit } from "./statement-fit.js";
 import { initPageTheme } from "./page-theme.js";
 import { initCoin3d } from "./coin-3d.js";
 import { initServicesScroll } from "./services-scroll.js";
+import { initSprintCalculator } from "./sprint-calculator.js";
 import { initInviewVideos } from "./inview-videos.js";
 import { initWorkCarousels } from "./work-carousel.js";
 import { initOurWorkIntro } from "./our-work-intro.js";
@@ -70,6 +71,7 @@ function initPage(first) {
   cleanups.push(initStatementInk());
   cleanups.push(initStatementClocks());
   cleanups.push(initServicesScroll());
+  cleanups.push(initSprintCalculator());
   cleanups.push(initWorkCarousels());
   cleanups.push(initOurWorkFit());
   cleanups.push(initOurWorkIntro());

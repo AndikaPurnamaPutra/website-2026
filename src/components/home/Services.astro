@@ -12,6 +12,7 @@
 // 4 Dec 2026: it still showed over "What we do" as it came up), and stays
 // away through Selected Work (src/js/header.js).
 import { servicesSection } from "../../data/cms.js";
+import SprintCalculator from "./SprintCalculator.astro";
 
 const { eyebrow, note, services } = servicesSection;
 ---
@@ -42,9 +43,11 @@ const { eyebrow, note, services } = servicesSection;
       ))}<a class="services__link" href={services[0].href} aria-label={`View ${services[0].title}`} data-services-link={JSON.stringify(services.map((service) => [service.href, service.title]))}></a>
     </div>
     <div class="services__outro">
-      {/* No quote calculator yet: the contact page for now. */}
-      <a class="services__quote" href="/contact">See what it’ll cost<img src="/assets/icons/currency-circle-dollar.svg" width="20" height="20" alt=""></a>
+      {/* Opens the sprint calculator (src/js/sprint-calculator.js); the
+          contact page without JS; not a page transition (data-barba-prevent). */}
+      <a class="services__quote" href="/contact" aria-haspopup="dialog" data-sprint-open data-barba-prevent>See what it’ll cost<img src="/assets/icons/currency-circle-dollar.svg" width="20" height="20" alt=""></a>
       <p class="services__note text-muted">{note}</p>
     </div>
   </div>
+  <SprintCalculator />
 </section>

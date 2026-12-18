@@ -1,0 +1,92 @@
+---
+// "Build your sprint." pop-up (Figma 2706:1106 and its states, 18 Dec 2026),
+// opened by "See what it'll cost" in What we do (src/components/home/
+// Services.astro). A <dialog>: Esc closes it and keeps the focus inside.
+// src/js/sprint-calculator.js ticks the services onto the board.
+// The (i) after a service shows its text from What we do (the CMS), matched
+// by title; none where there is no match.
+import { sprintServices, sprintWeeks, sprintConceptDay } from "../../data/sprint.js";
+import { servicesSection } from "../../data/cms.js";
+
+const days = ["M", "T", "W", "T", "F"];
+const totalDays = sprintWeeks * 5;
+const blurb = (title) => servicesSection.services.find((service) => service.title === title)?.text;
+---
+<dialog class="sprint" aria-labelledby="sprint-title" data-sprint data-lenis-prevent>
+  <div class="sprint__panel">
+    <button class="sprint__close" type="button" aria-label="Close" data-sprint-close>
+      <img src="/assets/icons/sprint-close.svg" width="20" height="20" alt="">
+    </button>
+    <div class="sprint__body">
+      <header class="sprint__head">
+        <div class="sprint__titles">
+          <p class="sprint__eyebrow">See what it’ll cost</p>
+          <h2 class="sprint__title" id="sprint-title">Build your sprint.</h2>
+        </div>
+        <p class="sprint__intro">Pick what you need. The board fills the way our two weeks really run, with first concepts by day five.</p>
+      </header>
+
+      <div class="sprint__options">
+        <div class="sprint__list">
+          {sprintServices.map((service) => {
+            const text = blurb(service.title);
+            return (
+              <label class="sprint__option" style={`--service: ${service.color}`} data-sprint-option={service.id}>
+                <input class="sprint__input" type="checkbox" value={service.id} data-sprint-input>
+                <span class="sprint__box" aria-hidden="true"><img src="/assets/icons/sprint-check.svg" width="12" height="12" alt=""></span>
+                <span class="sprint__name">
+                  <span class="sprint__tick" aria-hidden="true"></span>
+                  {service.title}
+                  {text && (
+                    <span class="sprint__info" tabindex="0" role="note" aria-label={text} data-sprint-info>
+                      <img src="/assets/icons/sprint-info.svg" width="10" height="10" alt="">
+                      <span class="sprint__tip" aria-hidden="true">{text}</span>
+                    </span>
+                  )}
+                </span>
+                <span class="sprint__days">{service.days} days</span>
+              </label>
+            );
+          })}
+          <div class="sprint__contact">
+            <p class="sprint__contact-text">Need fast or customize?<span>Talk with us</span></p>
+            <a class="sprint__call" href="/contact">Schedule a call</a>
+          </div>
+        </div>
+
+        <div class="sprint__board">
+          <div class="sprint__weeks" aria-hidden="true">
+            {Array.from({ length: sprintWeeks }, (_, week) => <span>Week {week + 1}</span>)}
+          </div>
+          <div class="sprint__grid" style={`--days: ${totalDays}`}>
+            <div class="sprint__columns" aria-hidden="true">
+              {Array.from({ length: totalDays }, (_, day) => <span class:list={["sprint__day", { "is-dim": day >= totalDays - 5 }]}>{days[day % 5]}</span>)}
+            </div>
+            <div class="sprint__concept" style={`--day: ${sprintConceptDay}`} aria-hidden="true">
+              <span>First concept (avg)</span>
+            </div>
+            <p class="sprint__empty" aria-hidden="true">Pick a service to fill the board</p>
+            <ol class="sprint__bars" aria-live="polite" aria-label="Your sprint">
+              {sprintServices.map((service) => (
+                <li class="sprint__bar" style={`--service: ${service.color}`} data-sprint-bar={service.id} hidden>
+                  <span class="sprint__bar-name" title={service.title}><span>{service.title}</span></span>
+                  <span class="sprint__bar-days" data-sprint-range></span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="sprint__foot">
+        {/* The sprint in figures (not in Figma; user, 18 Dec 2026: "lebih
+            oke lagi"). */}
+        <p class="sprint__summary" aria-live="polite" data-sprint-summary>
+          <span class="sprint__summary-label">Your sprint</span>
+          <span><b data-sprint-days>0</b> days · <b data-sprint-count>0</b> <span data-sprint-noun>services</span></span>
+        </p>
+        <a class="sprint__quote" href="/contact">Get a quote for this sprint<img src="/assets/icons/sprint-arrow-right.svg" width="16" height="16" alt=""></a>
+      </div>
+    </div>
+  </div>
+</dialog>
