@@ -129,8 +129,10 @@
 }
 
 // Dark theme: the page while the Services section is in view; Services
-// alone without JS, as in Figma.
+// alone without JS, as in Figma; and held through a page transition left
+// from there (.is-theme-hold, src/js/page-transition.js).
 body.is-dark,
+html.is-theme-hold body,
 html:not(.js) .services {
   --theme-bg: var(--color-ink);
   --theme-fg: var(--color-white);

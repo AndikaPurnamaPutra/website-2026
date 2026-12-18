@@ -63,9 +63,13 @@ export function initPageTransitions({ setUp, tearDown }) {
         async leave({ current }) {
           positions.set(current.url.href, window.scrollY);
           stopSmoothScroll();
-          // The page turns light as it fades, in one move (left from a dark
-          // section, it faded out and only then turned light; user: rough).
-          document.body.classList.remove("is-dark");
+          // Left from a dark section (Services), the page stays dark as it
+          // fades, and turns light only as the new page comes in (user, 18
+          // Dec 2026: What we do turned white before it went; it had turned
+          // light as it faded, since "faded out, then turned light" read as
+          // rough). .is-theme-hold keeps the dark theme whatever the page
+          // theme does meanwhile (its teardown, the new page's set-up).
+          if (document.body.classList.contains("is-dark")) document.documentElement.classList.add("is-theme-hold");
           // The 3D coin is drawn on its own layer over the page (src/js/
           // coin-scene.js), so it goes with it (it stayed until the page was
           // gone; user). Its canvas: the layer's opacity is set each frame.
@@ -118,6 +122,8 @@ export function initPageTransitions({ setUp, tearDown }) {
           const parts = moving(next.container);
           gsap.set(parts, { opacity: 0 });
           gsap.set(next.container, { clearProps: "opacity" });
+          // The new page's own theme, easing in as it comes in.
+          document.documentElement.classList.remove("is-theme-hold");
           // The hero text rises with it (src/js/hero-intro.js).
           document.dispatchEvent(new CustomEvent("page:reveal"));
           await gsap.fromTo(
