@@ -125,10 +125,15 @@ export function initResizeScrollKeeper(getLenis) {
     ScrollTrigger.update();
   };
   const length = new ResizeObserver(() => putBack());
+  // The inspector's element picker switches Chrome's touch emulation off and
+  // on again without a resize (user, 18 Dec 2026: the page went back to the
+  // Hero): the sections built for touch are taken down and up as on a resize.
+  const input = window.matchMedia("(hover: none)");
 
   place = note();
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onResize);
+  input.addEventListener("change", onResize);
   ScrollTrigger.addEventListener("refresh", putBack);
   length.observe(document.body);
   return () => {
@@ -137,6 +142,7 @@ export function initResizeScrollKeeper(getLenis) {
     length.disconnect();
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("resize", onResize);
+    input.removeEventListener("change", onResize);
     ScrollTrigger.removeEventListener("refresh", putBack);
   };
 }

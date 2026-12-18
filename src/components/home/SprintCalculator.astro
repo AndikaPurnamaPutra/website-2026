@@ -71,6 +71,8 @@ const blurb = (title) => servicesSection.services.find((service) => service.titl
                 <li class="sprint__bar" style={`--service: ${service.color}`} data-sprint-bar={service.id} hidden>
                   <span class="sprint__bar-name" title={service.title}><span>{service.title}</span></span>
                   <span class="sprint__bar-days" data-sprint-range></span>
+                  {/* Phones: the bar is this line under the text. */}
+                  <span class="sprint__bar-fill" aria-hidden="true"></span>
                 </li>
               ))}
             </ol>

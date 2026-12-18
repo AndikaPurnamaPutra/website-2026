@@ -191,9 +191,10 @@ $grey: #999;
     background: rgba(255, 255, 255, 0.11);
   }
 
-  // Its bar on the board pointed at (src/js/sprint-calculator.js).
+  // It or its bar on the board pointed at (src/js/sprint-calculator.js):
+  // lighter, with no edge (user, 18 Dec 2026); the bar is edged instead.
   &.is-linked {
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.16);
   }
 
   &:has(:focus-visible) {
@@ -391,6 +392,9 @@ $grey: #999;
   position: relative;
   flex: 1 1 auto;
   min-height: fs(299);
+  // Nothing on its way (a bar gliding, shrinking) stands out over what is
+  // under the board.
+  overflow: clip;
 }
 
 .sprint__columns {
@@ -451,6 +455,9 @@ $grey: #999;
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(var(--days), 1fr);
+  // Rows at the top: while its height eases (src/js/sprint-calculator.js),
+  // stretched rows moved the bars' text.
+  align-content: start;
   row-gap: fs(4);
   padding: fs(27) 0 fs(24);
 }
@@ -468,14 +475,14 @@ $grey: #999;
   border-radius: radius(8, fs);
   // Figma's blur left out: the board behind is plain, and a blur on every
   // bar redrew the board each frame (it stuck with every service ticked).
-  transition: background-color 0.25s ease, border-color 0.25s ease;
+  transition: background-color 0.25s ease;
 
   // Pointed at, or its row in the list is (Figma's lighter AI/Web bar,
-  // 2713:3805).
+  // 2713:3805): lighter only, the border stays grey (user, 18 Dec 2026: no
+  // border in the service's colour).
   &:hover,
   &.is-linked {
     background: rgba(255, 255, 255, 0.06);
-    border-color: #3d3d3d;
   }
 
   &[hidden] {
@@ -613,34 +620,202 @@ $grey: #999;
   }
 }
 
-// Mobile and tablet (no Figma): one column, the board scrolling sideways
-// when the screen is narrower than its days.
+// Tablet and phone (no Figma; user, 18 Dec 2026). Both: the list above the
+// board, the board the panel's width, the summary and the quote button held
+// at the foot of the screen while the rest scrolls.
+// - tablet (744–1023): a centred panel, the board as on the desktop (its
+//   15 days fit, about 45 a day);
+// - phone (< 744): a bottom sheet rising from the screen's foot, and the
+//   board compact: each service its name and days, and under them a line
+//   in its colour on its days (src/js/sprint-calculator.js grows it).
 @include below-laptop {
+  .sprint {
+    --pad-x: #{fs(24)};
+    --pad-y: #{fs(24)};
+
+    width: min(780px, calc(100vw - 48px));
+  }
+
   .sprint__panel {
-    padding: fs(20) fs(16);
+    padding: var(--pad-y) var(--pad-x) 0;
+  }
+
+  .sprint__body {
+    gap: fs(24);
   }
 
   .sprint__head {
     flex-direction: column;
     align-items: flex-start;
+    gap: fs(12);
   }
 
   .sprint__intro {
     width: auto;
+    max-width: fs(420);
   }
 
   .sprint__options {
     flex-direction: column;
+    gap: fs(16);
     padding: fs(12);
   }
 
   .sprint__board {
-    flex-basis: auto;
-    overflow-x: auto;
+    flex: 0 0 auto;
   }
 
-  .sprint__weeks,
+  // Held at the foot of the screen (the pop-up scrolls), over the content.
+  .sprint__foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    width: calc(100% + 2 * var(--pad-x));
+    margin-inline: calc(-1 * var(--pad-x));
+    padding: fs(14) var(--pad-x) calc(#{fs(14)} + env(safe-area-inset-bottom));
+    background: #101010;
+    border-top: 1px solid #202020;
+  }
+
+  // A tap opens the service's text.
+  .sprint__info:focus .sprint__tip {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+}
+
+// The compact line: hidden on the desktop and tablet.
+.sprint__bar-fill {
+  display: none;
+}
+
+@include mobile {
+  // A bottom sheet.
+  .sprint {
+    --pad-x: #{fs(16)};
+    --pad-y: #{fs(20)};
+
+    width: 100%;
+    max-height: 92svh;
+    margin: auto 0 0;
+    border-radius: radius(16, fs) radius(16, fs) 0 0;
+
+    &[open] {
+      animation: sprint-sheet-in 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &.is-closing {
+      animation: sprint-sheet-out 0.25s ease-in forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &[open] {
+        animation: none;
+      }
+    }
+  }
+
+  .sprint__title {
+    font-size: fs-text(24);
+  }
+
+  .sprint__options {
+    padding: fs(8);
+  }
+
+  .sprint__option {
+    padding: fs(14) fs(12);
+  }
+
+  .sprint__contact {
+    padding-inline: fs(4);
+  }
+
+  .sprint__board {
+    padding: fs(14) fs(10);
+  }
+
+  // Room for the empty board's hint above the "First concept" label.
   .sprint__grid {
-    min-width: 560px;
+    min-height: fs(170);
+  }
+
+  // Each row the board's width: its name left, its days right, its line on
+  // its days under them (--from, --span: src/js/sprint-calculator.js).
+  .sprint__bars {
+    row-gap: fs(14);
+    padding: fs(30) 0 fs(26);
+  }
+
+  .sprint__bar {
+    grid-column: 1 / -1 !important;
+    display: grid;
+    grid-template-columns: repeat(var(--days), 1fr);
+    align-content: start;
+    row-gap: fs(6);
+    padding: 0;
+    overflow: visible;
+    background: none;
+    border: 0;
+    border-radius: 0;
+
+    &:hover,
+    &.is-linked {
+      background: none;
+    }
+
+    // Its row pointed at or just ticked: the line thicker and glowing, the
+    // text white.
+    // Thicker by its height, not a transform: GSAP grows it by transform,
+    // and a transition on that would drag its growth.
+    &.is-linked .sprint__bar-fill {
+      height: fs(9);
+      box-shadow: 0 0 10px color-mix(in srgb, var(--service) 70%, transparent);
+    }
+
+    &.is-linked .sprint__bar-days {
+      color: var(--color-white);
+    }
+  }
+
+  .sprint__bar-name,
+  .sprint__bar-days {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    padding-inline: fs(3);
+  }
+
+  .sprint__bar-name {
+    justify-self: start;
+    max-width: 70%;
+  }
+
+  .sprint__bar-days {
+    justify-self: end;
+  }
+
+  .sprint__bar-fill {
+    display: block;
+    grid-row: 2;
+    grid-column: var(--from, 1) / span var(--span, 1);
+    height: fs(6);
+    margin-inline: 1px;
+    background: var(--service);
+    border-radius: 3px;
+    align-self: center;
+    transition: height 0.25s ease, box-shadow 0.25s ease;
+  }
+}
+
+@keyframes sprint-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sprint-sheet-out {
+  to {
+    transform: translateY(100%);
   }
 }
