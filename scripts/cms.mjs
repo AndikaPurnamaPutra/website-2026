@@ -9,6 +9,7 @@
 // Never fails the build: when Sanity cannot be reached, the last content
 // written stays; with none, src/data/cms.js falls back to src/data/*.js.
 import { mkdir, writeFile, readFile, rm, stat } from "node:fs/promises";
+import sharp from "sharp";
 
 const PROJECT = "ao8vrenr";
 const DATASET = "production";
@@ -91,16 +92,39 @@ const manifest = JSON.parse(await readFile(MANIFEST, "utf8").catch(() => "{}"));
 // Pictures are fetched as PNG: Sanity's CDN keeps the original but serves a
 // JPG re-saved at lower quality and without its colour profile; PNG gives
 // back exactly the original's pixels (checked: same WebP as before the CMS).
+const fetchBytes = async (url) => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  return Buffer.from(await response.arrayBuffer());
+};
+// The CDN never serves a picture over 8192px on a side, not even the
+// original (it shrinks it): the long landing-page screenshots came back
+// 1430 × 8192 instead of 2260 × 12950, blurred on the page (user, 22 Dec
+// 2026). Such a picture is fetched in strips (rect=, each under the limit,
+// at full size) and joined again.
+const CDN_MAX = 8192;
+const STRIP = 8000;
+const fetchPicture = async (url, png) => {
+  const [, w, h] = url.match(/-(\d+)x(\d+)\.\w+$/)?.map(Number) ?? [];
+  if (!png || !(h > CDN_MAX) || w > CDN_MAX) return fetchBytes(png ? `${url}?fm=png` : url);
+  const strips = [];
+  for (let top = 0; top < h; top += STRIP) {
+    const height = Math.min(STRIP, h - top);
+    strips.push({ input: await fetchBytes(`${url}?rect=0,${top},${w},${height}&fm=png`), left: 0, top });
+  }
+  return sharp({ create: { width: w, height: h, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } }, limitInputPixels: false })
+    .composite(strips)
+    .png()
+    .toBuffer();
+};
+
 const used = new Set();
 const download = async (asset, file) => {
   used.add(file);
   const path = `${MEDIA}/${file}`;
   if (manifest[file] === asset.id && (await exists(path))) return;
-  const url = file.endsWith(".png") ? `${asset.url}?fm=png` : asset.url;
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url}: ${response.status}`);
   await mkdir(path.slice(0, path.lastIndexOf("/")), { recursive: true });
-  await writeFile(path, Buffer.from(await response.arrayBuffer()));
+  await writeFile(path, await fetchPicture(asset.url, file.endsWith(".png")));
   manifest[file] = asset.id;
   console.log(`cms: downloaded ${file}`);
 };

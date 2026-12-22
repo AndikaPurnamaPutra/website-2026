@@ -94,3 +94,13 @@ The Lost Youth's MacBook mockup (2802:18382) is a window-wide picture.
 - The Lost Youth's title is one line in Figma (872 wide), two at the 814 limit. Raising the limit
   to 872 would also put Auralink's, Le Friance's, M@KA's and SpendIQ's titles on one line (two in
   Figma), measured at 1440 on 22 Dec 2026; kept at 814 (user, 22 Dec 2026).
+
+## Sharper pictures (22 Dec 2026)
+
+The user saw the project pictures blurred. Three causes, all fixed:
+
+- **Long landing pages.** Sanity's image CDN never serves more than 8192px on a side, not even the original, so a 2260 × 12950 screenshot came back 1430 × 8192 and was stretched on the page. scripts/cms.mjs now fetches such a picture in strips (`rect=`, 8000 tall, full size) and joins them with sharp. All 19 long screenshots are now 2260 wide.
+- **Window-wide pictures and the laptop scene** were cut to 2260 wide; scripts/images.mjs now keeps up to 2880 (a 1440 screen ×2).
+- **The header picture** was cut to 2000 (IMAGE_MAX); it is now kept up to 2260 and has a 1400 copy in its srcset.
+
+The srcset in DetailBlocks.astro now names each copy by its real width, so the browser picks the sharp one.

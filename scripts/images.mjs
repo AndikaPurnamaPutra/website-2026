@@ -44,14 +44,20 @@ const imageWidths = (name) =>
 // Project detail pictures (/work/<slug>, 10 Dec 2026) may be whole page
 // screenshots, far taller than wide: sized by their width (the widest box is
 // 1130 on a 1440 screen, ×2), not their longer side, and never taller than
-// WebP allows.
-const DETAIL_WIDTH = 2260;
+// WebP allows. 2880 (a 1440 screen ×2) for the window-wide pictures and the
+// laptop scene (22 Dec 2026; was 2260, soft on a retina screen); the others
+// are no wider than 2260 to begin with.
+const DETAIL_WIDTH = 2880;
 const WEBP_MAX = 16383;
 const detailSize = async (file) => {
   const { width, height } = await sharp(file).metadata();
   return { width: Math.min(DETAIL_WIDTH, width, Math.floor((WEBP_MAX * width) / height)) };
 };
 const IMAGE_STRETCH = { "hero/coin.png": [1024, 960] };
+// The project page's large picture (cms/work/<name>-header) is shown 1130
+// wide on a 1440 screen: up to 2260 (×2), not IMAGE_MAX (22 Dec 2026).
+const HEADER = /^cms\/work\/[^/]+-header\.png$/i;
+const HEADER_MAX = 2260;
 
 const newer = async (from, to) => {
   try {
@@ -81,7 +87,9 @@ for await (const file of glob(`${SRC}/**/*.*`)) {
           ? { width: stretch[0], height: stretch[1], fit: "fill" }
           : detail
             ? await detailSize(file)
-            : { width: IMAGE_MAX, height: IMAGE_MAX, fit: "inside", withoutEnlargement: true },
+            : HEADER.test(name)
+              ? { width: HEADER_MAX, height: HEADER_MAX, fit: "inside", withoutEnlargement: true }
+              : { width: IMAGE_MAX, height: IMAGE_MAX, fit: "inside", withoutEnlargement: true },
       )
       .webp({ quality: 80 })
       .toFile(webp);
