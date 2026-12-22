@@ -1,11 +1,25 @@
 // Skeleton while large pictures load (src/scss/components/_skeleton.scss).
 // Only the photographs in frames, where an empty box shows: Our Work cards,
-// Services, the About photos, the Contact gallery, the navbar's work menu.
+// Services, the About photos, the Contact gallery, the navbar's work menu,
+// the project page.
 // Not the hero showreel (under the preloader, and its picture is clipped
 // by its own animation), the illustrations, textures, logos or avatars.
 // FADE: pictures that also fade in once loaded; the others (KEEP) have an
 // animation of their own on their opacity, so they only lose the grey.
-const FADE = [".work-card__image", ".about-gallery__photo img", ".contact-gallery__media img", ".work-menu__card img"];
+// The project page's pictures too (user, 22 Dec 2026: as Dribbble's shot
+// page, a grey box until each picture is in): the header, the blocks'
+// pictures, the laptop's and tablet's screens and the More cards.
+const FADE = [
+  ".work-card__image",
+  ".about-gallery__photo img",
+  ".contact-gallery__media img",
+  ".work-menu__card img",
+  ".detail-cover__image",
+  ".detail-image",
+  ".detail-laptop__page",
+  ".detail-tablet__page",
+  ".detail-more__card img",
+];
 const KEEP = [".services__image", ".about-intro__photo img"];
 
 // Whether the picture (for a video, its poster) is in.

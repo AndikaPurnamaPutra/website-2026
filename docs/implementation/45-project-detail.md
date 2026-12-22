@@ -160,3 +160,11 @@ The user said the scroll menu (`.detail-progress`) should not run through "More"
 
 - **Range.** It now counts the project only: from the page's top to the point where "More" reaches the bottom of the window. The last tick lights as the last block comes fully into view, and a click on a tick goes to its place in this range. A page without "More" still counts to the end of the scroll.
 - **Hiding.** Once "More" is 40% up the window, the menu fades away (`.is-away`). It stays away over the footer and comes back when the page is scrolled up past that point.
+
+## Skeleton while pictures load (22 Dec 2026)
+
+The user asked for this after seeing Dribbble's shot page, which shows a grey box until each picture is in. The project page now uses the site's existing skeleton (src/js/skeleton.js, a soft grey that breathes, then the picture fades in) on the header, the blocks' pictures, the laptop's and tablet's screens and the More cards.
+
+Those pictures also get a static grey background in CSS (`--skeleton-from`), shown from the first paint. On a slow line the pictures arrived before the scripts and left a white hole.
+
+All 61 project pictures are opaque, so the grey never shows once a picture is in. This was checked on a production build with a throttled network.

@@ -387,6 +387,18 @@ $like-pink: #ff3d7f;
   border-radius: radius(16);
 }
 
+// While a picture loads, its box is grey at once (CSS, before the scripts
+// are in: on a slow line pictures came before them and showed a white
+// hole); src/js/skeleton.js then makes it breathe and fades the picture
+// in, as on Dribbble's shot page (user, 22 Dec 2026). The pictures are all
+// opaque, so the grey never shows once they are in.
+.detail-cover__image,
+.detail-image,
+.detail-laptop__page,
+.detail-tablet__page {
+  background-color: var(--skeleton-from);
+}
+
 .detail-image--wide {
   width: fluid(1130);
 }
