@@ -2,7 +2,7 @@
 // The project page's header (Figma 2577:9140) and its picture (2577:9012):
 // "Work > <kind>" (links to the Work page and to that kind's list), the
 // title, the tags and tools (Studio, "Page" tab; the tags fall back to the
-// card's category and format), Share, Visit (only with a live address,
+// card's category and format), Share (a link icon, Figma 2779:3362), Visit (only with a live address,
 // opened in a new tab) and the card's line. Likes, Views and Visit as in
 // Figma (user, 11 Dec 2026): Likes and Views are placeholder numbers for now
 // (no counting yet); Like can be clicked (remembered in this browser only,
@@ -60,7 +60,7 @@ const style = header.focus && `object-position: ${header.focus}`;
       </span>
       <span class="detail-header__divider" aria-hidden="true"></span>
       <button class="detail-pill detail-share" type="button" aria-label="Share this project" data-detail-share data-title={project.title}>
-        <img src="/assets/icons/share.svg" width="16" height="16" alt="">
+        <img src="/assets/icons/link.svg" width="16" height="16" alt="">
         <span class="detail-share__note" role="status" data-detail-share-note></span>
       </button>
       {project.liveUrl ? (
