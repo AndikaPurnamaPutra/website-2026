@@ -8,6 +8,7 @@ import Default from "../../layouts/Default.astro";
 import PageMeta from "../../components/PageMeta.astro";
 import DetailHeader from "../../components/detail/DetailHeader.astro";
 import DetailBlocks from "../../components/detail/DetailBlocks.astro";
+import DetailLightbox from "../../components/detail/DetailLightbox.astro";
 import DetailMore from "../../components/detail/DetailMore.astro";
 import { workPage } from "../../data/cms.js";
 
@@ -30,6 +31,7 @@ const description = detail.blocks.find((block) => block.type === "text")?.html?.
   <article class="detail">
     <DetailHeader project={project} detail={detail} kindTitle={kindTitle} />
     <DetailBlocks project={project} detail={detail} />
+    <DetailLightbox title={project.title} />
     <DetailMore project={project} kindTitle={kindTitle} />
     <nav class="detail-progress" aria-label="Page position" data-detail-progress>
       {Array.from({ length: 9 }, (_, i) => (

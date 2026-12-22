@@ -19,6 +19,9 @@ for (const block of detail.blocks) {
   else groups.push(flow ? { type: "column", blocks: [block] } : block);
 }
 const src = (image) => `/assets/images/${image}`;
+// The pictures open the picture viewer (DetailLightbox.astro): reachable by
+// Tab and opened by Enter or space too, so named as the button they are.
+const viewLabel = (picture) => `View larger: ${picture.alt || project.title}`;
 // Each copy named by its real width (scripts/images.mjs: the largest is at
 // most 2880 wide and 16383 tall; the smaller ones never enlarged), so the
 // browser picks the sharp one (22 Dec 2026).
@@ -44,7 +47,7 @@ const srcset = ({ image, w, h }) => {
                   {block.html && <div class="detail-text__body" set:html={block.html} />}
                 </section>
               ) : (
-                <img class="detail-image" src={`${src(block.image)}-1400.webp`} srcset={srcset(block)} sizes="(max-width: 743px) 92vw, 670px" width={block.w} height={block.h} alt={block.alt} loading="lazy" decoding="async">
+                <img class="detail-image" data-lightbox-item tabindex="0" role="button" aria-haspopup="dialog" aria-label={viewLabel(block)} src={`${src(block.image)}-1400.webp`} srcset={srcset(block)} sizes="(max-width: 743px) 92vw, 670px" width={block.w} height={block.h} alt={block.alt} loading="lazy" decoding="async">
               ),
             )}
           </div>
@@ -53,17 +56,17 @@ const srcset = ({ image, w, h }) => {
       if (group.type === "image" && group.width === "full") {
         // As the laptop: the bar goes while it passes, the scroll menu turns
         // dark over it.
-        return <img class="detail-image detail-image--full" src={`${src(group.image)}-1400.webp`} srcset={srcset(group)} sizes="100vw" width={group.w} height={group.h} alt={group.alt} loading="lazy" decoding="async" data-detail-full data-header-hide="through">;
+        return <img class="detail-image detail-image--full" data-lightbox-item tabindex="0" role="button" aria-haspopup="dialog" aria-label={viewLabel(group)} src={`${src(group.image)}-1400.webp`} srcset={srcset(group)} sizes="100vw" width={group.w} height={group.h} alt={group.alt} loading="lazy" decoding="async" data-detail-full data-header-hide="through">;
       }
       if (group.type === "image") {
-        return <img class="detail-image detail-image--wide" src={`${src(group.image)}-1400.webp`} srcset={srcset(group)} sizes="(max-width: 1023px) 92vw, 79vw" width={group.w} height={group.h} alt={group.alt} loading="lazy" decoding="async">;
+        return <img class="detail-image detail-image--wide" data-lightbox-item tabindex="0" role="button" aria-haspopup="dialog" aria-label={viewLabel(group)} src={`${src(group.image)}-1400.webp`} srcset={srcset(group)} sizes="(max-width: 1023px) 92vw, 79vw" width={group.w} height={group.h} alt={group.alt} loading="lazy" decoding="async">;
       }
       if (group.type === "laptop") {
         return (
           <section class="detail-laptop" aria-label={group.alt || `${project.title} on a laptop`} data-detail-laptop data-header-hide="through">
             <img class="detail-laptop__scene" src="/assets/images/detail/laptop-1400.webp" srcset="/assets/images/detail/laptop-800.webp 800w, /assets/images/detail/laptop-1400.webp 1400w, /assets/images/detail/laptop.webp 2880w" sizes="100vw" width="2880" height="2151" alt="" loading="lazy" decoding="async">
             <div class="detail-laptop__screen">
-              <img class="detail-laptop__page" src={`${src(group.image)}-1400.webp`} srcset={srcset(group)} sizes="45vw" width={group.w} height={group.h} alt={group.alt} loading="lazy" decoding="async">
+              <img class="detail-laptop__page" data-lightbox-item tabindex="0" role="button" aria-haspopup="dialog" aria-label={viewLabel(group)} src={`${src(group.image)}-1400.webp`} srcset={srcset(group)} sizes="45vw" width={group.w} height={group.h} alt={group.alt} loading="lazy" decoding="async">
             </div>
           </section>
         );
@@ -73,7 +76,7 @@ const srcset = ({ image, w, h }) => {
           <div class="detail-tablet__stage">
             <img class="detail-tablet__device" src="/assets/images/detail/tablet.webp" srcset="/assets/images/detail/tablet-800.webp 800w, /assets/images/detail/tablet-1400.webp 1400w, /assets/images/detail/tablet.webp 1820w" sizes="88vw" width="1820" height="1284" alt="" loading="lazy" decoding="async">
             <div class="detail-tablet__screen">
-              <img class="detail-tablet__page" src={`${src(group.image)}-1400.webp`} srcset={srcset(group)} sizes="78vw" width={group.w} height={group.h} alt={group.alt} loading="lazy" decoding="async" data-detail-tablet-page>
+              <img class="detail-tablet__page" data-lightbox-item tabindex="0" role="button" aria-haspopup="dialog" aria-label={viewLabel(group)} src={`${src(group.image)}-1400.webp`} srcset={srcset(group)} sizes="78vw" width={group.w} height={group.h} alt={group.alt} loading="lazy" decoding="async" data-detail-tablet-page>
             </div>
           </div>
         </section>

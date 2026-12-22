@@ -77,5 +77,5 @@ const style = header.focus && `object-position: ${header.focus}`;
   </div>
 </header>
 <div class="detail-cover">
-  <img class="detail-cover__image" src={`/assets/images/${header.image}.webp`} srcset={`/assets/images/${header.image}-800.webp 800w, /assets/images/${header.image}-1400.webp 1400w, /assets/images/${header.image}.webp 2260w`} sizes="(max-width: 1023px) 92vw, 79vw" width="1130" height="680" alt="" fetchpriority="high" style={style}>
+  <img class="detail-cover__image" src={`/assets/images/${header.image}.webp`} srcset={`/assets/images/${header.image}-800.webp 800w, /assets/images/${header.image}-1400.webp 1400w, /assets/images/${header.image}.webp 2260w`} sizes="(max-width: 1023px) 92vw, 79vw" width="1130" height="680" alt="" fetchpriority="high" style={style} data-lightbox-item tabindex="0" role="button" aria-haspopup="dialog" aria-label={`View larger: ${project.title}`}>
 </div>

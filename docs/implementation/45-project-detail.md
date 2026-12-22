@@ -104,3 +104,46 @@ The user saw the project pictures blurred. Three causes, all fixed:
 - **The header picture** was cut to 2000 (IMAGE_MAX); it is now kept up to 2260 and has a 1400 copy in its srcset.
 
 The srcset in DetailBlocks.astro now names each copy by its real width, so the browser picks the sharp one.
+
+## Picture viewer (22 Dec 2026)
+
+The user asked for a pop-up like Dribbble's shot viewer when a picture is clicked, and sent a screenshot of it. A first version followed that screenshot closely: a 74%-wide column with two round dark buttons at the top right. The user asked for it not to copy the reference, so the idea is kept and the look is the site's own. There is no Figma frame. The user ruled out arrows. The header picture was left out at first.
+
+- **Which pictures open it.**
+  - Any picture in the blocks: text-width, wide or window-wide. These are marked `data-lightbox-item` in DetailBlocks.astro.
+  - A click anywhere on a Laptop or Tablet block opens that block's screenshot, without the device.
+  - The header picture (`.detail-cover`) too, added after the user asked twice (22 Dec 2026).
+    - It opens whole, not cut to 1130 × 680 as on the page.
+    - Its rounding comes from its frame, `.detail-cover`, and so does its focus ring, because the frame hides anything outside it.
+  - These pictures show a zoom-in cursor.
+- **How it looks.**
+  - The picture is one tall column, 1130 wide like the page's wide pictures, with the same 16 rounding.
+  - It rises over the page, which blurs and darkens behind it.
+  - It scrolls up and down, and a picture shorter than the window sits in the middle.
+  - Rounding: the picture keeps its page rounding, grown in proportion to its size. A picture 1130 wide gets about 27px; zoomed, 34px.
+    - Many pictures have their own round corners drawn in, on white, which the page's 16px rounding covers. A fixed rounding left white slivers at the corners once the picture was shown larger (user, 22 Dec 2026).
+    - A 1px trim all round (`clip-path`) hides the light edge of those drawn corners.
+    - Window-wide pictures stay square, as they are on the page.
+- **Controls.** At first a white pill at the bottom centre held the title, zoom and ×, but it covered the picture while scrolling, so the user moved the buttons (22 Dec 2026).
+  - × (filled dark) and zoom (white, outlined like the pills) are round buttons stacked at the top right.
+  - On a desktop they sit in the middle of the room beside the column, so they never cover the picture. The project title is no longer shown.
+  - Zoom makes the column as wide as the window. A click on the picture does the same, and the spot in view stays put.
+  - When the picture fills the width (on a phone, or zoomed), the buttons sit over it, so they can hide.
+    - They hide after a real scroll down, 120px in one direction.
+    - They come back after 40px up, near the top, when the picture is tapped, or when Tab reaches them.
+    - They hide with a plain 0.25s fade where they stand. A rise, then a slide out one by one, were both too much (user, 22 Dec 2026).
+    - The zoom's own scrolling, which keeps the spot in view, does not count as a scroll. Before this fix the buttons hid as soon as zoom was pressed.
+- **Phone.** The column fills the phone's width, so there is no zoom button; × stays at the top right.
+- **Closing.** Esc, the × button or a click beside the picture closes it, after a fade.
+- **Code.** The viewer is src/components/detail/DetailLightbox.astro, a `<dialog>` that takes the project title. It is driven by `initLightbox` in src/js/detail-page.js, and its styles are at the end of _detail.scss.
+- **Scrolling.** The smooth scroll stops while the viewer is open, and the page behind it is locked.
+  - Locking hides a scroll bar that takes room (with a mouse on a Mac). The page then widened, so its content slid 7.5px sideways as the viewer opened and slid back on closing (user, 22 Dec 2026).
+  - The bar's width is now measured on opening and kept as padding on `<html>` (`--lightbox-bar`), then removed when the viewer closes.
+  - `scrollbar-gutter: stable` was tried first and kept no room there.
+- **Back button (user, after a UX check).** Back on a phone, button or swipe, now closes the viewer instead of leaving the page.
+  - Opening the viewer adds a history entry at the same address. Barba ignores a popstate to the same address, so it does not reload the page.
+  - Closing the viewer any other way (×, Esc, a click beside the picture) removes that entry, so the next Back leaves the page as usual.
+- **Keyboard.** Each picture is a button: `tabindex="0"`, `role="button"`, and the label "View larger: …".
+  - Enter or space opens the viewer.
+  - On closing, the focus goes back to the picture.
+  - A picture reached by Tab gets a ring around it.

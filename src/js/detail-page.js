@@ -1,16 +1,192 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { getSmoothScroll } from "./smooth-scroll.js";
+import { getSmoothScroll, startSmoothScroll, stopSmoothScroll } from "./smooth-scroll.js";
 
 // The project page's moving parts (/work/<slug>, src/pages/work/[slug].astro):
-// Share, Like, the scroll menu and the laptops' screens. The tablets are
+// Share, Like, the scroll menu, the laptops' screens and the picture viewer. The tablets are
 // static (user, 15 Dec 2026: no longer moved by the scroll). "More <kind>" is the Work
 // page's drag row (src/js/work-drag.js).
 export function initDetailPage() {
   const page = document.querySelector(".detail");
   if (!page) return () => {};
-  const cleanups = [initShare(page), initLike(page), initProgress(page), initLaptops(page)];
+  const cleanups = [initShare(page), initLike(page), initProgress(page), initLaptops(page), initLightbox(page)];
   return () => cleanups.forEach((cleanup) => cleanup());
+}
+
+// Picture viewer (src/components/detail/DetailLightbox.astro; user, 22 Dec
+// 2026, after Dribbble's shot viewer; no arrows; the header picture too,
+// shown whole, not cut as on the page). A click on a picture, or anywhere on a laptop or tablet, opens it
+// at its largest copy as one tall column; zoom (or a click on the picture)
+// makes it as wide as the window, keeping the same spot in view.
+// Back (a phone's back button or swipe) closes it rather than leaving the
+// page: opening adds a history entry at the same address (Barba leaves a
+// popstate to the same address alone), and closing it any other way takes
+// that entry off again. The pictures are buttons for the keyboard too
+// (Enter, space), and the focus goes back to the picture on closing. Where
+// the picture fills the width (a phone, zoomed) the buttons are over it:
+// they hide while it scrolls down and come back on scrolling up, a tap on
+// the picture or a Tab to them (user, 22 Dec 2026).
+function initLightbox(page) {
+  const dialog = page.querySelector("[data-lightbox]");
+  const items = [...page.querySelectorAll("[data-lightbox-item]")];
+  if (!dialog || !items.length) return () => {};
+  const stage = dialog.querySelector("[data-lightbox-stage]");
+  const image = dialog.querySelector("[data-lightbox-image]");
+  const zoomButton = dialog.querySelector("[data-lightbox-zoom]");
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let closeTimer;
+  let opener = null;
+  const phone = matchMedia("(max-width: 743.98px)");
+  const tools = dialog.querySelector("[data-lightbox-tools]");
+  const showTools = (on) => dialog.classList.toggle("is-tools-hidden", !on);
+  // The rounding the picture has on the page, grown with it (its own drawn
+  // corners grow too), through the zoom as well.
+  let pageRadius = 0;
+  let pageWidth = 1;
+  const fitRadius = () => image.style.setProperty("--lightbox-radius", `${(pageRadius * image.clientWidth) / pageWidth}px`);
+  const resizer = new ResizeObserver(fitRadius);
+  resizer.observe(image);
+  // Hidden after a real scroll down (120px in one direction), back after a
+  // little up (40px) or near the top; the zoom's own scrolling (keeping the
+  // spot in view) does not count (it hid them as zoom was pressed: user).
+  let lastTop = 0;
+  let travel = 0;
+  let following = false;
+  const onStageScroll = () => {
+    const top = stage.scrollTop;
+    const delta = top - lastTop;
+    lastTop = top;
+    if (following) return;
+    if (!phone.matches && !dialog.classList.contains("is-zoomed")) return showTools(true);
+    if (top <= 60) {
+      travel = 0;
+      return showTools(true);
+    }
+    travel = Math.sign(delta) === Math.sign(travel) ? travel + delta : delta;
+    if (travel > 120) showTools(false);
+    else if (travel < -40) showTools(true);
+  };
+
+  const zoom = (on) => {
+    // The spot in the middle of the window stays there as the column widens.
+    const middle = (stage.scrollTop + stage.clientHeight / 2) / (stage.scrollHeight || 1);
+    dialog.classList.toggle("is-zoomed", on);
+    showTools(true);
+    zoomButton.setAttribute("aria-pressed", String(on));
+    zoomButton.setAttribute("aria-label", on ? "Zoom out" : "Zoom");
+    image.sizes = on ? "100vw" : "(max-width: 743px) 100vw, 74vw";
+    // Followed through the width's transition.
+    const start = performance.now();
+    following = true;
+    travel = 0;
+    const follow = () => {
+      stage.scrollTop = middle * stage.scrollHeight - stage.clientHeight / 2;
+      if (performance.now() - start < 550) requestAnimationFrame(follow);
+      else requestAnimationFrame(() => (following = false));
+    };
+    follow();
+  };
+
+  const open = (item) => {
+    clearTimeout(closeTimer);
+    dialog.classList.remove("is-closing", "is-zoomed", "is-tools-hidden");
+    zoomButton.setAttribute("aria-pressed", "false");
+    zoomButton.setAttribute("aria-label", "Zoom");
+    // The copy already loaded on the page first, so something shows at
+    // once; the srcset then brings the sharp one.
+    image.removeAttribute("srcset");
+    image.src = item.currentSrc || item.src;
+    image.width = Number(item.getAttribute("width")) || 1;
+    image.height = Number(item.getAttribute("height")) || 1;
+    image.alt = item.alt;
+    image.sizes = "(max-width: 743px) 100vw, 74vw";
+    image.srcset = item.srcset;
+    opener = item;
+    // The header picture is rounded by its frame (.detail-cover).
+    pageRadius = parseFloat(getComputedStyle(item.closest(".detail-cover") ?? item).borderTopLeftRadius) || 0;
+    pageWidth = item.getBoundingClientRect().width || 1;
+    fitRadius();
+    if (!dialog.open) {
+      // The scroll bar's width, made up while the page is locked (it goes).
+      document.documentElement.style.setProperty("--lightbox-bar", `${innerWidth - document.documentElement.clientWidth}px`);
+      dialog.showModal();
+      stopSmoothScroll();
+      if (!history.state?.lightbox) history.pushState({ ...history.state, lightbox: true }, "");
+    }
+    stage.scrollTop = 0;
+    lastTop = 0;
+    travel = 0;
+  };
+  const close = () => {
+    if (!dialog.open || dialog.classList.contains("is-closing")) return;
+    dialog.classList.add("is-closing");
+    // Closed here, not by Back: its history entry taken off (the popstate
+    // that follows finds it already closing).
+    if (history.state?.lightbox) history.back();
+    const done = () => {
+      dialog.classList.remove("is-closing");
+      dialog.close();
+      document.documentElement.style.removeProperty("--lightbox-bar");
+      opener?.focus({ preventScroll: true });
+    };
+    if (reduceMotion) done();
+    else closeTimer = setTimeout(done, 250);
+  };
+
+  const onPageClick = (event) => {
+    if (event.button !== 0) return;
+    const item = event.target.closest("[data-lightbox-item]")
+      ?? event.target.closest("[data-detail-laptop], [data-detail-tablet]")?.querySelector("[data-lightbox-item]");
+    if (item && items.includes(item)) open(item);
+  };
+  const onPageKey = (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const item = event.target.closest?.("[data-lightbox-item]");
+    if (!item || !items.includes(item)) return;
+    event.preventDefault();
+    open(item);
+  };
+  // Back while it is open.
+  const onPopState = () => {
+    if (dialog.open && !history.state?.lightbox) close();
+  };
+  const onDialogClick = (event) => {
+    if (event.target.closest("[data-lightbox-zoom]")) return zoom(!dialog.classList.contains("is-zoomed"));
+    // A phone: a tap on the picture brings the buttons back.
+    if (event.target === image) return phone.matches ? showTools(true) : zoom(!dialog.classList.contains("is-zoomed"));
+    // ×, or beside the picture (the stage around it, the dialog itself).
+    if (event.target.closest("[data-lightbox-close]") || event.target === stage || event.target === dialog) close();
+  };
+  // Esc: the fade-out first.
+  const onCancel = (event) => {
+    event.preventDefault();
+    close();
+  };
+  const onClose = () => startSmoothScroll();
+  const onToolsFocus = () => showTools(true);
+
+  page.addEventListener("click", onPageClick);
+  page.addEventListener("keydown", onPageKey);
+  window.addEventListener("popstate", onPopState);
+  dialog.addEventListener("click", onDialogClick);
+  stage.addEventListener("scroll", onStageScroll, { passive: true });
+  tools.addEventListener("focusin", onToolsFocus);
+  dialog.addEventListener("cancel", onCancel);
+  dialog.addEventListener("close", onClose);
+  return () => {
+    clearTimeout(closeTimer);
+    resizer.disconnect();
+    page.removeEventListener("click", onPageClick);
+    page.removeEventListener("keydown", onPageKey);
+    window.removeEventListener("popstate", onPopState);
+    dialog.removeEventListener("click", onDialogClick);
+    stage.removeEventListener("scroll", onStageScroll);
+    tools.removeEventListener("focusin", onToolsFocus);
+    dialog.removeEventListener("cancel", onCancel);
+    dialog.removeEventListener("close", onClose);
+    if (dialog.open) dialog.close();
+    document.documentElement.style.removeProperty("--lightbox-bar");
+  };
 }
 
 // Laptop (src/scss/pages/_detail.scss): the screen is drawn at the photo's
