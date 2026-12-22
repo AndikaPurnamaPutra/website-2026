@@ -256,8 +256,9 @@ const projectDetail = async (project, name, slug) => {
     const file = `detail/${slug}/${i + 1}`;
     await download(block.image, `${file}.png`);
     const picture = { image: `cms/${file}`, w: block.image.w, h: block.image.h, alt: block.alt || "" };
-    if (block._type === "detailImage") blocks.push({ type: "image", width: block.width === "wide" ? "wide" : "text", ...picture });
+    if (block._type === "detailImage") blocks.push({ type: "image", width: ["wide", "full"].includes(block.width) ? block.width : "text", ...picture });
     if (block._type === "detailTablet") blocks.push({ type: "tablet", ...picture });
+    if (block._type === "detailLaptop") blocks.push({ type: "laptop", ...picture });
   }
   return { tags: project.tags ?? [], tools: project.tools ?? [], header, blocks };
 };

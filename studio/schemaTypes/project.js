@@ -11,7 +11,8 @@
 // Project page (/work/<slug>, Figma 2577:8874, 10 Dec 2026): its own tab
 // "Halaman detail": the chips under the title (tags and tools), the large
 // picture under the header and the page's blocks in any order (text, a
-// picture as wide as the text or wider, a website in a tablet). Without
+// picture as wide as the text or wider, a website in a tablet or on a
+// laptop). Without
 // blocks the page shows the header and the picture only.
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { orderRankField, orderRankOrdering } from "@sanity/orderable-document-list";
@@ -67,18 +68,18 @@ const BLOCKS = [
     title: "Gambar",
     type: "object",
     fields: [
-      picture("image", "Gambar", "Selebar teks: lebar minimal 1340px. Lebar: lebar minimal 2260px. Boleh sangat panjang (mis. satu halaman website utuh)."),
+      picture("image", "Gambar", "Selebar teks: lebar minimal 1340px. Lebar dan selebar layar: lebar minimal 2260px. Boleh sangat panjang (mis. satu halaman website utuh); selebar layar biasanya 1440 × 1080 (mis. mockup laptop)."),
       defineField({
         name: "width",
         title: "Lebar",
         type: "string",
-        options: { list: [{ title: "Selebar teks (670)", value: "text" }, { title: "Lebar (1130)", value: "wide" }], layout: "radio", direction: "horizontal" },
+        options: { list: [{ title: "Selebar teks (670)", value: "text" }, { title: "Lebar (1130)", value: "wide" }, { title: "Selebar layar (1440)", value: "full" }], layout: "radio", direction: "horizontal" },
         initialValue: "text",
         validation: (rule) => rule.required(),
       }),
       defineField({ name: "alt", title: "Keterangan gambar (untuk pembaca layar)", type: "string", validation: (rule) => rule.max(140) }),
     ],
-    preview: { select: { media: "image", width: "width", alt: "alt" }, prepare: ({ media, width, alt }) => ({ media, title: alt || "Gambar", subtitle: width === "wide" ? "Gambar · lebar" : "Gambar · selebar teks" }) },
+    preview: { select: { media: "image", width: "width", alt: "alt" }, prepare: ({ media, width, alt }) => ({ media, title: alt || "Gambar", subtitle: { wide: "Gambar · lebar", full: "Gambar · selebar layar" }[width] || "Gambar · selebar teks" }) },
   }),
   defineArrayMember({
     name: "detailTablet",
@@ -89,6 +90,19 @@ const BLOCKS = [
       defineField({ name: "alt", title: "Keterangan gambar (untuk pembaca layar)", type: "string", validation: (rule) => rule.max(140) }),
     ],
     preview: { select: { media: "image", alt: "alt" }, prepare: ({ media, alt }) => ({ media, title: alt || "Website di tablet", subtitle: "Tablet" }) },
+  }),
+  // A laptop on a sofa, as wide as the window (Figma 2779:3110, Sustain):
+  // the photo is the site's own; the screen shows the top of this picture,
+  // tilted onto the laptop's screen by the site.
+  defineArrayMember({
+    name: "detailLaptop",
+    title: "Website di laptop",
+    type: "object",
+    fields: [
+      picture("image", "Tangkapan halaman website", "Bagian atas halaman website (mis. hero-nya), lebar minimal 2260px. Layar laptop menampilkan bagian atasnya, dengan perbandingan 1440 × 931; sisanya terpotong."),
+      defineField({ name: "alt", title: "Keterangan gambar (untuk pembaca layar)", type: "string", validation: (rule) => rule.max(140) }),
+    ],
+    preview: { select: { media: "image", alt: "alt" }, prepare: ({ media, alt }) => ({ media, title: alt || "Website di laptop", subtitle: "Laptop" }) },
   }),
 ];
 

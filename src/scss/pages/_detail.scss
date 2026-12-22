@@ -33,7 +33,9 @@
   display: flex;
   flex-direction: column;
   gap: fs(20);
-  max-width: fs(530);
+  // Long titles wrap (Figma: the longest one line is Staybil's, 814 wide,
+  // 2797:2856).
+  max-width: fs(814);
 }
 
 .detail-crumbs {
@@ -67,7 +69,7 @@
   font-family: var(--font-display);
   font-weight: 400;
   font-size: fs-text(40);
-  line-height: 1;
+  line-height: 1.2;
   letter-spacing: -0.02em;
 }
 
@@ -389,6 +391,12 @@ $like-pink: #ff3d7f;
   width: fluid(1130);
 }
 
+// As wide as the window, square corners (Figma 2802:14850, 2802:28854).
+.detail-image--full {
+  width: 100%;
+  border-radius: 0;
+}
+
 // Tablet (2587:10152): the full width, 1440 × 1080, the device and its
 // screen placed as in Figma (so the whole scales as one picture), on the
 // stage. The section is never taller than the screen (user, 10 Dec 2026:
@@ -439,6 +447,65 @@ $like-pink: #ff3d7f;
   display: block;
   width: 100%;
   height: auto;
+}
+
+// Laptop (Figma 2779:3110, Sustain): the photo as wide as the window, 1440 ×
+// 1080. The screen is drawn flat at 1440 × 931 (the laptop's screen shape),
+// then tilted onto the photo's screen by matrix3d (its corners at
+// 380.88/277.44, 972.48/213.36, 1021.2/611.76 and 426.48/688.8 of 1440 ×
+// 1080, read from Figma's tilted picture) and scaled to the block's width
+// (--laptop-scale, src/js/detail-page.js; 0 until then: the photo's own
+// black screen shows).
+.detail-laptop {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1440 / 1080;
+  overflow: hidden;
+  background: #1c2414;
+}
+
+.detail-laptop__scene {
+  position: absolute;
+  top: 0;
+  left: calc(-3.12 / 1440 * 100%);
+  width: calc(1446.24 / 1440 * 100%);
+  height: 100%;
+  object-fit: cover;
+}
+
+.detail-laptop__screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1440px;
+  height: 931px;
+  overflow: hidden;
+  background: #000;
+  border-radius: 18px 18px 4px 4px;
+  transform-origin: 0 0;
+  transform: scale(var(--laptop-scale, 0))
+    matrix3d(0.431785, -0.0399032, 0, 0.0000215446, 0.0454121, 0.436086, 0, -0.00000836487, 0, 0, 1, 0, 380.88, 277.44, 0, 1);
+  backface-visibility: hidden;
+
+  // The camera notch, from Figma's picture.
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 640px;
+    width: 156px;
+    height: 24px;
+    background: #000;
+    border-radius: 0 0 12px 12px;
+  }
+}
+
+.detail-laptop__page {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
 }
 
 // More <kind> (2587:10942): the title 60 above the row; cards of six sizes,

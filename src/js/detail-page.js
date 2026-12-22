@@ -3,14 +3,26 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { getSmoothScroll } from "./smooth-scroll.js";
 
 // The project page's moving parts (/work/<slug>, src/pages/work/[slug].astro):
-// Share, Like and the scroll menu. The tablets are static (user, 15 Dec
-// 2026: no longer moved by the scroll). "More <kind>" is the Work
+// Share, Like, the scroll menu and the laptops' screens. The tablets are
+// static (user, 15 Dec 2026: no longer moved by the scroll). "More <kind>" is the Work
 // page's drag row (src/js/work-drag.js).
 export function initDetailPage() {
   const page = document.querySelector(".detail");
   if (!page) return () => {};
-  const cleanups = [initShare(page), initLike(page), initProgress(page)];
+  const cleanups = [initShare(page), initLike(page), initProgress(page), initLaptops(page)];
   return () => cleanups.forEach((cleanup) => cleanup());
+}
+
+// Laptop (src/scss/pages/_detail.scss): the screen is drawn at the photo's
+// 1440 size and scaled to the block's width.
+function initLaptops(page) {
+  const laptops = page.querySelectorAll("[data-detail-laptop]");
+  if (!laptops.length) return () => {};
+  const observer = new ResizeObserver((entries) => {
+    for (const { target, contentRect } of entries) target.style.setProperty("--laptop-scale", contentRect.width / 1440);
+  });
+  laptops.forEach((laptop) => observer.observe(laptop));
+  return () => observer.disconnect();
 }
 
 // Share: the phone's share sheet where there is one, otherwise the address
@@ -203,9 +215,10 @@ function initProgress(page) {
     if (lenis) lenis.scrollTo(target);
     else window.scrollTo({ top: target, behavior: "smooth" });
   };
-  // Dark over the tablet's section (Figma 2587:15200): while the section is
-  // behind the menu, in the window's middle.
-  const darks = [...page.querySelectorAll("[data-detail-tablet]")].map((section) => {
+  // Dark over the tablet's and the laptop's sections and window-wide pictures
+  // (Figma 2587:15200): while the section is behind the menu, in the
+  // window's middle.
+  const darks = [...page.querySelectorAll("[data-detail-tablet], [data-detail-laptop], [data-detail-full]")].map((section) => {
     return ScrollTrigger.create({
       trigger: section,
       start: "top center",

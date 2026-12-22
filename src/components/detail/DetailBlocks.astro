@@ -2,9 +2,13 @@
 // The project page's blocks, in the Studio's order (Figma 2587:9748 to
 // 2587:10545): text (a heading and paragraphs or a list), a picture as wide
 // as the text (670) or wider (1130), and a tablet showing the top of a
-// picture on its screen (static, user, 15 Dec 2026). Text and
-// text-wide pictures next to each other make one column (52 apart); each
-// column, wide picture and tablet is 100 from the next.
+// picture on its screen (static, user, 15 Dec 2026), a laptop on a sofa
+// showing the top of a picture on its tilted screen (Figma 2779:3110,
+// Sustain, 22 Dec 2026), and a picture as wide as the window (a laptop
+// mockup in its own scene, Silence 2802:14850 and Elevd 2802:28854, user,
+// 22 Dec 2026). Text and text-wide pictures next to each other make one
+// column (52 apart); each column, wide picture, tablet and laptop is 100 from
+// the next.
 const { project, detail } = Astro.props;
 
 const groups = [];
@@ -36,8 +40,23 @@ const srcset = (image) => `${src(image)}-800.webp 800w, ${src(image)}-1400.webp 
           </div>
         );
       }
+      if (group.type === "image" && group.width === "full") {
+        // As the laptop: the bar goes while it passes, the scroll menu turns
+        // dark over it.
+        return <img class="detail-image detail-image--full" src={`${src(group.image)}-1400.webp`} srcset={srcset(group.image)} sizes="100vw" width={group.w} height={group.h} alt={group.alt} loading="lazy" decoding="async" data-detail-full data-header-hide="through">;
+      }
       if (group.type === "image") {
         return <img class="detail-image detail-image--wide" src={`${src(group.image)}-1400.webp`} srcset={srcset(group.image)} sizes="(max-width: 1023px) 92vw, 79vw" width={group.w} height={group.h} alt={group.alt} loading="lazy" decoding="async">;
+      }
+      if (group.type === "laptop") {
+        return (
+          <section class="detail-laptop" aria-label={group.alt || `${project.title} on a laptop`} data-detail-laptop data-header-hide="through">
+            <img class="detail-laptop__scene" src="/assets/images/detail/laptop-1400.webp" srcset="/assets/images/detail/laptop-800.webp 800w, /assets/images/detail/laptop-1400.webp 1400w, /assets/images/detail/laptop.webp 2260w" sizes="100vw" width="2880" height="2151" alt="" loading="lazy" decoding="async">
+            <div class="detail-laptop__screen">
+              <img class="detail-laptop__page" src={`${src(group.image)}-1400.webp`} srcset={srcset(group.image)} sizes="45vw" width={group.w} height={group.h} alt={group.alt} loading="lazy" decoding="async">
+            </div>
+          </section>
+        );
       }
       return (
         <section class="detail-tablet" aria-label={group.alt || `${project.title} on a tablet`} data-detail-tablet data-header-hide="through">
