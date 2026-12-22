@@ -147,3 +147,9 @@ The user asked for a pop-up like Dribbble's shot viewer when a picture is clicke
   - Enter or space opens the viewer.
   - On closing, the focus goes back to the picture.
   - A picture reached by Tab gets a ring around it.
+
+## Card corners on tablets and phones (22 Dec 2026)
+
+Below 1024 px, the "More" cards at the foot of a project page now have 8px corners. They are the Work page's cards, which have been 8px there since 9 Dec 2026, and before this change they stayed at 16px. The header picture and the pictures in the blocks keep 16px, because they are large pictures rather than small cards.
+
+On a desktop, every corner on the page is `radius(16)`. That is Figma's 16px at 1440 wide; on wider screens it grows with the layout (about 18.7px at 1680 wide) and never goes under 16px. The user chose to keep it this way.

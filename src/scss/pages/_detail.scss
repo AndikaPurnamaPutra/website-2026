@@ -650,6 +650,12 @@ $like-pink: #ff3d7f;
 }
 
 @include below-laptop {
+  // "More": the Work page's cards, so their corners 8 here too, as on the
+  // Work page (user, 22 Dec 2026; _work.scss, 9 Dec 2026).
+  .detail-more__card {
+    border-radius: 8px;
+  }
+
   .detail-header {
     flex-direction: column;
     align-items: flex-start;
