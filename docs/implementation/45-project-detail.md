@@ -71,3 +71,26 @@ Figma: Silence 2800:13836, ECHO 2802:14859, Elevd.AI 2802:16996, Auralink 2803:3
   (1440 × 1080). As wide as the window, square corners; like the laptop, the top bar hides while it
   passes and the scroll menu turns dark over it (`data-detail-full`).
 - Auralink's title wraps to two lines, as in Figma.
+
+## Five more pages (22 Dec 2026, fourth)
+
+Figma: Le Friance 2802:26183, Kindsight 2802:24359, Finora 2802:23315, Papersky 2802:22394, M@KA
+2802:21952. All five are new Design Showcase projects (user), set up as the ones before.
+
+- Papersky's website is a project of its own (`papersky-website`): the existing `papersky` is the
+  UI components dashboard (user, 22 Dec 2026).
+- Leftovers of copied frames in Figma, replaced with new texts (user, 22 Dec 2026): Finora's Full
+  Preview (Figma had Papersky's) and M@KA's Challenge and Approach (Figma had a subscription
+  tracker's). Le Friance's title is "Website Design" (Figma: "Webiste design").
+- Finora and Papersky use the window-wide picture for their MacBook mockups (2802:23458,
+  2802:22664). Finora's title fits one line at 814 (Figma breaks it before "Full Clarity").
+
+## Two more pages (22 Dec 2026, fifth)
+
+Figma: SpendIQ 2802:18599, The Lost Youth 2802:18258. Both new Design Showcase projects (user);
+their texts are Figma's as they are (M@KA's old Challenge and Approach turned out to be SpendIQ's).
+The Lost Youth's MacBook mockup (2802:18382) is a window-wide picture.
+
+- The Lost Youth's title is one line in Figma (872 wide), two at the 814 limit. Raising the limit
+  to 872 would also put Auralink's, Le Friance's, M@KA's and SpendIQ's titles on one line (two in
+  Figma), measured at 1440 on 22 Dec 2026; kept at 814 (user, 22 Dec 2026).

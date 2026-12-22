@@ -6,6 +6,10 @@
 //     2797:5719, Statement. 2800:9861, Aethere 2800:11652.
 //   22 Dec 2026, last: Silence 2800:13836, ECHO 2802:14859 (the Wellness
 //     E-commerce project), Elevd.AI 2802:16996, Auralink 2803:31217.
+//   22 Dec 2026, fourth: Le Friance 2802:26183, Kindsight 2802:24359, Finora
+//     2802:23315, Papersky (the website, a project of its own) 2802:22394, M@KA
+//     2802:21952.
+//   22 Dec 2026, fifth: SpendIQ 2802:18599, The Lost Youth 2802:18258.
 // Projects that exist get their page; the ones with `create` are new Design
 // Showcase projects (user, 22 Dec 2026), placed last in the Studio's order,
 // their header picture as the card's cover.
@@ -13,7 +17,7 @@
 // The pictures are 2x exports from Figma, passed as a folder holding one
 // folder per project (named by its slug) with header.png, image1.png (and
 // image2.png), landing.png, for Sustain screen.png (its hero, shown on the
-// laptop), and for Silence and Elevd.AI laptop.png (the laptop mockup, as
+// laptop), and for Silence, Elevd.AI, Finora, Papersky and The Lost Youth laptop.png (the laptop mockup, as
 // wide as the window). Safe to run again: it sets the same fields (Sanity keeps one
 // copy of an identical file).
 //
@@ -595,6 +599,301 @@ const PAGES = [
         ),
       ]),
       image(await pic("landing.png"), "Auralink’s website, top to bottom", "wide"),
+    ],
+  },
+  {
+    slug: "le-friance",
+    create: { rank: "0|1000k8", title: "Le Friance - Furniture E-commerce Website Design", keywords: ["furniture", "interior", "shop"] },
+    tags: ["Furniture", "Landing Page"],
+    body: async (pic) => [
+      text("Description", [
+        rich(
+          ["Le Friance"],
+          " is a premium furniture brand built on craftsmanship, natural materials, and a fully modular design system. We designed its e-commerce website to sell more than chairs and tables: it tells the story of the materials, the makers, and the philosophy behind every piece. Immersive photography and editorial storytelling sit side by side with a clean, structured shopping experience, turning a furniture store into a brand people want to live with.",
+        ),
+      ]),
+      image(await pic("image1.png"), "Le Friance’s hero, the LE FRIANCE wordmark under a workshop photo"),
+      text("The Challenge", [
+        paragraph(
+          "Premium furniture is a considered purchase. Buyers want to feel the wood, understand the craft, and trust that a piece will last, yet most furniture websites reduce everything to a product grid and a price tag. For a brand whose value lies in materials, modularity, and longevity, that format undersells everything that makes it special.",
+        ),
+        paragraph("We had to resolve three tensions:"),
+        bullet("Story vs. shopping:", " craftsmanship stories needed room to breathe without slowing down product discovery."),
+        bullet("Premium vs. practical:", " a gallery-like feel, while sizes, finishes, and prices stay easy to compare."),
+        bullet("Beautiful vs. responsible:", " modular, repairable, and traceable design had to feel like a luxury, not a lecture."),
+      ]),
+      text("The Approach:", [
+        bullet("A name you can't miss.", " A towering LE FRIANCE wordmark frames the hero photography, giving the brand the presence of a design gallery from the first second."),
+        bullet("Craft at the center.", ' Workshop photography and "from wood to chair" stories show the hands and materials behind each piece, building value before price.'),
+        bullet("Shopping made effortless.", " Category tabs (Chair, Sofa, Lounge, Dining), clean product cards, and finish swatches keep browsing fast and comparison simple."),
+        bullet(
+          "Sustainability as a selling point.",
+          " Modular parts, design for disassembly, and a digital passport for repairs and resale are presented as premium features, not fine print.",
+        ),
+        bullet("Warm, earthy, timeless.", " Deep walnut browns and soft cream tones mirror the materials themselves, so the website feels like the furniture it sells."),
+      ]),
+      image(await pic("image2.png"), "Le Friance’s collection cards, from a timeless chair to the Sculpted Wood Lounge Chair"),
+      text("Full Preview", [
+        paragraph(
+          "The complete Le Friance experience, from towering wordmark to checkout. Every section lets the craft speak first, so the price never has to. Furniture built to last, and a website built to make people want it.",
+        ),
+      ]),
+      image(await pic("landing.png"), "Le Friance’s website, top to bottom", "wide"),
+    ],
+  },
+  {
+    slug: "kindsight",
+    create: { rank: "0|1000ko", title: "Kindsight - Fundraising Intelligence Platform Landing Page", keywords: ["saas", "nonprofit", "fundraising"] },
+    tags: ["SaaS", "Landing Page"],
+    body: async (pic) => [
+      text("Description", [
+        paragraph(
+          "A landing page concept for Kindsight, a fundraising intelligence platform that helps nonprofit teams find, understand, and engage their best donors. We reimagined how the platform presents itself: a premium SaaS website that balances trust, clarity, and data-driven storytelling through minimal UI, soft warm gradients, and a structured dashboard preview. Every section is built to make complex donor data feel simple and to move fundraising leaders one step closer to booking a demo.",
+        ),
+      ]),
+      image(await pic("image1.png"), "Kindsight’s fundraising dashboard, tilted"),
+      text("The Challenge", [
+        paragraph(
+          "Fundraising teams don't buy software for features. They buy it for impact. Yet enterprise SaaS sites in this space often feel cold and technical, burying the human mission behind data tables, jargon, and generic stock visuals.",
+        ),
+        paragraph("We had to resolve three tensions:"),
+        bullet("Data vs. heart:", " a data-heavy product serving a deeply human mission, where neither could overshadow the other."),
+        bullet("Enterprise vs. approachable:", " polished enough for large institutions, yet welcoming for smaller teams."),
+        bullet("Insight vs. overload:", " donor metrics, AI insights, and pipeline stats had to feel clear in seconds, not overwhelming."),
+      ]),
+      text("The Approach:", [
+        bullet(
+          "Lead with the outcome.",
+          ' "Fundraising Intelligence That Unlocks Opportunities" puts the promise first, with two clear paths: request a demo or watch an overview.',
+        ),
+        bullet(
+          "Let the dashboard tell the story.",
+          " A live fundraising dashboard (total raised, major gift pipeline, AI insights) sits right under the hero, so the product proves itself before any feature list.",
+        ),
+        bullet("Warmth as a trust signal.", " Soft peach gradients and a single orange accent replace cold enterprise blues, echoing generosity and care."),
+        bullet("Built around people, not just numbers.", " Community, donor stories, and real faces sit alongside the metrics, keeping the mission at the center."),
+        bullet("A clear path to the demo.", " Every section, from solutions to testimonials, quietly guides visitors toward one action: seeing Kindsight in action."),
+      ]),
+      image(await pic("image2.png"), "Kindsight’s major gift pipeline and donor reports"),
+      text("Full Preview", [
+        paragraph(
+          "The full Kindsight landing page, from first headline to demo request. Every scroll turns complex donor data into a clear reason to act, without a single wasted section. Data that finally speaks human, and a design that makes people want to listen.",
+        ),
+      ]),
+      image(await pic("landing.png"), "Kindsight’s website, top to bottom", "wide"),
+    ],
+  },
+  {
+    slug: "finora",
+    create: { rank: "0|1000l4", title: "Finora - Manage Your Finance with Full Clarity", keywords: ["finance", "fintech", "ai", "dashboard"] },
+    tags: ["SaaS", "Landing Page"],
+    body: async (pic) => [
+      text("Description", [
+        paragraph(
+          "Finora is an AI-powered finance platform concept that turns the chaos of personal and business money into one clean, living dashboard covering income, goals, spending, and financial health in a single view. We designed both the analytics dashboard and its marketing website, so every promise on the landing page is backed by a real product screen. The result is a fintech website that feels as clear and calm as the product it sells.",
+        ),
+      ]),
+      image(await pic("image1.png"), "Finora’s features, “Everything you need to master financial life”"),
+      text("The Challenge", [
+        paragraph(
+          "Money is personal, and for most people it's also stressful. Finance apps often make it worse: dense tables, cold corporate visuals, and jargon that leaves users unsure whether the tool is meant for them.",
+        ),
+        paragraph("We had to resolve three tensions:"),
+        bullet("Powerful vs. simple:", " AI insights, goal tracking, and analytics had to feel effortless, not technical."),
+        bullet("Trust vs. warmth:", " a fintech brand must feel secure and credible without becoming cold or intimidating."),
+        bullet("Many audiences, one message:", " freelancers, startup founders, and everyday savers each needed to see themselves in the product."),
+      ]),
+      text("The Approach:", [
+        bullet(
+          "Clarity you can see instantly.",
+          " The full dashboard sits right below the headline, showing total balance, goal progress, and monthly expenses before visitors read a single feature.",
+        ),
+        bullet(
+          "Elegance that builds trust.",
+          ' A sharp sans-serif paired with an editorial italic serif ("with full clarity.") gives Finora a premium, human voice that stands out in fintech.',
+        ),
+        bullet("Calm violet, not corporate blue.", " Soft gradients and generous white space make finance feel lighter and more approachable."),
+        bullet(
+          "One product, every use case.",
+          " Personal finance clarity, startup and side-project tracking, and goal-based saving plans are presented as tabs, so each audience quickly finds their story.",
+        ),
+        bullet("Features shown, not listed.", " Balance, performance, and AI recommendation cards preview real product moments instead of generic icons."),
+      ]),
+      image(await pic("laptop.png"), "Finora’s dashboard on a laptop, “Manage your finance with full clarity”", "full"),
+      text("Full Preview", [
+        // Figma had Papersky's text here (a leftover of a copied frame): a new text.
+        paragraph(
+          'A closer look at the full Finora website, from the "with full clarity." headline to the final call to action. Every section pairs a promise with a real product screen, so money finally feels clear, calm, and under control.',
+        ),
+      ]),
+      image(await pic("landing.png"), "Finora’s website, top to bottom", "wide"),
+    ],
+  },
+  {
+    // A project of its own: "papersky" is the UI components dashboard (user, 22 Dec 2026).
+    slug: "papersky-website",
+    create: { rank: "0|1000lk", title: "Papersky - SaaS Website Design for Business Platforms", keywords: ["saas", "b2b", "analytics"] },
+    tags: ["SaaS", "Landing Page"],
+    body: async (pic) => [
+      text("Description", [
+        paragraph(
+          "Papersky is an all-in-one B2B SaaS platform that brings analytics, workflow automation, and scalable infrastructure into one place. We designed its marketing website to do what most SaaS sites struggle with: explain a powerful product in seconds. Oversized typography, real product interface previews, and a distinctive green identity turn complex capabilities into a clear, confident story that makes businesses want to sign up.",
+        ),
+      ]),
+      image(await pic("image1.png"), "Papersky’s product overview and revenue cards"),
+      text("The Challenge", [
+        paragraph(
+          "SaaS websites often fall into one of two traps: vague promises with no product in sight, or feature lists so dense that visitors leave before they understand the value. For a platform covering analytics, automation, and infrastructure, the risk of saying too much, or too little, was real.",
+        ),
+        paragraph("We had to resolve three tensions:"),
+        bullet("Story vs. interface:", " the product had to be shown, not just described, without the page turning into a screenshot gallery."),
+        bullet("Many features vs. one message:", " four core capabilities needed to land as one clear offer."),
+        bullet("Familiar vs. memorable:", " a trustworthy B2B look that still stands out among blue, look-alike SaaS brands."),
+      ]),
+      text("The Approach:", [
+        bullet(
+          "A hero that owns the screen.",
+          " Giant type over a cinematic green backdrop, with live product cards floating on top, makes Papersky recognizable from the very first frame.",
+        ),
+        bullet(
+          "Show the product, everywhere.",
+          " Real interface previews sit inside feature blocks, so every claim is backed by what users will actually see in the dashboard.",
+        ),
+        bullet(
+          "Four pillars, one platform.",
+          " SaaS Solutions, Smart Automation, Data Analytics, and Cloud Infrastructure are distilled into simple icons that explain the whole offer at a glance.",
+        ),
+        bullet(
+          "Green that means business.",
+          " Swapping the usual SaaS blue for a deep olive green, paired with rounded UI elements, gives the brand a calm, premium, and unmistakable identity.",
+        ),
+        bullet("Proof, then action.", ' Customer stories and result highlights build trust before a focused "start building" CTA closes the page.'),
+      ]),
+      image(await pic("laptop.png"), "Papersky’s hero, “Efficienly SaaS”, on a laptop", "full"),
+      text("Full Preview", [
+        paragraph(
+          "Explore Papersky, a B2B SaaS site that connects product storytelling to the real interface from its cinematic hero and platform overview to feature previews, social proof, and a clear call to action.",
+        ),
+      ]),
+      image(await pic("landing.png"), "Papersky’s website, top to bottom", "wide"),
+    ],
+  },
+  {
+    slug: "maka",
+    create: { rank: "0|1000m0", title: "M@KA — Creative Agency Landing Page Design", keywords: ["agency", "creative", "studio"] },
+    tags: ["Agency", "Landing Page"],
+    body: async (pic) => [
+      text("Description", [
+        paragraph(
+          "M@KA is a creative agency built to stand out in a sea of sameness, and its website had to prove it in seconds. We designed an editorial-first landing page that blends oversized typography, bold red accents, and high-fashion photography into a digital magazine where the design itself becomes the agency's strongest portfolio piece. The result is a creative agency website that makes a statement before visitors even start scrolling.",
+        ),
+      ]),
+      image(await pic("image1.png"), "M@KA’s numbers: 6+ years, 89+ clients, 120+ projects"),
+      // Figma's Challenge and Approach were another project's (a subscription tracker): new texts (MAKA_NEW).
+      text("The Challenge", [
+        paragraph(
+          "Creative agency websites tend to look alike: a showreel, a grid of logos, and the same promises about strategy and craft. For an agency that sells originality, blending in is the one thing it can't afford, yet a site that is all attitude leaves clients unsure what they would actually get.",
+        ),
+        paragraph("We had to resolve three tensions:"),
+        bullet("Bold vs. readable:", " a loud, editorial look that still lets visitors find services, work, and contact details in seconds."),
+        bullet("Portfolio vs. pitch:", " the work had to speak for itself without the page turning into a plain gallery."),
+        bullet("Creative vs. credible:", " expressive enough to impress designers, grounded enough to win over business owners."),
+      ]),
+      text("The Approach:", [
+        bullet("A wordmark as big as the idea.", " An oversized M@KA logotype anchors the hero and returns as M@KASTD in the footer, framing the page like a magazine cover."),
+        bullet("Editorial grid, fashion imagery.", " Thin rules, numbered labels, and high-fashion photography give every section the rhythm of a printed spread."),
+        bullet("Red that signals intent.", " A single bold red runs through the logo, tickers, and details, so the brand is recognizable at a glance."),
+        bullet("Work told by year.", " Projects grouped by year, with client, date, and service, show range and consistency without a crowded grid."),
+        bullet(
+          "Proof, then a clear next step.",
+          ' Stats like 6+ years, 89+ clients, and 120+ projects, a client quote, and "why choose" pillars lead to one action: connect with M@KA.',
+        ),
+      ]),
+      image(await pic("image2.png"), "M@KA’s services and a red social media post"),
+      text("Full Preview", [
+        paragraph(
+          "Explore M@KA’s fashion-magazine-inspired agency site, where bold branding, portfolio highlights, and social proof turn curiosity into project inquiries. Ready for a site that sells your creativity? Let’s build something great.",
+        ),
+      ]),
+      image(await pic("landing.png"), "M@KA’s website, top to bottom", "wide"),
+    ],
+  },
+  {
+    slug: "spendiq",
+    create: { rank: "0|1000mg", title: "SpendIQ - Personal Finance SaaS Website Design", keywords: ["finance", "subscriptions", "fintech", "dashboard"] },
+    tags: ["SaaS", "Finance", "Landing Page"],
+    body: async (pic) => [
+      text("Description", [
+        paragraph(
+          "SpendIQ is a subscription management platform that brings every recurring expense into one intelligent dashboard: track subscriptions, monitor billing dates, and spot unnecessary spending before it adds up. We designed both the product dashboard and its marketing website, so every promise on the landing page is backed by a real screen inside the product.",
+        ),
+      ]),
+      image(await pic("image1.png"), "SpendIQ’s website screens, “Take Control of Every Subscription”"),
+      text("The Challenge", [
+        paragraph(
+          "Most people don't know how much they spend on subscriptions. Charges are scattered across apps, cards, and accounts, free trials quietly turn into payments, and finance tools often feel either too technical or too generic to trust.",
+        ),
+        paragraph("We had to resolve three tensions:"),
+        bullet("Show vs. tell:", " a dashboard product needs to be seen to be understood, but too many screens overwhelm a first-time visitor."),
+        bullet("Serious vs. inviting:", " money demands trust and clarity, yet the brand had to feel modern enough to stand out in a crowded fintech space."),
+        bullet("Explain vs. convert:", " visitors need answers about features, pricing, and security before signing up, without the page turning into a manual."),
+      ]),
+      image(await pic("image2.png"), "SpendIQ’s transaction history and subscription cards"),
+      text("The Approach:", [
+        bullet("Product as the hero.", " The real dashboard sits right under the headline, so visitors see exactly what they'll get within the first scroll."),
+        bullet("Problem before solution.", " A dedicated section names the pain (too many subscriptions, unexpected charges) before features step in to solve it."),
+        bullet(
+          "One feature, one card.",
+          " Monthly spend, subscription list, transactions, spending history, and account balance each get their own focused preview instead of one crowded screenshot.",
+        ),
+        bullet("Dark, but warm.", " A deep dark base with blue-violet accents and an editorial italic serif keeps the brand premium and human, not cold and corporate."),
+        bullet("A clear path to sign-up.", " How it works, integrations, reviews, pricing, and FAQ answer every doubt in order, ending with one focused CTA."),
+      ]),
+      text("Full Preview", [
+        paragraph(
+          "A complete SpendIQ marketing website that turns a complex finance product into a simple story—from a clear hero and dashboard preview to features, onboarding, pricing, and FAQs, guiding visitors toward a free trial.",
+        ),
+      ]),
+      image(await pic("landing.png"), "SpendIQ’s website, top to bottom", "wide"),
+    ],
+  },
+  {
+    slug: "the-lost-youth",
+    create: { rank: "0|1000mw", title: "The Lost Youth - Streetwear E-commerce Website", keywords: ["streetwear", "fashion", "shop"] },
+    tags: ["Fashion", "E-commerce", "Landing Page"],
+    body: async (pic) => [
+      text("Description", [
+        paragraph(
+          "A premium e-commerce experience designed for a contemporary streetwear brand, combining product discovery, editorial storytelling, and youth culture into one digital experience. The website goes beyond the traditional online store using brand manifesto, curated collections, community content, and bold photography to create a stronger connection between the brand and its audience.",
+        ),
+      ]),
+      image(await pic("image1.png"), "The Lost Youth’s pages, from “Own the Moment.” to the collections"),
+      text("The Challenge", [
+        paragraph(
+          "Streetwear buyers don't shop for basics. They shop for identity. Yet most fashion e-commerce sites look the same: endless product grids, discount banners, and no reason to care about the brand behind the clothes.",
+        ),
+        paragraph("We had to resolve three tensions:"),
+        bullet("Story vs. sales:", " the brand needed room to speak, without pushing products out of reach."),
+        bullet("Bold vs. usable:", " loud photography and big type, while browsing and checkout stay effortless."),
+        bullet("Brand vs. community:", " the site had to feel like a culture to join, not just a catalog to scroll."),
+      ]),
+      image(await pic("image2.png"), "The Lost Youth’s collection list and the Storm Runner sneaker"),
+      text("The Approach:", [
+        bullet("Attitude first.", ` The page opens with "Own the Moment." and a brand manifesto, so visitors meet the brand's voice before any price tag.`),
+        bullet("Editorial pacing.", " Oversized type, full-bleed photography, and section labels turn scrolling into reading a magazine."),
+        bullet("Shopping without friction.", " Collections live in a clean list with item counts, and product cards appear exactly where interest peaks."),
+        bullet(
+          "Community as content.",
+          " The Youth Collective and real customer stories give social proof a cultural voice, inviting visitors to become part of the story.",
+        ),
+      ]),
+      image(await pic("laptop.png"), "The Lost Youth’s hero, “Own the Moment.”, on a laptop", "full"),
+      text("Full Preview", [
+        paragraph(
+          "Explore THE LOST YOUTH® e-commerce experience, from its “Own the Moment.” hero and bold manifesto to curated collections, lookbooks, and community stories all leading from attitude to checkout.",
+        ),
+      ]),
+      image(await pic("landing.png"), "The Lost Youth’s website, top to bottom", "wide"),
     ],
   },
 ];
