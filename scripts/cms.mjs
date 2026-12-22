@@ -52,7 +52,7 @@ const QUERY = `{
     selectedTitle, selectedText, caseStudyTitle, liveTitle, showcaseTitle, emptyText, emptyButton, emptyHref,
     "collage": collage[defined(asset)]{ hotspot, "url": asset->url, "id": asset->_id },
     "projects": *[_type == "project" && defined(kind) && defined(cover.asset)] | order(orderRank) {
-      ${PROJECT_FIELDS}, kind, liveUrl, keywords, selected, publishedAt,
+      ${PROJECT_FIELDS}, kind, alsoLive, liveUrl, keywords, selected, publishedAt,
       "video": video{ "url": asset->url, "id": asset->_id },
       "categories": categories[]->title, "format": format->title,
       tags, tools,
@@ -338,8 +338,19 @@ const workPage = async (page) => {
     kinds: { caseStudy: page.caseStudyTitle, live: page.liveTitle, showcase: page.showcaseTitle },
     // Search with no result.
     empty: { text: page.emptyText, button: page.emptyButton, href: page.emptyHref || "/contact" },
-    projects: await Promise.all((page.projects ?? []).map(workProject)),
+    projects: await withAlsoLive(page.projects ?? []),
   };
+};
+
+// Every project in drag order, each one ticked "Juga tampil di Live Sites"
+// followed by its copy in Live Sites (user, 22 Dec 2026), so Live Sites
+// keeps the Studio's order too: the same page (the first entry of a slug is
+// its own: src/pages/work/[slug].astro), not in Selected Work twice.
+const withAlsoLive = async (items) => {
+  const projects = await Promise.all(items.map(workProject));
+  return projects.flatMap((project, i) =>
+    items[i].alsoLive && project.kind !== "live" ? [project, { ...project, kind: "live", selected: false }] : [project],
+  );
 };
 
 // Each section's file, or none (src/data/cms.js then uses src/data/*.js).

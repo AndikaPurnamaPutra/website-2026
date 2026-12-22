@@ -168,3 +168,15 @@ The user asked for this after seeing Dribbble's shot page, which shows a grey bo
 Those pictures also get a static grey background in CSS (`--skeleton-from`), shown from the first paint. On a slow line the pictures arrived before the scripts and left a white hole.
 
 All 61 project pictures are opaque, so the grey never shows once a picture is in. This was checked on a production build with a throttled network.
+
+## Also in Live Sites (22 Dec 2026)
+
+Of the 21 projects with a page, 16 were Design Showcase in Sanity, so they did not appear under Live Sites. Figma 2654:846 shows most of them there, with the "Live" badge.
+
+The user wanted them in both tabs. The choice was a flag (one document, one page) rather than a second document per project, which is how Sensia and WELLMO came to be listed twice.
+
+- **Studio.** A project has a new checkbox, "Juga tampil di Live Sites" (`alsoLive`). It is hidden when the project's kind is already Live Sites.
+- **scripts/cms.mjs** (`withAlsoLive`). A ticked project is followed in the list by a copy of itself with the kind Live Sites and not selected. Live Sites therefore keeps the Studio's drag order, and Selected Work does not show the project twice.
+- **The page.** `[slug].astro` and "More" already keep the first entry of a slug, so the page stays one. Its breadcrumb and "More" follow the main kind.
+- **Search.** A project in both tabs appears in both result groups.
+- **Testing.** This was tested locally by adding the copies to the generated work-page.json; Sanity was not changed. The work page showed 21 Live Sites. The section on the Work page shows at most 9, as designed.

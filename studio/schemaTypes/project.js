@@ -158,6 +158,16 @@ export const project = defineType({
       initialValue: "showcase",
       validation: (rule) => rule.required(),
     }),
+    // A Design Showcase or Case Study shown in Live Sites too (user, 22 Dec
+    // 2026): one document, one page; scripts/cms.mjs lists it in both.
+    defineField({
+      name: "alsoLive",
+      title: "Juga tampil di Live Sites",
+      type: "boolean",
+      description: "Centang agar project ini juga muncul di tab Live Sites (dengan label Live), selain di jenisnya sendiri. Datanya dan halaman detailnya tetap satu.",
+      initialValue: false,
+      hidden: ({ parent }) => parent?.kind === "live",
+    }),
     defineField({
       name: "format",
       title: "Format",
