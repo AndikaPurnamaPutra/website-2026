@@ -340,9 +340,11 @@ function initLike(page) {
   };
 }
 
-// Scroll menu: nine ticks for the page from its top to the end of the scroll
-// (the footer included); the
-// nearest to where it is now is marked, and a click goes to its place.
+// Scroll menu: nine ticks for the project, from the page's top to where
+// "More" comes in at the window's bottom (not the end of the scroll: user,
+// 22 Dec 2026; it ran through More and the footer before); the nearest to
+// where it is now is marked, and a click goes to its place. It fades away
+// once More is well in view, and back on the way up.
 function initProgress(page) {
   const menu = page.querySelector("[data-detail-progress]");
   if (!menu) return () => {};
@@ -372,14 +374,23 @@ function initProgress(page) {
     const length = trigger.end - trigger.start;
     mark(length > 0 ? gsap.utils.clamp(0, 1, (trigger.scroll() - trigger.start) / length) : 0);
   };
+  const more = page.querySelector(".detail-more");
   const trigger = ScrollTrigger.create({
     trigger: page,
     start: "top top",
-    // To the very end of the scroll, the footer included: ended at the
-    // article's bottom, the last tick was reached with the footer still to
-    // come (user, 14 Dec 2026).
-    end: "max",
+    // The last tick as the project's last block is all in view (More's top
+    // at the window's bottom); a page without More, to the end of the
+    // scroll.
+    ...(more ? { endTrigger: more, end: "top bottom" } : { end: "max" }),
     onUpdate: update,
+  });
+  // Past More's coming in it stays away, the footer too (a toggle with an
+  // end let it back at the very end of the scroll).
+  const away = more && ScrollTrigger.create({
+    trigger: more,
+    start: "top 60%",
+    onEnter: () => menu.classList.add("is-away"),
+    onLeaveBack: () => menu.classList.remove("is-away"),
   });
   ScrollTrigger.addEventListener("refresh", update);
   update();
@@ -405,7 +416,8 @@ function initProgress(page) {
   menu.addEventListener("click", onClick);
   return () => {
     darks.forEach((dark) => dark.kill());
-    menu.classList.remove("is-on-dark");
+    menu.classList.remove("is-on-dark", "is-away");
+    away?.kill();
     menu.removeEventListener("click", onClick);
     ScrollTrigger.removeEventListener("refresh", update);
     trigger.kill();

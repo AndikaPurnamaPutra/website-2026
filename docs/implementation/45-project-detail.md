@@ -153,3 +153,10 @@ The user asked for a pop-up like Dribbble's shot viewer when a picture is clicke
 Below 1024 px, the "More" cards at the foot of a project page now have 8px corners. They are the Work page's cards, which have been 8px there since 9 Dec 2026, and before this change they stayed at 16px. The header picture and the pictures in the blocks keep 16px, because they are large pictures rather than small cards.
 
 On a desktop, every corner on the page is `radius(16)`. That is Figma's 16px at 1440 wide; on wider screens it grows with the layout (about 18.7px at 1680 wide) and never goes under 16px. The user chose to keep it this way.
+
+## Scroll menu ends at "More" (22 Dec 2026)
+
+The user said the scroll menu (`.detail-progress`) should not run through "More". It used to count the page from the top to the end of the scroll, including "More" and the footer.
+
+- **Range.** It now counts the project only: from the page's top to the point where "More" reaches the bottom of the window. The last tick lights as the last block comes fully into view, and a click on a tick goes to its place in this range. A page without "More" still counts to the end of the scroll.
+- **Hiding.** Once "More" is 40% up the window, the menu fades away (`.is-away`). It stays away over the footer and comes back when the page is scrolled up past that point.

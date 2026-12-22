@@ -598,7 +598,14 @@ $like-pink: #ff3d7f;
   background: transparent;
   border-radius: 999px;
   transform: translateY(-50%);
-  transition: background-color 0.3s ease-out;
+  transition: background-color 0.3s ease-out, opacity 0.3s ease, visibility 0.3s;
+
+  // Gone over "More" and the footer: it counts the project only (user,
+  // 22 Dec 2026; src/js/detail-page.js).
+  &.is-away {
+    opacity: 0;
+    visibility: hidden;
+  }
 
   &.is-on-dark {
     --tick: rgba(255, 255, 255, 0.5);
