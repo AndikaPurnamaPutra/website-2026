@@ -10,6 +10,25 @@ import { KINDS } from "../data/work-kinds.js";
 // of projects (from the CMS), each opening that kind's results.
 const workCategories = KINDS.map(({ kind, id }) => [workPage.kinds[kind], workPage.projects.filter((project) => project.kind === kind).length, `/work?type=${id}`]).filter(([, count]) => count > 0);
 import { socialLinks } from "../data/site-links.js";
+
+// The menu's cards (user, 23 Dec 2026): the 12 newest projects (by the
+// Studio's publish date, then the newest added on the same day, as Recently
+// Added on the homepage; a project in Live Sites too counted once), three to a set, each opening its own
+// page; the 6 newest (the first two sets) labelled New, by themselves (no
+// tick in the Studio; 3 was too few, all 12 would make the label mean
+// nothing).
+// Without CMS projects, the pictures kept in src/data/navigation.js,
+// opening the Work page.
+const seen = new Set();
+const menuProjects = workPage.projects
+  .filter(({ slug }) => !seen.has(slug) && seen.add(slug))
+  .map((project, order) => ({ ...project, order }))
+  .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "") || (b.createdAt ?? "").localeCompare(a.createdAt ?? "") || a.order - b.order)
+  .slice(0, 12)
+  .map(({ title, href, image, focus }, k) => ({ title, href, image, focus, isNew: k < 6 }));
+const menuSets = menuProjects.length
+  ? Array.from({ length: Math.ceil(menuProjects.length / 3) }, (_, k) => menuProjects.slice(k * 3, k * 3 + 3))
+  : workSets.map((set) => set.map((image) => ({ href: "/work", image: image.replace(/\.webp$/, ""), isNew: true })));
 ---
 <header class="site-header" data-header>
   <div class="container site-header__inner"><a class="site-header__logo" href="/" aria-label="One Week Wonders — Home"><img src="/assets/images/logo.svg" width="50.25" height="24" alt=""></a>
@@ -29,13 +48,13 @@ import { socialLinks } from "../data/site-links.js";
               </ul>
               <div class="work-menu__featured">
                 <div class="work-menu__sets">
-                  {workSets.map((set, k) => (
-                    <div class:list={["work-menu__set", k === 0 && "is-active"]} aria-hidden={k === 0 ? undefined : "true"}>{set.map((image) => (<a class="work-menu__card" href="/work" tabindex={k === 0 ? undefined : "-1"}><img src={`/assets/images/${image.replace(/\.webp$/, "-800.webp")}`} srcset={`/assets/images/${image.replace(/\.webp$/, "-800.webp")} 800w, /assets/images/${image} 2000w`} sizes="15vw" alt="" loading="lazy"><span class="work-menu__badge">New</span></a>))}
+                  {menuSets.map((set, k) => (
+                    <div class:list={["work-menu__set", k === 0 && "is-active"]} aria-hidden={k === 0 ? undefined : "true"}>{set.map(({ title, href, image, focus, isNew }) => (<a class="work-menu__card" href={href} aria-label={title} tabindex={k === 0 ? undefined : "-1"}><img src={`/assets/images/${image}-800.webp`} srcset={`/assets/images/${image}-800.webp 800w, /assets/images/${image}.webp 2000w`} sizes="15vw" alt="" loading="lazy" style={focus && `object-position: ${focus}`}>{isNew && <span class="work-menu__badge">New</span>}</a>))}
                     </div>
                   ))}
                 </div>
                 <div class="work-menu__dots" role="tablist" aria-label="Featured projects">
-                  {workSets.map((_, k) => (
+                  {menuSets.map((_, k) => (
                     <>{k > 0 && "\n"}<button class="work-menu__dot" type="button" role="tab" aria-selected={k === 0 ? "true" : "false"} aria-label={`Projects ${k + 1}`}></button></>
                   ))}
                 </div>

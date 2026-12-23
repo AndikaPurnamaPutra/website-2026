@@ -36,7 +36,7 @@ const CONTENT_AT = 0.15; // s (0.25 came a little late; user)
 const RISE = 200; // % of its height text rises from, as the hero text
 const DESCENT = 25; // % of its height its window reaches below it (g, p, y)
 const CLOSE_DELAY = 150; // ms, so the pointer can cross small gaps
-const EVERY = 4000; // ms per card set
+const EVERY = 3000; // ms per card set (4000 felt slow: most leave the menu within a few seconds; user, 23 Dec 2026)
 
 export function initWorkMenu() {
   const item = document.querySelector("[data-work-menu]");

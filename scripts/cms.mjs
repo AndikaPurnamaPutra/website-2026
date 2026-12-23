@@ -52,7 +52,7 @@ const QUERY = `{
     selectedTitle, selectedText, caseStudyTitle, liveTitle, showcaseTitle, emptyText, emptyButton, emptyHref,
     "collage": collage[defined(asset)]{ hotspot, "url": asset->url, "id": asset->_id },
     "projects": *[_type == "project" && defined(kind) && defined(cover.asset)] | order(orderRank) {
-      ${PROJECT_FIELDS}, kind, alsoLive, liveUrl, keywords, selected, publishedAt,
+      ${PROJECT_FIELDS}, kind, alsoLive, liveUrl, keywords, selected, publishedAt, "createdAt": _createdAt,
       "video": video{ "url": asset->url, "id": asset->_id },
       "categories": categories[]->title, "format": format->title,
       tags, tools,
@@ -311,6 +311,9 @@ const workProject = async (project) => {
     format: project.format ?? null,
     keywords: project.keywords ?? [],
     selected: Boolean(project.selected),
+    // For the navbar's Work menu: newest first, the 6 newest labelled New (src/components/Header.astro).
+    publishedAt: project.publishedAt ?? null,
+    createdAt: project.createdAt ?? null,
     image: `cms/${name}`,
     video: video ? `cms/${name}` : null,
     focus: focus(project.cover.hotspot),
