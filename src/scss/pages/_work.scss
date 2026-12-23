@@ -385,7 +385,10 @@ a.project-card__body:hover .project-card__image {
   left: fluid(18);
   display: flex;
   align-items: center;
-  gap: fs(4);
+  // Room for the pulse round the dot (user, 23 Dec 2026: 4 was cramped,
+  // 8 too far): 6 to the word, a little more on the left.
+  gap: fs(6);
+  padding-left: fs(9);
   background: var(--color-white);
   color: var(--color-ink);
 
@@ -398,32 +401,35 @@ a.project-card__body:hover .project-card__image {
     background: #31e45e;
   }
 
-  // A live signal (user, 25 Nov 2026: "bling"): the dot sends out a green
-  // ring that fades as it grows, and dims a little between, every 2s.
+  // A live signal (user, 25 Nov 2026: "bling"): the dot swells a touch and
+  // sends out a green ring that fades as it grows, every 1.6s.
   @media (prefers-reduced-motion: no-preference) {
     &::before {
-      animation: live-pulse 2s ease-out infinite;
+      animation: live-pulse 1.6s ease-out infinite;
     }
   }
 }
 
 @keyframes live-pulse {
+  // A deeper green ring, wider and quicker (user, 23 Dec 2026: the pale one
+  // hardly showed on the white badge).
   0% {
-    box-shadow: 0 0 0 0 rgba(49, 228, 94, 0.7);
-    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.55);
+    transform: scale(1);
   }
 
-  50% {
-    opacity: 0.6;
+  15% {
+    transform: scale(1.15);
   }
 
   70% {
-    box-shadow: 0 0 0 fs(6) rgba(49, 228, 94, 0);
+    box-shadow: 0 0 0 fs(4) rgba(22, 163, 74, 0);
+    transform: scale(1);
   }
 
   100% {
-    box-shadow: 0 0 0 0 rgba(49, 228, 94, 0);
-    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0);
+    transform: scale(1);
   }
 }
 
