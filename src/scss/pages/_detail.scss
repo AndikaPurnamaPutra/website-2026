@@ -589,7 +589,7 @@ $like-pink: #ff3d7f;
   }
 }
 
-// Scroll menu (2577:9341): fixed at the right, nine ticks 8 apart; the one
+// Scroll menu (2577:9341): fixed at the right, nine ticks 8 apart (each part starting at one); the one
 // for where the page is now longer and dark, sliding between ticks with the
 // scroll (src/js/detail-page.js).
 // Click a tick to go there. Desktop only.
@@ -601,15 +601,19 @@ $like-pink: #ff3d7f;
   --tick-active: var(--color-ink);
 
   position: fixed;
-  top: 50%;
+  // Centred by its margins, not a transform: the page transition moves it
+  // with a transform of its own (src/js/page-transition.js).
+  top: 0;
+  bottom: 0;
   right: fluid(28);
   z-index: 50;
   display: flex;
   flex-direction: column;
+  height: fit-content;
+  margin-block: auto;
   padding: fs(16) fs(4);
   background: transparent;
   border-radius: 999px;
-  transform: translateY(-50%);
   transition: background-color 0.3s ease-out, opacity 0.3s ease, visibility 0.3s;
 
   // Gone over "More" and the footer: it counts the project only (user,
@@ -628,6 +632,7 @@ $like-pink: #ff3d7f;
 }
 
 .detail-progress__tick {
+  position: relative;
   display: flex;
   justify-content: flex-end;
   width: fs(16);
@@ -653,6 +658,125 @@ $like-pink: #ff3d7f;
 
   &:hover::before {
     background: var(--tick-active);
+  }
+
+  // Easier to point at (user, 23 Dec 2026): it answers 40 wide, out to
+  // the left, the line as it was.
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: -4px;
+    bottom: 0;
+    left: calc(fs(16) - 40px);
+  }
+}
+
+// The preview beside a tick (hover or focus; src/js/detail-page.js, user,
+// 23 Dec 2026): the picture at that spot, the part's name, its
+// number (Part 5 of 5). 200 wide. Centred on the tick (--y), in from the right.
+.detail-progress__preview {
+  position: absolute;
+  top: var(--y, 50%);
+  right: calc(100% + 12px);
+  width: max(200px, fluid(200));
+  padding: 6px 6px 10px;
+  pointer-events: none;
+  background: var(--color-white);
+  border-radius: 12px;
+  // No border (user, 23 Dec 2026): a soft shadow in layers instead, close
+  // and far.
+  box-shadow: 0 0 0 0.5px rgba(16, 16, 16, 0.04), 0 2px 6px rgba(16, 16, 16, 0.06), 0 16px 40px rgba(16, 16, 16, 0.12);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(8px, -50%);
+  transition: opacity 0.2s ease-out, transform 0.25s ease-out, visibility 0.2s, top 0.2s ease-out;
+
+  &.is-shown {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(0, -50%);
+  }
+}
+
+.detail-progress__thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--skeleton-from, var(--color-surface-muted));
+  border-radius: 8px;
+
+  img {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  // A faint edge inside the picture, so a white one keeps its shape on
+  // the white card.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(16, 16, 16, 0.06);
+    pointer-events: none;
+  }
+
+  // The last picture, over the new one as it fades away.
+  img.is-leaving {
+    position: absolute;
+    z-index: 1;
+    transition: opacity 0.15s ease-out;
+
+    &.is-gone {
+      opacity: 0;
+    }
+  }
+
+  // A long picture: its whole height, moved up to the spot.
+  .is-long & img {
+    height: auto;
+    transition: transform 0.2s ease-out;
+  }
+
+  // A laptop's or tablet's page: the screen's look, framed in dark.
+  .is-framed & {
+    padding: 8px 8px 0;
+    background: var(--color-ink);
+
+    img {
+      border-radius: 3px 3px 0 0;
+    }
+  }
+}
+
+.detail-progress__preview-title {
+  margin: 8px 4px 0;
+  overflow: hidden;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.detail-progress__preview-meta {
+  margin: 2px 4px 0;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-progress__preview {
+    transition: opacity 0.2s, visibility 0.2s;
   }
 }
 

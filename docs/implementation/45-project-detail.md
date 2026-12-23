@@ -180,3 +180,13 @@ The user wanted them in both tabs. The choice was a flag (one document, one page
 - **The page.** `[slug].astro` and "More" already keep the first entry of a slug, so the page stays one. Its breadcrumb and "More" follow the main kind.
 - **Search.** A project in both tabs appears in both result groups.
 - **Testing.** This was tested locally by adding the copies to the generated work-page.json; Sanity was not changed. The work page showed 21 Live Sites. The section on the Work page shows at most 9, as designed.
+
+## Scroll menu: ticks at each part, and a preview (23 Dec 2026)
+
+The user wanted to see what is at each tick of the scroll menu, and for a click to stop right at each part (the top, Description, The Challenge…), not somewhere in the middle of one.
+
+- **Ticks.** Still nine, all alike (Figma 2577:9341). Each part (the page's top, then each text block) starts exactly at a tick of its own: its heading 120px below the window's top, clear of the bar. The other ticks go to the long parts, by their length, evenly through them. The places are worked out again on each update, as the page grows while its pictures load. A click on a part's tick stops at its heading.
+- **Preview.** Over a tick (hover or keyboard focus), a white card beside it shows a picture, the part's name and "Part 3 of 5". On a part's own tick, the picture is that part's first one (the header picture at the top; on a text block, the picture after it). On the other ticks, it is the picture at that spot, cut around it. A laptop's or tablet's page is framed in dark. The card is 200 wide, with no border (the user found it heavy), a soft layered shadow and a faint edge inside the picture only, so a white picture keeps its shape.
+- **Feel.** Each tick answers across 40px to its left, the line as it was. The card waits 0.1s before it comes up (none from the keyboard), so a passing mouse does not flash it, then follows at once. Pictures crossfade (0.15s) once the new one is ready; with reduced motion they switch.
+- **Tried and dropped.** A text card (heading and two lines) for text blocks, which changed the card's size from tick to tick; and a Notion-style contents list opening from the ticks, five ticks only. The user kept the ticks and the picture card. Twelve ticks were too many.
+- **Page transitions.** The menu sits outside `<article class="detail">` now and is centred by its margins, not a transform. The transition moves and blurs the article, which carried the fixed menu inside it off the screen until it ended, so the menu showed late.
