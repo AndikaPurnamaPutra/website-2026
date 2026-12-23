@@ -51,7 +51,7 @@ const style = header.focus && `object-position: ${header.focus}`;
   <div class="detail-header__side">
     <div class="detail-header__actions">
       <button class="detail-pill detail-like" type="button" aria-pressed="false" data-detail-like={project.slug} data-count={LIKES}>
-        <span class="detail-like__icon"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14C8 14 1.5 10.5 1.5 6.375C1.5 5.48 1.856 4.621 2.489 3.989C3.121 3.356 3.98 3 4.875 3C6.287 3 7.496 3.769 8 5C8.504 3.769 9.713 3 11.125 3C12.02 3 12.879 3.356 13.512 3.989C14.144 4.621 14.5 5.48 14.5 6.375C14.5 10.5 8 14 8 14Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="detail-like__icon"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14C8 14 1.5 10.5 1.5 6.375C1.5 5.48 1.856 4.621 2.489 3.989C3.121 3.356 3.98 3 4.875 3C6.287 3 7.496 3.769 8 5C8.504 3.769 9.713 3 11.125 3C12.02 3 12.879 3.356 13.512 3.989C14.144 4.621 14.5 5.48 14.5 6.375C14.5 10.5 8 14 8 14Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="detail-like__sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
         <span><span class="detail-like__count" data-detail-like-count>{String(LIKES).split("").map((digit) => <span class="detail-like__digit"><span>{digit}</span></span>)}</span> Likes</span>
       </button>
       <span class="detail-pill">
@@ -59,8 +59,9 @@ const style = header.focus && `object-position: ${header.focus}`;
         {VIEWS} Views
       </span>
       <span class="detail-header__divider" aria-hidden="true"></span>
-      <button class="detail-pill detail-share" type="button" aria-label="Share this project" data-detail-share data-title={project.title}>
+      <button class="detail-pill detail-share" type="button" aria-label="Copy link to this project" data-detail-share data-title={project.title}>
         <img src="/assets/icons/link.svg" width="16" height="16" alt="">
+        <span class="detail-share__note detail-share__hint" aria-hidden="true">Copy link</span>
         <span class="detail-share__note" role="status" data-detail-share-note></span>
       </button>
       {project.liveUrl ? (

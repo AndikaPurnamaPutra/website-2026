@@ -164,13 +164,20 @@
 }
 
 // Liked (user, 11 Dec 2026): the heart turns pink and, on the click,
-// swells a little and settles (.is-popping, src/js/detail-page.js); the
-// pill stays as it is (a pink pill, as on Dribbble, and a ring and dots
-// bursting out were both too much; user). Unliked: back to an outline.
-// Reduced motion: the colour only.
+// pops (.is-popping, src/js/detail-page.js); the pill stays as it is (a
+// pink pill, as on Dribbble, and a ring and dots bursting out were both
+// too much; user). Since 23 Dec 2026 (user) the pop is bigger (a dip,
+// then up to 1.4 and back, tilting left and right as it lands) and four
+// short, thin lines flash out on each side, slanted up and down so none
+// runs over the count. Tried and dropped (user): up to 1.7 with a glow
+// and longer lines, a squash, and pink filling the heart from below.
+// The heart rises above the count while it pops. Unliked: back to an
+// outline. Reduced motion: the colour only.
 $like-pink: #ff3d7f;
 
 .detail-like__icon {
+  position: relative;
+  z-index: 1;
   display: flex;
   width: fs(16);
   height: fs(16);
@@ -188,12 +195,79 @@ $like-pink: #ff3d7f;
 }
 
 .detail-like.is-popping .detail-like__icon svg {
-  animation: like-pop 0.35s ease-out;
+  animation: like-pop 0.6s ease-out;
 }
 
 @keyframes like-pop {
-  50% {
-    transform: scale(1.18);
+  0% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(0.85);
+  }
+  38% {
+    transform: scale(1.4) rotate(-12deg);
+  }
+  58% {
+    transform: scale(1.1) rotate(8deg);
+  }
+  78% {
+    transform: scale(1) rotate(-4deg);
+  }
+  90% {
+    transform: scale(1) rotate(1deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+// The lines: from the heart's middle, each turned to its angle, growing
+// out from near the heart's edge and gone again before the pop ends.
+.detail-like__sparks {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    top: -0.75px;
+    left: 0;
+    width: fs(5);
+    height: 1.5px;
+    border-radius: 1px;
+    background: $like-pink;
+    transform-origin: left center;
+    opacity: 0;
+
+    &:nth-child(1) { --a: -65deg; }
+    &:nth-child(2) { --a: -35deg; }
+    &:nth-child(3) { --a: 35deg; }
+    &:nth-child(4) { --a: 65deg; }
+    &:nth-child(5) { --a: 115deg; }
+    &:nth-child(6) { --a: 145deg; }
+    &:nth-child(7) { --a: 215deg; }
+    &:nth-child(8) { --a: 245deg; }
+  }
+}
+
+.detail-like.is-popping .detail-like__sparks i {
+  animation: like-spark 0.35s ease-out 0.1s both;
+}
+
+@keyframes like-spark {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(fs(8)) scaleX(0);
+  }
+  45% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(fs(11)) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(fs(16)) scaleX(0);
   }
 }
 
@@ -217,7 +291,8 @@ $like-pink: #ff3d7f;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .detail-like.is-popping .detail-like__icon svg {
+  .detail-like.is-popping .detail-like__icon svg,
+  .detail-like.is-popping .detail-like__sparks i {
     animation: none;
   }
 }
@@ -229,7 +304,11 @@ $like-pink: #ff3d7f;
   background: var(--color-line);
 }
 
-// "Link copied", under the button for a moment (src/js/detail-share.js).
+// "Link copied", under the button for a moment (src/js/detail-page.js).
+// "Copy link" in the same place on hover or keyboard focus, so the
+// button says what it does before the click (user, 23 Dec 2026); gone
+// while "Link copied" shows. Touch screens open the phone's own share
+// sheet instead, so no hint there.
 .detail-share__note {
   position: absolute;
   top: calc(100% + #{fs(8)});
@@ -248,6 +327,25 @@ $like-pink: #ff3d7f;
   }
 
   .is-copied & {
+    opacity: 1;
+  }
+}
+
+.detail-share__hint {
+  transition: opacity 0.2s ease-out;
+
+  .is-copied & {
+    opacity: 0;
+  }
+
+  @media (hover: hover) {
+    .detail-share:hover:not(.is-copied) & {
+      opacity: 1;
+      transition-delay: 0.15s;
+    }
+  }
+
+  .detail-share:focus-visible:not(.is-copied) & {
     opacity: 1;
   }
 }
