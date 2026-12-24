@@ -39,7 +39,19 @@ export function initPageTheme() {
     // The Motto wrapper stays dark from its switch on (src/scss/sections/_motto.scss).
     if (night) toned.classList.toggle("is-night", night.progress > 0);
   };
-  const mark = (vars) => ScrollTrigger.create({ end: "max", onToggle: update, onRefresh: update, ...vars });
+  // Read once all the marks have moved, a frame later (user, 24 Dec 2026):
+  // read in a mark's own callback, the marks after it still had their old
+  // place, and a long jump (a resize at Brief, or the window coming back
+  // from the email app it opens, then down to the footer) crossed a mark
+  // with no toggle of its own, so the page stayed dark down to the footer.
+  let queued = 0;
+  const later = () => {
+    if (!queued) queued = requestAnimationFrame(() => {
+      queued = 0;
+      update();
+    });
+  };
+  const mark = (vars) => ScrollTrigger.create({ end: "max", onUpdate: later, onToggle: later, onRefresh: later, ...vars });
 
   if (services && ourWork) {
     // Looked up on every refresh: the pin comes and goes with the layout
@@ -64,6 +76,7 @@ export function initPageTheme() {
   update();
 
   return () => {
+    cancelAnimationFrame(queued);
     ranges.forEach(({ from, to }) => {
       from.kill();
       to.kill();

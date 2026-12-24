@@ -350,7 +350,16 @@ function setup(section) {
       onUpdate: leave,
       onRefresh: leave,
     });
-    const next = () => section.parentElement?.nextElementSibling;
+    // The section after it in the page: after its pin's spacer while pinned,
+    // after the section itself while the pin is undone (a refresh, a
+    // resize). Read as its parent's next, with no spacer that parent was
+    // main, whose next is the footer: the footer was pulled up behind the
+    // page's end, its form and links never shown (user, 24 Dec 2026, after
+    // Brief's email app opened and the window came back).
+    const next = () => {
+      const host = section.parentElement?.classList.contains("pin-spacer") ? section.parentElement : section;
+      return host.nextElementSibling;
+    };
     const reset = () => {
       section.style.translate = "";
       const below = next();

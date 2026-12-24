@@ -455,6 +455,11 @@ export function initMottoScroll() {
       const paint = () => {
         wrapper.style.backgroundColor = gsap.utils.interpolate(toDark(tone.dark), light, tone.light);
       };
+      // Painted again after each refresh (onRefresh below): a refresh (a
+      // resize, or the window coming back from the email app Brief opens)
+      // takes the timelines back to their start and on to where they were
+      // without their callbacks, so the wrapper was left white behind
+      // Brief (user, 24 Dec 2026).
       paint();
       if (brief) {
         // Brief → Motto: no transition (user, 7 Dec 2026): Brief stays as it
@@ -466,7 +471,7 @@ export function initMottoScroll() {
         gsap
           .timeline({
             defaults: { ease: "sine.inOut" },
-            scrollTrigger: { trigger: brief, start: "top 75%", end: "top 15%", scrub: 1, invalidateOnRefresh: true },
+            scrollTrigger: { trigger: brief, start: "top 75%", end: "top 15%", scrub: 1, invalidateOnRefresh: true, onRefresh: paint },
           })
           // Overlapping, so no screen is left empty between them (user, 7 Dec
           // 2026: white, then black, then Brief): the dark comes as Milestone
@@ -479,7 +484,7 @@ export function initMottoScroll() {
         gsap
           .timeline({
             defaults: { ease: "sine.inOut" },
-            scrollTrigger: { trigger: section, start: "top 75%", end: "top 10%", scrub: 1, invalidateOnRefresh: true },
+            scrollTrigger: { trigger: section, start: "top 75%", end: "top 10%", scrub: 1, invalidateOnRefresh: true, onRefresh: paint },
           })
           .to(milestone, { autoAlpha: 0, y: () => -40 * designPx(), duration: 0.45 }, 0.05)
           .to(tone, { light: 1, duration: 0.35, onUpdate: paint }, 0.4)
